@@ -343,6 +343,41 @@ and was deleted when bills left the budget.
 - Slicing has to happen before the window is applied, which is why the cycle
   scope now reads every expense rather than the cycle's own list.
 
+### 12c. Renaming a payment method — v1.4.2 (2026-09-22)
+
+**Released as v1.4.2 (`1.4.2+18`) on 2026-09-22**, built from a clean worktree
+of its commit. The fix was installed on the phone first, but not yet tried
+there.
+
+The user reported that editing a payment method did not save the new name. The
+rename itself worked; two cases bailed out **without a word**, so the dialog
+closed as if saved:
+- a change of case only ("Gpay" → "GPay") — the duplicate check matched the
+  method against itself;
+- a name already in the list ("GPay" → "UPI"). If the edit also touched the
+  card switch, those card settings then landed on the *other* method.
+
+- [x] **Case-only renames save.** `clashingMethod` ignores the method being
+      renamed.
+- [x] **Renaming onto an existing name offers to merge**: expenses and
+      recurring templates move across, the old name leaves the list, the
+      default star follows, and the target keeps its own card settings.
+- [x] **The edit dialog says how many expenses follow the name**, and a notice
+      confirms the result ("Renamed to X · 12 expenses updated").
+- [x] **Tap a method to edit it**, like categories. Not via `GlassCard.onTap`:
+      its ink layer covers the whole card and would swallow the star and the
+      drag handle.
+
+**Trap, found by the new real-Hive test:** `PaymentMethodsNotifier` invalidated
+`defaultPaymentMethodProvider` and `cardsProvider`, which both watch its own
+list. Riverpod asserts that as a circular dependency — in debug only, so the
+release APK never showed it. It now republishes a copy of the list instead,
+which re-runs both.
+
+**Still open:** the design goldens read the real clock, so nine of them fail
+since the calendar moved past 2026-09-16 (the "Start a new cycle?" card, day
+counts). Unrelated to this change; they need a fixed "now".
+
 **Caught in review or by the tests, worth remembering**
 
 - `max(committedSpent, committedPlanned)` silently stops reserving the second

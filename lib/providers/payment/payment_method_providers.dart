@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../services/storage/hive_service.dart';
 import '../auth/auth_provider.dart';
 import '../storage/storage_providers.dart';
-import 'card_providers.dart';
 
 /// What the app ships with. Only ever used to seed a brand-new user — after
 /// that the stored list wins, including deletions.
@@ -41,6 +40,17 @@ List<String> upgradePaymentMethods(List<String> stored) {
       else
         name,
   ];
+}
+
+/// The other method that renaming [from] to [to] would duplicate, spelled as
+/// stored, or null. Unlike `exists`, [from] itself does not count, so fixing a
+/// name's case ("gpay" → "GPay") is a plain rename.
+String? clashingMethod(List<String> methods, String from, String to) {
+  final target = to.trim().toLowerCase();
+  for (final m in methods) {
+    if (m != from && m.toLowerCase() == target) return m;
+  }
+  return null;
 }
 
 /// The user's payment methods, in their own order.
@@ -116,7 +126,7 @@ class PaymentMethodsNotifier extends StateNotifier<List<String>> {
   Future<bool> rename(String from, String to) async {
     final trimmed = to.trim();
     if (trimmed.isEmpty || from == trimmed) return false;
-    if (exists(trimmed)) return false;
+    if (clashingMethod(state, from, trimmed) != null) return false;
     final index = state.indexWhere((m) => m == from);
     if (index < 0) return false;
 
@@ -128,6 +138,18 @@ class PaymentMethodsNotifier extends StateNotifier<List<String>> {
     if (defaultFor(_userId) == from) await setDefault(trimmed);
     await _moveCard(from, trimmed);
     return true;
+  }
+
+  /// Fold [from] into [into], a method that already exists: every expense and
+  /// template moves across and [from] leaves the list. What renaming to a
+  /// taken name means — "GPay" → "UPI" is two labels for one thing.
+  Future<void> merge(String from, String into) async {
+    // [into] keeps its own card settings; [from]'s have nowhere to go. Before
+    // the list changes, so cardsProvider rebuilds without it.
+    await _moveCard(from, null);
+    await _persist(state.where((m) => m != from).toList());
+    await _migrate(from, into);
+    if (defaultFor(_userId) == from) await setDefault(into);
   }
 
   /// Card settings are keyed by method name, so a rename has to carry them and
@@ -157,7 +179,7 @@ class PaymentMethodsNotifier extends StateNotifier<List<String>> {
       cards.remove(method);
     }
     await _hive.saveCards(_userId, cards);
-    _ref.invalidate(cardsProvider);
+    _touch();
   }
 
   Map<String, int?>? cardConfig(String method) =>
@@ -197,8 +219,13 @@ class PaymentMethodsNotifier extends StateNotifier<List<String>> {
     final settings = _hive.getSettings(_userId);
     settings['defaultPaymentMethod'] = method;
     await _hive.saveSettings(_userId, settings);
-    _ref.invalidate(defaultPaymentMethodProvider);
+    _touch();
   }
+
+  /// Re-run the providers that watch this list but read their own settings
+  /// key — the default and the cards. Invalidating them from here instead is
+  /// a circular dependency, which debug builds assert on.
+  void _touch() => state = [...state];
 
   /// Carry every record using the old label across to the new one. Recurring
   /// templates keep their own copy of the method, so missing them here would

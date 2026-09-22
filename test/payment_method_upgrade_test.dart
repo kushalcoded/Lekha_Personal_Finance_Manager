@@ -48,4 +48,20 @@ void main() {
       'Credit Card',
     ]);
   });
+
+  group('renaming', () {
+    const methods = ['gpay', 'Cash', 'Credit Card'];
+
+    test('fixing only the case of a name is allowed', () {
+      expect(clashingMethod(methods, 'gpay', 'GPay'), isNull);
+    });
+
+    test("taking another method's name is a clash, whatever the case", () {
+      expect(clashingMethod(methods, 'gpay', 'cash'), 'Cash');
+    });
+
+    test('a new name is fine', () {
+      expect(clashingMethod(methods, 'gpay', 'PhonePe'), isNull);
+    });
+  });
 }

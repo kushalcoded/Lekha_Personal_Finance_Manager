@@ -36,8 +36,9 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
           header: Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'The first method is easiest to reach when adding an expense. '
-              'Star one to preselect it and to tag spends you approve from a '
+              'Tap a method to rename it or set it up as a credit card. The '
+              'first one is easiest to reach when adding an expense. Star one '
+              'to preselect it and to tag spends you approve from a '
               'notification.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -58,7 +59,7 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
               onSetDefault: () => ref
                   .read(paymentMethodsProvider.notifier)
                   .setDefault(method == defaultMethod ? null : method),
-              onRename: () => _openEditor(context, ref, existing: method),
+              onEdit: () => _openEditor(context, ref, existing: method),
               onDelete: () => _confirmDelete(context, ref, method),
             );
           },
@@ -75,6 +76,7 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
     final notifier = ref.read(paymentMethodsProvider.notifier);
     final controller = TextEditingController(text: existing ?? '');
     final stored = existing == null ? null : notifier.cardConfig(existing);
+    final used = existing == null ? 0 : notifier.usageCount(existing);
     var isCard = stored != null;
     var statementDay = stored?['statementDay'];
     var dueDay = stored?['dueDay'];
@@ -93,8 +95,15 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
                   controller: controller,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'UPI, Amex, Wallet…',
+                    // Says up front that history follows the name, so a
+                    // rename never looks like it might strand old expenses.
+                    helperText: used == 0
+                        ? null
+                        : '${_expenses(used)} use it — a new name carries '
+                              '${used == 1 ? 'it' : 'them'} across.',
+                    helperMaxLines: 2,
                   ),
                   onSubmitted: (_) => Navigator.of(dialogContext).pop(true),
                 ),
@@ -155,20 +164,74 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
     final name = controller.text.trim();
     if (saved != true || name.isEmpty) return;
 
-    final ok = existing == null
-        ? await notifier.add(name)
-        : await notifier.rename(existing, name);
-    // rename returns false when the name did not change, which is not a
-    // failure — only a genuine clash is.
-    if (existing == null && !ok) {
-      if (context.mounted) showNotice('That method already exists.');
-      return;
+    String? done;
+    if (existing == null) {
+      if (!await notifier.add(name)) {
+        showNotice('That method already exists.');
+        return;
+      }
+    } else if (name != existing) {
+      // Renaming onto a name already in the list used to fail without a
+      // word. It means the two are one method, so offer to merge them.
+      final taken = clashingMethod(
+        ref.read(paymentMethodsProvider),
+        existing,
+        name,
+      );
+      if (taken != null) {
+        if (!context.mounted) return;
+        if (await _confirmMerge(context, existing, taken, used) != true) {
+          return;
+        }
+        await notifier.merge(existing, taken);
+        showNotice('Merged into $taken${_updated(used)}');
+        return;
+      }
+      if (!await notifier.rename(existing, name)) return;
+      done = 'Renamed to $name${_updated(used)}';
     }
+    // After the rename, so the card settings land on the new name.
     await notifier.setCard(
       name,
       isCard: isCard,
       statementDay: statementDay,
       dueDay: dueDay,
+    );
+    if (done != null) showNotice(done);
+  }
+
+  static String _expenses(int count) =>
+      '$count expense${count == 1 ? '' : 's'}';
+
+  static String _updated(int count) =>
+      count == 0 ? '' : ' · ${_expenses(count)} updated';
+
+  Future<bool?> _confirmMerge(
+    BuildContext context,
+    String from,
+    String into,
+    int count,
+  ) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Merge into $into?'),
+        content: Text(
+          '$into is already in your list. Merging '
+          '${count == 0 ? '' : 'moves ${_expenses(count)} from $from to $into and '}'
+          'removes $from.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Merge'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -215,7 +278,7 @@ class _MethodRow extends StatelessWidget {
   final bool isDefault;
   final int usageCount;
   final VoidCallback onSetDefault;
-  final VoidCallback onRename;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   const _MethodRow({
@@ -225,7 +288,7 @@ class _MethodRow extends StatelessWidget {
     required this.isDefault,
     required this.usageCount,
     required this.onSetDefault,
-    required this.onRename,
+    required this.onEdit,
     required this.onDelete,
   });
 
@@ -242,9 +305,9 @@ class _MethodRow extends StatelessWidget {
           extentRatio: 0.5,
           children: [
             SlidableAction(
-              onPressed: (_) => onRename(),
+              onPressed: (_) => onEdit(),
               icon: Icons.edit_rounded,
-              label: 'Rename',
+              label: 'Edit',
               backgroundColor: cs.surfaceContainerHighest,
               foregroundColor: cs.onSurface,
             ),
@@ -270,31 +333,48 @@ class _MethodRow extends StatelessWidget {
                   color: cs.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 2),
+              // Not GlassCard.onTap: its ink layer covers the whole card and
+              // would swallow the star and the drag handle.
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      method,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    onTap: onEdit,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            method,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isDefault
+                                ? 'Default'
+                                : usageCount == 0
+                                ? 'Unused'
+                                : '$usageCount expense${usageCount == 1 ? '' : 's'}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: isDefault
+                                  ? cs.primary
+                                  : cs.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isDefault
-                          ? 'Default'
-                          : usageCount == 0
-                          ? 'Unused'
-                          : '$usageCount expense${usageCount == 1 ? '' : 's'}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDefault ? cs.primary : cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
               IconButton(
