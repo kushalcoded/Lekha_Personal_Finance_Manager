@@ -47,7 +47,6 @@ class SettingsScreen extends ConsumerWidget {
     final settingsNotifier = ref.read(settingsProvider.notifier);
     final backups = ref.watch(backupProvider);
     final backupNotifier = ref.read(backupProvider.notifier);
-    final currencies = ref.watch(currenciesProvider);
     final exportFormats = ref.watch(exportFormatsProvider);
     final export = ref.watch(exportProvider);
     final aiConfigured = ref.watch(geminiConfiguredProvider);
@@ -225,13 +224,7 @@ class SettingsScreen extends ConsumerWidget {
                               icon: Icons.payments_outlined,
                               title: 'Currency',
                               value: settings.currency,
-                              onTap: () => _pickOption(
-                                context,
-                                title: 'Default currency',
-                                options: currencies,
-                                current: settings.currency,
-                                onSelected: settingsNotifier.setCurrency,
-                              ),
+                              onTap: () => pickCurrency(context, ref),
                             ),
                             _SettingRow(
                               icon: Icons.file_download_outlined,
@@ -727,6 +720,17 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+/// Also used on first run.
+Future<void> pickCurrency(BuildContext context, WidgetRef ref) => _pickOption(
+  context,
+  title: 'Currency',
+  note: 'Amounts you already saved keep their number. Nothing is converted.',
+  options: currencyNames.keys.toList(),
+  current: ref.read(settingsProvider).currency,
+  labelOf: currencyLabel,
+  onSelected: ref.read(settingsProvider.notifier).setCurrency,
+);
+
 Future<void> _pickOption(
   BuildContext context, {
   required String title,
@@ -734,6 +738,7 @@ Future<void> _pickOption(
   required String current,
   required ValueChanged<String> onSelected,
   String Function(String)? labelOf,
+  String? note,
 }) async {
   final selected = await showModalBottomSheet<String>(
     context: context,
@@ -757,15 +762,32 @@ Future<void> _pickOption(
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
-            for (final option in options)
-              ListTile(
-                title: Text(labelOf?.call(option) ?? option),
-                trailing: option == current
-                    ? Icon(Icons.check_rounded, color: cs.primary)
-                    : null,
-                onTap: () => Navigator.of(ctx).pop(option),
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(
+                  note,
+                  style: Theme.of(
+                    ctx,
+                  ).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
               ),
-            const SizedBox(height: 8),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final option in options)
+                    ListTile(
+                      title: Text(labelOf?.call(option) ?? option),
+                      trailing: option == current
+                          ? Icon(Icons.check_rounded, color: cs.primary)
+                          : null,
+                      onTap: () => Navigator.of(ctx).pop(option),
+                    ),
+                  const SizedBox(height: 8),
+                ],
+              ),
+            ),
           ],
         ),
       );

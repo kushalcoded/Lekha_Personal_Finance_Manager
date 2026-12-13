@@ -2,7 +2,6 @@ import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/app_constants.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../providers/expenses_providers.dart';
 import 'expenses_widgets.dart';
@@ -169,7 +168,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                     ),
                     decoration: InputDecoration(
                       labelText: 'Min',
-                      prefixText: CurrencyConstants.currencySymbol,
+                      prefixText: AppFormatters.symbol,
                       filled: true,
                       fillColor: colorScheme.surfaceContainerHighest.withValues(
                         alpha: 0.35,
@@ -189,7 +188,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                     ),
                     decoration: InputDecoration(
                       labelText: 'Max',
-                      prefixText: CurrencyConstants.currencySymbol,
+                      prefixText: AppFormatters.symbol,
                       filled: true,
                       fillColor: colorScheme.surfaceContainerHighest.withValues(
                         alpha: 0.35,

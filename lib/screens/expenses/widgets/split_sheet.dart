@@ -375,8 +375,8 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                           ),
                           textAlign: TextAlign.end,
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(
-                            prefixText: '₹',
+                          decoration: InputDecoration(
+                            prefixText: AppFormatters.symbol,
                             isDense: true,
                             hintText: '0',
                           ),

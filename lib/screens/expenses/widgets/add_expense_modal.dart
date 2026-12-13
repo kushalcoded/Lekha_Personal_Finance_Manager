@@ -763,7 +763,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
         textBaseline: TextBaseline.alphabetic,
         children: [
           Text(
-            '₹',
+            AppFormatters.symbol,
             style: theme.textTheme.titleMedium?.copyWith(
               color: cs.onSurfaceVariant,
               fontWeight: FontWeight.w600,

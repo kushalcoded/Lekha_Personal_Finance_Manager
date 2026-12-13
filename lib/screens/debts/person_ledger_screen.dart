@@ -433,8 +433,8 @@ class PersonLedgerScreen extends ConsumerWidget {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                prefixText: '₹',
+              decoration: InputDecoration(
+                prefixText: AppFormatters.symbol,
                 hintText: 'Amount',
               ),
             ),

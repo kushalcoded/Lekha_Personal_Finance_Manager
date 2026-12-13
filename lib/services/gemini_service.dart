@@ -101,7 +101,8 @@ class GeminiService {
           'Give 2 or 3 items, the most urgent first. Each text is one plain '
           'sentence of at most 60 characters, starting with the fact, with the '
           'key amount or count wrapped in double asterisks, e.g. '
-          '"**₹7,133** left in budget — go easy on extras". No other markdown. '
+          '"**${AppFormatters.formatCurrency(7133)}** left in budget — go easy '
+          'on extras". No other markdown. '
           'Write amounts exactly as they appear below. '
           'tone: alert = needs action now (overdue, over budget); warn = worth '
           'watching; good = on track or money coming in; info = anything else. '
@@ -307,7 +308,7 @@ class GeminiService {
           '(e.g. "thoda sa reminder tha"). Keep the amount in digits.',
       'Hindi':
           'Write in natural Hindi using Devanagari script. Keep the amount in '
-          'digits with the ₹ symbol.',
+          'digits, with its currency symbol.',
       'English': 'Write in friendly English.',
     };
     return _generateText(

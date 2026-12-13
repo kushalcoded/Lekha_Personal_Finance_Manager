@@ -70,6 +70,7 @@ class ConnectEmailView extends ConsumerWidget {
         defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.android;
     final notifier = ref.read(emailConnectionProvider.notifier);
+    final files = ref.watch(gmailScriptProvider).valueOrNull;
 
     return RefreshIndicator(
       onRefresh: notifier.refresh,
@@ -118,10 +119,16 @@ class ConnectEmailView extends ConsumerWidget {
                 'Delete what is in the editor and paste this instead. Your '
                 'private code is already in it, so do not share it.',
             action: 'Copy my script',
-            onTap: () async => _copy(
-              await gmailScriptFor(connection.code),
-              'Script copied. Paste it into Code.gs',
-            ),
+            onTap: files == null
+                ? null
+                : () => _copy(
+                    fillGmailScript(
+                      files.script,
+                      code: connection.code,
+                      backend: emailBackend,
+                    ),
+                    'Script copied. Paste it into Code.gs',
+                  ),
           ),
           _Step(
             number: 3,
@@ -131,10 +138,12 @@ class ConnectEmailView extends ConsumerWidget {
                 'appsscript.json”. Back in the editor, open that file, replace '
                 'everything in it with this, and save.',
             action: 'Copy the settings',
-            onTap: () async => _copy(
-              await gmailScriptSettings(),
-              'Settings copied. Paste them into appsscript.json',
-            ),
+            onTap: files == null
+                ? null
+                : () => _copy(
+                    files.settings,
+                    'Settings copied. Paste them into appsscript.json',
+                  ),
           ),
           const _Step(
             number: 4,

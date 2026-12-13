@@ -28,6 +28,7 @@ import 'services/errors/error_reporter.dart';
 import 'services/notifications/reminder_notifications.dart';
 import 'services/storage/hive_service.dart';
 import 'services/supabase/supabase_service.dart';
+import 'utils/formatters/formatters.dart';
 import 'utils/url_cleanup/url_cleanup_stub.dart'
     if (dart.library.js_interop) 'utils/url_cleanup/url_cleanup_web.dart';
 
@@ -308,6 +309,20 @@ Future<void> _maybeRunFirstRun(String userId) async {
   await showFirstRunSheet(context, userId);
 }
 
+/// Everything on screen formats amounts itself and none of it watches the
+/// currency, so a change has to reach all of it, including tabs kept alive off
+/// screen. After the frame, since the account can change during a build.
+void _redrawAmounts() {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    void redraw(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(redraw);
+    }
+
+    navigatorKey.currentContext?.visitChildElements(redraw);
+  });
+}
+
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
@@ -315,6 +330,10 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final onboardingState = ref.watch(onboardingProvider);
     final authState = ref.watch(authStateProvider);
+
+    final currency = settingsProvider.select((s) => s.currency);
+    AppFormatters.home = ref.watch(currency);
+    ref.listen(currency, (_, _) => _redrawAmounts());
 
     // Reload the right data whenever auth flips. A *fresh* sign-in runs the
     // local-vs-cloud reconciler (handles conflicts + account switches); a

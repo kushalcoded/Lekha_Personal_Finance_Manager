@@ -237,3 +237,9 @@ String detectionSource(PendingTransaction txn) => txn.id.startsWith('shot_')
     : txn.id.startsWith('mail_')
     ? 'From your bank email'
     : 'Detected from SMS';
+
+/// The " · Split ₹500" that splitting a bill adds to its note, in any currency
+/// the app writes: "Split US$20", "Split AED 40".
+final splitNote = RegExp(
+  r'\s*·?\s*Split (?:[A-Z]{0,3}[^\w\s]|[A-Z]{3} )[\d,]+(\.\d+)?$',
+);

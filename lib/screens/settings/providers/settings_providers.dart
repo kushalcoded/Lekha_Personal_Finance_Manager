@@ -462,9 +462,67 @@ final settingsProvider = StateNotifierProvider<SettingsNotifier, SettingsState>(
   },
 );
 
-final currenciesProvider = Provider<List<String>>((ref) {
-  return ['INR', 'USD', 'EUR', 'GBP', 'AUD', 'CAD'];
-});
+/// Offered in Settings and on first run, by name. Anything missing still reads
+/// and formats correctly when a bank email mentions it.
+const currencyNames = {
+  'INR': 'Indian rupee',
+  'USD': 'US dollar',
+  'EUR': 'Euro',
+  'GBP': 'British pound',
+  'AED': 'UAE dirham',
+  'ARS': 'Argentine peso',
+  'AUD': 'Australian dollar',
+  'BDT': 'Bangladeshi taka',
+  'BHD': 'Bahraini dinar',
+  'BRL': 'Brazilian real',
+  'CAD': 'Canadian dollar',
+  'CHF': 'Swiss franc',
+  'CLP': 'Chilean peso',
+  'CNY': 'Chinese yuan',
+  'COP': 'Colombian peso',
+  'CZK': 'Czech koruna',
+  'DKK': 'Danish krone',
+  'EGP': 'Egyptian pound',
+  'GHS': 'Ghanaian cedi',
+  'HKD': 'Hong Kong dollar',
+  'HUF': 'Hungarian forint',
+  'IDR': 'Indonesian rupiah',
+  'ILS': 'Israeli shekel',
+  'JPY': 'Japanese yen',
+  'KES': 'Kenyan shilling',
+  'KRW': 'South Korean won',
+  'KWD': 'Kuwaiti dinar',
+  'LKR': 'Sri Lankan rupee',
+  'MAD': 'Moroccan dirham',
+  'MXN': 'Mexican peso',
+  'MYR': 'Malaysian ringgit',
+  'NGN': 'Nigerian naira',
+  'NOK': 'Norwegian krone',
+  'NPR': 'Nepalese rupee',
+  'NZD': 'New Zealand dollar',
+  'OMR': 'Omani rial',
+  'PEN': 'Peruvian sol',
+  'PHP': 'Philippine peso',
+  'PKR': 'Pakistani rupee',
+  'PLN': 'Polish zloty',
+  'QAR': 'Qatari riyal',
+  'RON': 'Romanian leu',
+  'RUB': 'Russian rouble',
+  'SAR': 'Saudi riyal',
+  'SEK': 'Swedish krona',
+  'SGD': 'Singapore dollar',
+  'THB': 'Thai baht',
+  'TRY': 'Turkish lira',
+  'TWD': 'Taiwan dollar',
+  'UAH': 'Ukrainian hryvnia',
+  'VND': 'Vietnamese dong',
+  'ZAR': 'South African rand',
+};
+
+String currencyLabel(String code) => switch (currencyNames[code]) {
+  final name? => '$name ($code)',
+  null => code,
+};
 
 final exportFormatsProvider = Provider<List<String>>((ref) {
   return ['csv', 'excel', 'pdf'];

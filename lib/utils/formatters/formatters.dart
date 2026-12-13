@@ -2,32 +2,51 @@ import 'package:intl/intl.dart';
 
 /// Formatters for various data types
 class AppFormatters {
-  /// Format currency
-  static String formatCurrency(double amount, {String symbol = '₹'}) {
-    final normalized = amount.abs();
-    final fraction = normalized - normalized.truncateToDouble();
-    final decimals = fraction > 0.0001 ? 2 : 0;
-    final pattern = decimals == 0 ? '#,##,##0' : '#,##,##0.00';
-    final formatter = NumberFormat(pattern, 'en_IN');
+  /// The currency the user keeps their own books in, from Settings.
+  ///
+  /// Set once at the app root (see MyApp) rather than passed around: amounts
+  /// are written in well over a hundred places, most of them with no `ref`.
+  static String home = 'INR';
+
+  /// What goes in front of an amount being typed.
+  static String get symbol => _symbol(home, foreign: false);
+
+  /// An amount from the user's own books.
+  static String formatCurrency(double amount) => _money(amount, home);
+
+  /// [amount] in the currency it was actually paid in, which may not be the
+  /// user's own: "US$20", "€12.50", "AED 40".
+  static String formatIn(double amount, String currency) =>
+      _money(amount, currency);
+
+  static String _money(double amount, String currency) {
+    final value = amount.abs();
+    final cents = NumberFormat.simpleCurrency(name: currency).decimalDigits!;
+    final whole = cents == 0 || value - value.truncateToDouble() <= 0.0001;
+    final digits = NumberFormat.decimalPatternDigits(
+      locale: _countsInLakhs.contains(currency) ? 'en_IN' : 'en',
+      decimalDigits: whole ? 0 : cents,
+    ).format(value);
     final sign = amount < 0 ? '-' : '';
-    return '$sign$symbol${formatter.format(normalized)}';
+    return '$sign${_symbol(currency, foreign: currency != home)}$digits';
   }
 
-  /// [amount] in the currency it was actually paid in: "US\$20.00", "€12.50".
-  ///
-  /// [formatCurrency] always writes ₹, which is right for the user's own books
-  /// and wrong for a payment they made abroad.
-  static String formatIn(double amount, String currency) {
-    if (currency == 'INR') return formatCurrency(amount);
-    final format = NumberFormat.simpleCurrency(locale: 'en', name: currency);
-    // A bare "\$" could be any of a dozen dollars.
-    return format.currencySymbol == r'$'
-        ? NumberFormat.currency(
-            locale: 'en',
-            name: currency,
-            symbol: r'US$',
-          ).format(amount)
-        : format.format(amount);
+  static const _countsInLakhs = {'INR', 'NPR', 'PKR', 'BDT'};
+
+  static String _symbol(String currency, {required bool foreign}) {
+    final symbol = NumberFormat.simpleCurrency(
+      locale: 'en',
+      name: currency,
+    ).currencySymbol;
+    // A dozen countries write "$" and two write "¥". At home it is obvious
+    // which one; on a payment made abroad it is not.
+    if (foreign && symbol == r'$') return '${currency.substring(0, 2)}\$';
+    final ambiguous = foreign && symbol == '¥';
+    // Letters ("dh", "kr", "Rs") read better, and less alike, as the code.
+    if (ambiguous || RegExp(r'^[\p{L}.]+$', unicode: true).hasMatch(symbol)) {
+      return '$currency ';
+    }
+    return symbol;
   }
 
   /// Pick the wording that matches [count].

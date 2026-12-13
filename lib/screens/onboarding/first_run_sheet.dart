@@ -7,7 +7,9 @@ import '../../services/storage/hive_service.dart' show kLocalPrefsBox;
 import '../../utils/amount_expression.dart';
 import '../../widgets/common/form_bits.dart';
 import '../../widgets/common/salary_day_picker.dart';
+import '../../utils/formatters/formatters.dart';
 import '../settings/providers/settings_providers.dart';
+import '../settings/settings_screen.dart' show pickCurrency;
 
 /// Shown once per account, straight after sign-in.
 ///
@@ -114,6 +116,7 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
     final cs = theme.colorScheme;
     final salaryDay = ref.watch(settingsProvider.select((s) => s.salaryDay));
     final methods = ref.watch(paymentMethodsProvider);
+    final currency = ref.watch(settingsProvider.select((s) => s.currency));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -150,6 +153,25 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
             ),
           ),
           const SizedBox(height: 22),
+          InkWell(
+            onTap: () => pickCurrency(context, ref),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text.rich(
+                TextSpan(
+                  text: 'Amounts are in ${currencyLabel(currency)}. ',
+                  children: [
+                    TextSpan(
+                      text: 'Change',
+                      style: TextStyle(color: cs.primary),
+                    ),
+                  ],
+                ),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           const FieldLabel('MONTHLY BUDGET'),
           const SizedBox(height: 6),
           _AmountField(controller: _budget, hint: 'What you plan to spend'),
@@ -273,7 +295,7 @@ class _AmountField extends StatelessWidget {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       decoration: InputDecoration(
-        prefixText: '₹ ',
+        prefixText: '${AppFormatters.symbol} ',
         hintText: hint,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

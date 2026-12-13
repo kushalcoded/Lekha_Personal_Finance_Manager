@@ -32,7 +32,7 @@ class AmountInput extends StatelessWidget {
       decoration: InputDecoration(
         labelText: 'Amount',
         hintText: '0.00',
-        prefixText: '₹',
+        prefixText: AppFormatters.symbol,
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

@@ -109,18 +109,19 @@ class EmailConnectionNotifier extends AsyncNotifier<EmailConnection?> {
 
 const _scriptFolder = 'tools/gmail-script';
 
-/// The Gmail script, ready to paste: this account's code and this backend's
-/// address are already in it, so there is nothing to edit and get wrong.
-Future<String> gmailScriptFor(String code) async => fillGmailScript(
-  await rootBundle.loadString('$_scriptFolder/Code.gs'),
-  code: code,
-  backend: dotenv.env['SUPABASE_URL'] ?? '',
+/// The two files people paste into Gmail, loaded before they ask: Safari only
+/// lets a page copy in direct answer to a click, not after waiting for a file.
+final gmailScriptProvider = FutureProvider<({String script, String settings})>(
+  (ref) async => (
+    script: await rootBundle.loadString('$_scriptFolder/Code.gs'),
+    settings: await rootBundle.loadString('$_scriptFolder/appsscript.json'),
+  ),
 );
 
-Future<String> gmailScriptSettings() =>
-    rootBundle.loadString('$_scriptFolder/appsscript.json');
+String get emailBackend => dotenv.env['SUPABASE_URL'] ?? '';
 
-/// Throws if the script changed shape, rather than hand out one that can never
+/// The script ready to paste: this account's code and this backend's address
+/// are already in it, so there is nothing to edit and get wrong. Throws if the script changed shape, rather than hand out one that can never
 /// connect.
 String fillGmailScript(
   String script, {

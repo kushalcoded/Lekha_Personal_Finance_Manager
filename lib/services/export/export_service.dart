@@ -73,8 +73,6 @@ class ExportAnalyticsSummary {
 }
 
 class ExportService {
-  static const String inrSymbol = '₹';
-
   const ExportService();
 
   ExportAnalyticsSummary buildAnalyticsSummary(List<Expense> expenses) {
@@ -122,7 +120,7 @@ class ExportService {
           e.date.toIso8601String(),
           e.category,
           e.amount.toStringAsFixed(2),
-          AppFormatters.formatCurrency(e.amount, symbol: inrSymbol),
+          AppFormatters.formatCurrency(e.amount),
           e.description ?? '',
           e.recurringTemplateId ?? '',
           e.recurringDueDate?.toIso8601String() ?? '',
@@ -150,7 +148,7 @@ class ExportService {
           r.dueDate.toIso8601String(),
           r.fromPerson,
           r.amount.toStringAsFixed(2),
-          AppFormatters.formatCurrency(r.amount, symbol: inrSymbol),
+          AppFormatters.formatCurrency(r.amount),
           r.isPaid ? 'paid' : 'unpaid',
           r.description ?? '',
         ]),
@@ -233,7 +231,7 @@ class ExportService {
           t.nextDueDate.toIso8601String(),
           t.category,
           t.amount.toStringAsFixed(2),
-          AppFormatters.formatCurrency(t.amount, symbol: inrSymbol),
+          AppFormatters.formatCurrency(t.amount),
           t.frequency.name,
           t.paymentMethod,
           t.isActive ? 'active' : 'inactive',
@@ -255,7 +253,7 @@ class ExportService {
       lines.add(
         encoder.encodeRow([
           'total_spent_inr',
-          AppFormatters.formatCurrency(summary.totalSpent, symbol: inrSymbol),
+          AppFormatters.formatCurrency(summary.totalSpent),
         ]),
       );
       lines.add('');
@@ -266,7 +264,7 @@ class ExportService {
           encoder.encodeRow([
             entry.key,
             entry.value.toStringAsFixed(2),
-            AppFormatters.formatCurrency(entry.value, symbol: inrSymbol),
+            AppFormatters.formatCurrency(entry.value),
           ]),
         );
       }
@@ -395,14 +393,11 @@ class ExportService {
 
   pw.Widget _pdfBudgetCard(ExportBudgetSnapshot budget, _PdfPalette palette) {
     final budgetText = budget.hasBudget
-        ? AppFormatters.formatCurrency(budget.budget, symbol: inrSymbol)
+        ? AppFormatters.formatCurrency(budget.budget)
         : 'Not set';
-    final spentText = AppFormatters.formatCurrency(
-      budget.spent,
-      symbol: inrSymbol,
-    );
+    final spentText = AppFormatters.formatCurrency(budget.spent);
     final remainingText = budget.hasBudget
-        ? AppFormatters.formatCurrency(budget.remaining, symbol: inrSymbol)
+        ? AppFormatters.formatCurrency(budget.remaining)
         : '—';
 
     return pw.Container(
@@ -493,10 +488,7 @@ class ExportService {
           pw.Expanded(
             child: _pdfMiniMetric(
               label: 'Unpaid total',
-              value: AppFormatters.formatCurrency(
-                unpaidTotal,
-                symbol: inrSymbol,
-              ),
+              value: AppFormatters.formatCurrency(unpaidTotal),
               palette: palette,
             ),
           ),
@@ -534,10 +526,7 @@ class ExportService {
           pw.Expanded(
             child: _pdfMiniMetric(
               label: 'Outstanding total',
-              value: AppFormatters.formatCurrency(
-                outstandingTotal,
-                symbol: inrSymbol,
-              ),
+              value: AppFormatters.formatCurrency(outstandingTotal),
               palette: palette,
             ),
           ),
@@ -545,10 +534,7 @@ class ExportService {
           pw.Expanded(
             child: _pdfMiniMetric(
               label: 'Overdue total',
-              value: AppFormatters.formatCurrency(
-                overdueTotal,
-                symbol: inrSymbol,
-              ),
+              value: AppFormatters.formatCurrency(overdueTotal),
               palette: palette,
             ),
           ),
@@ -602,7 +588,7 @@ class ExportService {
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
           .value = xls.TextCellValue(
-        AppFormatters.formatCurrency(e.amount, symbol: inrSymbol),
+        AppFormatters.formatCurrency(e.amount),
       );
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
@@ -678,7 +664,7 @@ class ExportService {
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
           .value = xls.TextCellValue(
-        AppFormatters.formatCurrency(r.amount, symbol: inrSymbol),
+        AppFormatters.formatCurrency(r.amount),
       );
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
@@ -878,7 +864,7 @@ class ExportService {
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
           .value = xls.TextCellValue(
-        AppFormatters.formatCurrency(t.amount, symbol: inrSymbol),
+        AppFormatters.formatCurrency(t.amount),
       );
       sheet
           .cell(xls.CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
@@ -960,7 +946,7 @@ class ExportService {
     sheet
         .cell(xls.CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
         .value = xls.TextCellValue(
-      AppFormatters.formatCurrency(summary.totalSpent, symbol: inrSymbol),
+      AppFormatters.formatCurrency(summary.totalSpent),
     );
     row += 2;
 
@@ -1046,7 +1032,7 @@ class ExportService {
             ),
             child: pw.Center(
               child: pw.Text(
-                '₹',
+                AppFormatters.symbol.trim(),
                 style: pw.TextStyle(
                   fontWeight: pw.FontWeight.bold,
                   fontSize: 18,
@@ -1109,10 +1095,7 @@ class ExportService {
         pw.Expanded(
           child: _pdfMetricCard(
             label: 'Total spent',
-            value: AppFormatters.formatCurrency(
-              summary.totalSpent,
-              symbol: inrSymbol,
-            ),
+            value: AppFormatters.formatCurrency(summary.totalSpent),
             palette: palette,
           ),
         ),
@@ -1159,12 +1142,7 @@ class ExportService {
   ) {
     final rows = summary.categoryTotals.entries
         .take(12)
-        .map(
-          (e) => [
-            e.key,
-            AppFormatters.formatCurrency(e.value, symbol: inrSymbol),
-          ],
-        )
+        .map((e) => [e.key, AppFormatters.formatCurrency(e.value)])
         .toList();
     return pw.TableHelper.fromTextArray(
       headerStyle: pw.TextStyle(
@@ -1187,7 +1165,7 @@ class ExportService {
           (e) => [
             AppFormatters.formatDate(e.date),
             e.category,
-            AppFormatters.formatCurrency(e.amount, symbol: inrSymbol),
+            AppFormatters.formatCurrency(e.amount),
             (e.description ?? '').trim(),
           ],
         )
@@ -1222,7 +1200,7 @@ class ExportService {
           (r) => [
             AppFormatters.formatDate(r.dueDate),
             r.fromPerson,
-            AppFormatters.formatCurrency(r.amount, symbol: inrSymbol),
+            AppFormatters.formatCurrency(r.amount),
             r.isPaid ? 'Paid' : 'Unpaid',
           ],
         )
@@ -1248,7 +1226,7 @@ class ExportService {
           (p) => [
             AppFormatters.formatDate(p.dueDate),
             p.toPerson,
-            AppFormatters.formatCurrency(p.remainingAmount, symbol: inrSymbol),
+            AppFormatters.formatCurrency(p.remainingAmount),
             _payableStatusLabel(p),
           ],
         )
@@ -1277,7 +1255,7 @@ class ExportService {
           (t) => [
             AppFormatters.formatDate(t.nextDueDate),
             t.category,
-            AppFormatters.formatCurrency(t.amount, symbol: inrSymbol),
+            AppFormatters.formatCurrency(t.amount),
             t.frequency.name,
             t.isActive ? 'Active' : 'Inactive',
           ],

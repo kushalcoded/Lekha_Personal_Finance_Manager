@@ -12,6 +12,7 @@ import '../../../widgets/common/glass.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../../../widgets/common/person_menu.dart';
 import '../../../widgets/responsive/responsive_sheet.dart';
+import '../../expenses/utils/expense_helpers.dart';
 import '../../settings/providers/settings_providers.dart';
 import '../person_ledger_screen.dart';
 import '../../expenses/utils/split_helpers.dart';
@@ -767,7 +768,7 @@ class _PastSplitsState extends ConsumerState<_PastSplits> {
         split: c.split,
       );
       final note = (c.expense.description ?? '')
-          .replaceAll(RegExp(r'\s*·?\s*Split ₹[\d,]+(\.\d+)?$'), '')
+          .replaceAll(splitNote, '')
           .trim();
       final ok = await inbox.publishSplit(
         groupId: widget.group.id,
@@ -837,10 +838,7 @@ class _PastSplitsState extends ConsumerState<_PastSplits> {
                               ),
                         title: Text(
                           (c.expense.description ?? c.expense.category)
-                              .replaceAll(
-                                RegExp(r'\s*·?\s*Split ₹[\d,]+(\.\d+)?$'),
-                                '',
-                              ),
+                              .replaceAll(splitNote, ''),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

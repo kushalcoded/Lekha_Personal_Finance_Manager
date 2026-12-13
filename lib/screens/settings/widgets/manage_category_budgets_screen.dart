@@ -86,8 +86,8 @@ class ManageCategoryBudgetsScreen extends ConsumerWidget {
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(
-            prefixText: '₹ ',
+          decoration: InputDecoration(
+            prefixText: '${AppFormatters.symbol} ',
             hintText: 'Leave empty for no limit',
           ),
           onSubmitted: (value) => save(dialogContext, value),

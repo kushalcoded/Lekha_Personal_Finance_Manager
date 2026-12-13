@@ -83,9 +83,11 @@ void main() {
         );
 
     test('is shown in that currency, never as rupees', () {
-      expect(AppFormatters.formatIn(20, 'USD'), r'US$20.00');
+      expect(AppFormatters.formatIn(20, 'USD'), r'US$20');
+      expect(AppFormatters.formatIn(20.5, 'CAD'), r'CA$20.50');
       expect(AppFormatters.formatIn(12.5, 'EUR'), '€12.50');
-      expect(AppFormatters.formatIn(1200, 'JPY'), '¥1,200');
+      expect(AppFormatters.formatIn(1200, 'JPY'), 'JPY\u00A01,200');
+      expect(AppFormatters.formatIn(40, 'AED'), 'AED\u00A040');
       expect(AppFormatters.formatIn(70, 'INR'), '₹70');
     });
 
@@ -95,7 +97,7 @@ void main() {
       expect(prefillAmount(paid(20, 'USD'), home: 'USD'), 20);
       expect(
         detectionLabel(paid(20, 'USD'), home: 'INR'),
-        contains(r'US$20.00, enter it in INR'),
+        contains(r'US$20, enter it in INR'),
       );
       expect(
         detectionLabel(paid(70, 'INR'), home: 'INR'),

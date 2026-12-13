@@ -211,9 +211,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
   /// current one, so editing never stacks markers or leaves a stale total.
   String? _editNote(double total) {
     var typed = _notesController.text.trim();
-    typed = typed
-        .replaceAll(RegExp(r'\s*·?\s*Split ₹[\d,]+(\.\d+)?$'), '')
-        .trim();
+    typed = typed.replaceAll(splitNote, '').trim();
     if (!_split.isActive) return typed.isEmpty ? null : typed;
     final amount = AppFormatters.formatCurrency(total);
     return typed.isEmpty ? 'Split $amount' : '$typed · Split $amount';
@@ -498,7 +496,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
       );
       final typed = _notesController.text
           .trim()
-          .replaceAll(RegExp(r'\s*·?\s*Split ₹[\d,]+(\.\d+)?$'), '')
+          .replaceAll(splitNote, '')
           .trim();
       await inbox.publishSplit(
         groupId: group.id,
