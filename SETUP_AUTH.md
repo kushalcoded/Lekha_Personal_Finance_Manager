@@ -72,21 +72,32 @@ package, no SHA-1 in code.
 
 ## Email sign-in (off until this is done)
 
-New accounts need a confirmation email, and Supabase's built-in sender only
-writes to the project's own team. So the app hides "Use email instead" until
-there is a real sender.
+People type their email, get a 6-digit code, and type it in. There are no
+passwords. Supabase's built-in sender only writes to the project's own team, so
+the app hides the email form until there is a real sender.
 
-1. Make a free account with an email sender. Resend and Brevo both have a free
-   plan that is plenty here.
+1. Make a free account with an email sender, such as [Resend](https://resend.com).
 2. In it, add the domain `lekhamoney.app` and put the DNS records it shows you
    where the domain is managed. Wait until it says verified.
-3. Supabase → **Authentication → Emails → SMTP Settings** → turn on custom SMTP
-   and fill in the host, port, user and password the sender gives you. Sender
-   address: `hello@lekhamoney.app`, name: `Lekha`.
-4. GitHub → the repository → **Settings → Secrets and variables → Actions →
-   Variables** → add `EMAIL_SIGN_IN` with the value `true`.
-5. Run **Deploy web to GitHub Pages** again, and try it with an address that is
-   not yours.
+3. Supabase → **Authentication → Emails → SMTP Settings** → turn on custom SMTP.
+   Sender address `hello@lekhamoney.app`, sender name `Lekha`. For Resend: host
+   `smtp.resend.com`, port `465`, username `resend`, password: an API key that
+   may only send.
+4. **Authentication → Sign In / Providers → Email**: "Email OTP length" `6` and
+   "Email OTP expiration" `900`. Both are repeated at the top of
+   `lib/screens/auth/login_screen.dart`.
+5. **Authentication → Emails → Templates** (locked until step 3 is done): put
+   `supabase/emails/sign-in-code.html` in both "Magic link or OTP" (people who
+   have an account) and "Confirm sign up" (a new address), each with the subject
+   `{{ .Token }} is your Lekha code`. There is no link in it on purpose: from an
+   iPhone's home screen a link opens Safari, which is signed in separately.
+6. GitHub → the repository → **Settings → Secrets and variables → Actions →
+   Variables** → add `EMAIL_SIGN_IN` with the value `true`, and run **Deploy web
+   to GitHub Pages** again.
+7. Try it twice with an address that is not yours: once new, once signed up.
+
+Supabase then sends at most 30 emails an hour (**Authentication → Rate Limits**),
+and Resend's free plan 100 a day.
 
 ---
 

@@ -44,31 +44,17 @@ class AuthService {
     );
   }
 
-  /// Sign up user with email and password
-  Future<AuthResponse> signup(String email, String password) async {
-    try {
-      final response = await _supabase.auth.signUp(
-        email: email,
-        password: password,
-      );
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
+  /// Emails a one-time code to [email]. A new address gets an account with it.
+  ///
+  /// A code and not a link: from an iPhone's home screen, a link in an email
+  /// opens Safari, which is signed in separately.
+  Future<void> sendCode(String email) =>
+      _supabase.auth.signInWithOtp(email: email);
 
-  /// Login user with email and password
-  Future<AuthResponse> login(String email, String password) async {
-    try {
-      final response = await _supabase.auth.signInWithPassword(
-        email: email,
-        password: password,
-      );
-      return response;
-    } catch (e) {
-      rethrow;
-    }
-  }
+  /// Signs in with the code from that email. The session arrives through
+  /// [onAuthChange].
+  Future<void> verifyCode(String email, String code) =>
+      _supabase.auth.verifyOTP(email: email, token: code, type: OtpType.email);
 
   /// Logout current user
   Future<void> logout() async {
@@ -87,15 +73,6 @@ class AuthService {
   /// Get current user email
   String? getCurrentUserEmail() {
     return _supabase.auth.currentUser?.email;
-  }
-
-  /// Reset password
-  Future<void> resetPassword(String email) async {
-    try {
-      await _supabase.auth.resetPasswordForEmail(email);
-    } catch (e) {
-      rethrow;
-    }
   }
 
   /// Check if user is authenticated

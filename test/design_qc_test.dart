@@ -69,7 +69,8 @@ const _desktop = Size(1440, 900);
 /// as a tofu box.
 /// Needs FLUTTER_ROOT set to where Flutter is installed.
 String? _materialIconsPath() {
-  final path = '${Platform.environment['FLUTTER_ROOT'] ?? ''}'
+  final path =
+      '${Platform.environment['FLUTTER_ROOT'] ?? ''}'
       '/bin/cache/artifacts/material_fonts/materialicons-regular.otf';
   return File(path).existsSync() ? path : null;
 }
@@ -365,14 +366,39 @@ void main() {
     (t) => shoot(t, 'desktop_login', const LoginScreen(), size: _desktop),
   );
   testWidgets(
-    'login with email',
+    'front page',
     (t) => shoot(
       t,
-      'mobile_login_email',
+      'mobile_front_page',
       const LoginScreen(),
-      act: (t) => t.tap(find.text('Use email instead')),
+      size: const Size(390, 3560),
     ),
   );
+  testWidgets(
+    'desktop front page',
+    (t) => shoot(
+      t,
+      'desktop_front_page',
+      const LoginScreen(),
+      size: const Size(1280, 2020),
+    ),
+  );
+  testWidgets('sign-in code', (t) async {
+    final prefs = Hive.box(kLocalPrefsBox);
+    await t.runAsync(
+      () => prefs.put('signInCode', {
+        'email': 'asha@example.com',
+        'sentAt': DateTime.now().toIso8601String(),
+      }),
+    );
+    await shoot(
+      t,
+      'mobile_login_code',
+      const LoginScreen(),
+      act: (t) => t.enterText(find.byType(TextField), '4831'),
+    );
+    await t.runAsync(() => prefs.delete('signInCode'));
+  });
   testWidgets(
     'bank emails',
     (t) => shoot(

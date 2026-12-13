@@ -137,31 +137,35 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// Login user with email and password. State flips via [_onAuthChange].
-  Future<bool> login(String email, String password) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+  /// Emails a sign-in code. False when it could not be sent, with the reason in
+  /// [AuthState.errorMessage].
+  Future<bool> sendCode(String email) async {
+    state = state.copyWith(isLoading: true);
     try {
-      await _authService.login(email, password);
+      await _authService.sendCode(email);
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, errorMessage: signInProblem(e));
       return false;
     }
   }
 
-  /// Sign up with email and password, then auto-login.
-  Future<bool> signup(String email, String password) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+  /// Signs in with an emailed code. On success it stays loading until
+  /// [_onAuthChange] brings the session, so the form never flashes back.
+  Future<bool> verifyCode(String email, String code) async {
+    state = state.copyWith(isLoading: true);
     try {
-      await _authService.signup(email, password);
-      await _authService.login(email, password);
-      state = state.copyWith(isLoading: false);
+      await _authService.verifyCode(email, code);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(isLoading: false, errorMessage: signInProblem(e));
       return false;
     }
+  }
+
+  void clearError() {
+    if (state.errorMessage != null) state = state.copyWith();
   }
 
   /// Google sign-in via Supabase OAuth. The session lands through
@@ -219,19 +223,28 @@ class AuthNotifier extends StateNotifier<AuthState> {
     _sub?.cancel();
     super.dispose();
   }
+}
 
-  /// Reset password for email
-  Future<bool> resetPassword(String email) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      await _authService.resetPassword(email);
-      state = state.copyWith(isLoading: false);
-      return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
-      return false;
-    }
+/// What to tell somebody whose emailed code did not go through.
+String signInProblem(Object error) {
+  if (error is! sb.AuthException) return 'Something went wrong. Try again.';
+  // No status at all means the server was never reached.
+  if (error is sb.AuthRetryableFetchException && error.statusCode == null) {
+    return "Can't reach Lekha. Check your internet and try again.";
   }
+  return switch (error.code) {
+    'otp_expired' =>
+      'That code is wrong or too old. Check it, or ask for a new one.',
+    'over_email_send_rate_limit' || 'over_request_rate_limit' =>
+      'Too many tries just now. Wait a minute and try again.',
+    'email_address_invalid' ||
+    'validation_failed' => "That email address doesn't work. Check it.",
+    'email_address_not_authorized' ||
+    'email_provider_disabled' ||
+    'otp_disabled' ||
+    'signup_disabled' => "Email sign-in isn't working yet. Use Google for now.",
+    _ => 'Something went wrong. Try again in a few minutes.',
+  };
 }
 
 /// Derived provider to check if user is authenticated
