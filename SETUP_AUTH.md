@@ -79,10 +79,11 @@ the app hides the email form until there is a real sender.
 1. Make a free account with an email sender, such as [Resend](https://resend.com).
 2. In it, add the domain `lekhamoney.app` and put the DNS records it shows you
    where the domain is managed. Wait until it says verified.
-3. Supabase → **Authentication → Emails → SMTP Settings** → turn on custom SMTP.
-   Sender address `hello@lekhamoney.app`, sender name `Lekha`. For Resend: host
-   `smtp.resend.com`, port `465`, username `resend`, password: an API key that
-   may only send.
+3. Resend → **Settings → Integrations → Connect to Supabase** → this project →
+   the domain. It makes the key and fills in Supabase's SMTP settings itself.
+   Sender `hello@lekhamoney.app`, name `Lekha`. Then, in **Authentication →
+   Rate Limits**, put "minimum interval per user" back to `60` seconds: the
+   integration sets it to 1.
 4. **Authentication → Sign In / Providers → Email**: "Email OTP length" `6` and
    "Email OTP expiration" `900`. Both are repeated at the top of
    `lib/screens/auth/login_screen.dart`.
@@ -96,7 +97,7 @@ the app hides the email form until there is a real sender.
    to GitHub Pages** again.
 7. Try it twice with an address that is not yours: once new, once signed up.
 
-Supabase then sends at most 30 emails an hour (**Authentication → Rate Limits**),
+Supabase then sends at most 25 emails an hour (**Authentication → Rate Limits**),
 and Resend's free plan 100 a day.
 
 ---
