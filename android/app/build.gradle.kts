@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -28,12 +27,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     defaultConfig {
-        // New with 1.6: the old id is tied to a signing key that is gone, so the
+        // New with 2.0: the old id is tied to a signing key that is gone, so the
         // new app installs beside the old one instead of over it.
         applicationId = "app.lekhamoney"
         // You can update the following values to match your application needs.
@@ -72,6 +67,12 @@ dependencies {
     // while the app is dead. Pulled in transitively by the embedding too, but
     // pinned here so a Flutter bump can't silently drop it.
     implementation("androidx.core:core-ktx:1.13.1")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 flutter {
