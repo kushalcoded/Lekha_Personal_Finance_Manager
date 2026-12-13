@@ -604,7 +604,7 @@ class _Preview extends StatelessWidget {
 
     final outcome = paidBy == null
         ? 'Your expense records ${AppFormatters.formatCurrency(result.myShare)}'
-              ' · ${AppFormatters.formatCurrency(result.othersTotal)} to receivables'
+              ' · ${AppFormatters.formatCurrency(result.othersTotal)} owed to you'
         : 'Your expense records ${AppFormatters.formatCurrency(result.myShare)}'
               ' · you will owe $paidBy';
 

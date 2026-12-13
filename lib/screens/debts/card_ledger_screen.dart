@@ -163,7 +163,7 @@ class CardLedgerScreen extends ConsumerWidget {
     double outstanding,
   ) {
     if (period == null) {
-      return 'Set a statement day in Settings → Payment methods to see what '
+      return 'Set a statement day in Settings, Payment methods, to see what '
           'this month\'s bill comes to.';
     }
     final since = outstanding - statement;

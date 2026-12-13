@@ -94,7 +94,7 @@ class ConnectEmailView extends ConsumerWidget {
               padding: const EdgeInsets.all(14),
               child: Text(
                 'You need a computer for this. Sign in to lekhamoney.app there '
-                'and open Settings → Bank emails.',
+                'and open Settings, then Bank emails.',
                 style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
               ),
             ),

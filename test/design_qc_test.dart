@@ -20,6 +20,7 @@ import 'package:personal_expanse_tracker/models/receivable/receivable_model.dart
 import 'package:personal_expanse_tracker/models/payable/payable_model.dart';
 import 'package:personal_expanse_tracker/providers/ai_providers.dart';
 import 'package:personal_expanse_tracker/providers/auth/auth_provider.dart';
+import 'package:personal_expanse_tracker/providers/email/email_providers.dart';
 import 'package:personal_expanse_tracker/providers/sms/sms_providers.dart';
 import 'package:personal_expanse_tracker/providers/storage/storage_providers.dart';
 import 'package:personal_expanse_tracker/screens/settings/providers/settings_providers.dart';
@@ -40,6 +41,7 @@ import 'package:personal_expanse_tracker/screens/debts/widgets/add_debt_sheet.da
 import 'package:personal_expanse_tracker/screens/debts/widgets/shared_entry_card.dart';
 import 'package:personal_expanse_tracker/screens/onboarding/first_run_sheet.dart';
 import 'package:personal_expanse_tracker/screens/onboarding/restoring_screen.dart';
+import 'package:personal_expanse_tracker/screens/settings/widgets/connect_email_screen.dart';
 import 'package:personal_expanse_tracker/screens/settings/widgets/manage_category_budgets_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:personal_expanse_tracker/services/storage/hive_service.dart';
@@ -360,6 +362,36 @@ void main() {
   }
 
   testWidgets('login', (t) => shoot(t, 'mobile_login', const LoginScreen()));
+  testWidgets(
+    'desktop login',
+    (t) => shoot(t, 'desktop_login', const LoginScreen(), size: _desktop),
+  );
+  testWidgets(
+    'login with email',
+    (t) => shoot(
+      t,
+      'mobile_login_email',
+      const LoginScreen(),
+      act: (t) => t.tap(find.text('Use email instead')),
+    ),
+  );
+  testWidgets(
+    'bank emails',
+    (t) => shoot(
+      t,
+      'mobile_bank_emails',
+      Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('Bank emails')),
+        body: ConnectEmailView(
+          connection: EmailConnection(
+            code: 'not-a-real-code',
+            lastReceivedAt: DateTime.now().subtract(const Duration(minutes: 5)),
+          ),
+        ),
+      ),
+    ),
+  );
   testWidgets(
     'dashboard',
     (t) => shoot(t, 'mobile_dashboard', const DashboardScreen()),

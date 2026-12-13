@@ -149,7 +149,7 @@ class SupabaseSyncService {
             )) {
               throw StateError(
                 'Refused to upload an empty snapshot over cloud data. Your data '
-                'is safe in the cloud — reopen the app, and use Settings → sync '
+                'is safe in the cloud — reopen the app, and use Settings, Sync '
                 'if you meant to clear it.',
               );
             }

@@ -317,7 +317,7 @@ class PaymentMethodBreakdown extends StatelessWidget {
 
     return Column(
       children: visible.map((stat) {
-        final barColor = colorScheme.primary.withValues(
+        final barColor = colorScheme.onSurface.withValues(
           alpha: maxShare <= 0 ? 1.0 : 0.28 + 0.72 * (stat.share / maxShare),
         );
         return Padding(

@@ -235,7 +235,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                     padding: const EdgeInsets.all(24),
                     child: Center(
                       child: Text(
-                        'Select an expense to see its details',
+                        'Choose an expense to see its details',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),

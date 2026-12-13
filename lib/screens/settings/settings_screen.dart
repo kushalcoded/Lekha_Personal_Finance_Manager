@@ -353,7 +353,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             _SettingRow(
                               icon: Icons.schedule_rounded,
-                              title: 'Overdue receivables',
+                              title: 'Debts paid late to you',
                               trailing: Switch(
                                 value:
                                     settings.overdueReceivableReminderEnabled,

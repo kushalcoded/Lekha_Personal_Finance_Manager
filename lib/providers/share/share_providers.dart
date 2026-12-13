@@ -14,6 +14,7 @@ import '../../screens/expenses/utils/split_persistence.dart';
 import '../../services/storage/hive_service.dart' show kLocalPrefsBox;
 import '../../services/supabase/supabase_service.dart';
 import '../storage/storage_providers.dart';
+import '../../utils/formatters/formatters.dart';
 
 /// Where the guest page lives. The domain is fixed by the Pages deployment.
 const kSharePageBase = 'https://lekhamoney.app/s/#';
@@ -394,6 +395,10 @@ class SharedLedgerNotifier extends StateNotifier<SharedInbox> {
     };
   }
 
+  /// Said only when it is not what the server assumes.
+  Map<String, String> get _currency =>
+      AppFormatters.home == 'INR' ? const {} : {'currency': AppFormatters.home};
+
   /// The link for [person], creating the space and identity the first time.
   /// Returns null when signed out or the write fails — the caller says so
   /// rather than handing over a URL that leads nowhere.
@@ -438,7 +443,7 @@ class SharedLedgerNotifier extends StateNotifier<SharedInbox> {
 
       final spaceRow = await client
           .from('shared_spaces')
-          .insert({'owner_id': userId, 'owner_name': ownerName})
+          .insert({'owner_id': userId, 'owner_name': ownerName, ..._currency})
           .select('id')
           .single();
 
@@ -482,6 +487,7 @@ class SharedLedgerNotifier extends StateNotifier<SharedInbox> {
             'owner_id': userId,
             'owner_name': ownerName,
             'title': title.trim(),
+            ..._currency,
           })
           .select('id')
           .single();

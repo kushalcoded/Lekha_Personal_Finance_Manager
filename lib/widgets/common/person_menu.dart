@@ -35,7 +35,7 @@ Future<void> showPersonMenu(
           ListTile(
             leading: const Icon(Icons.visibility_off_rounded),
             title: Text('Hide $name'),
-            subtitle: const Text('Undo in Settings → People'),
+            subtitle: const Text('Undo in Settings, People'),
             onTap: () => Navigator.of(sheetContext).pop('hide'),
           ),
         ],

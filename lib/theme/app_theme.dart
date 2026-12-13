@@ -83,6 +83,8 @@ class AppTheme {
           onPrimary: ground,
           secondary: accent,
           onSecondary: ground,
+          secondaryContainer: surface2,
+          onSecondaryContainer: text,
           surface: surface,
           onSurface: text,
           onSurfaceVariant: muted,

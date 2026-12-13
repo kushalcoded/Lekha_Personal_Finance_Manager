@@ -74,6 +74,9 @@ create table if not exists public.shared_spaces (
   archived_at timestamptz,
   unique (id, owner_id)
 );
+-- What the owner keeps their books in, so a guest sees the right symbol.
+alter table public.shared_spaces
+  add column if not exists currency text not null default 'INR';
 
 -- A guest's identity, one per person per owner, so one PIN works everywhere.
 create table if not exists public.shared_people (

@@ -94,11 +94,11 @@ final upcomingRemindersProvider = Provider<List<AppReminder>>((ref) {
         AppReminder(
           id: 'overdue_receivables',
           type: ReminderType.overdueReceivable,
-          title: 'Overdue receivables',
+          title: 'Late to pay you',
           message:
               '$overdueReceivables '
-              '${AppFormatters.plural(overdueReceivables, 'receivable', 'receivables')} '
-              '${AppFormatters.plural(overdueReceivables, 'is', 'are')} overdue.',
+              '${AppFormatters.plural(overdueReceivables, 'debt', 'debts')} '
+              'to you ${AppFormatters.plural(overdueReceivables, 'is', 'are')} late.',
           dueAt: now,
           severity: ReminderSeverity.warning,
         ),

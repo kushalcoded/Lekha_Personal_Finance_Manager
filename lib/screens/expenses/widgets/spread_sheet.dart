@@ -58,7 +58,7 @@ class _SpreadSheetState extends State<_SpreadSheet> {
     final last = shiftByMonths(widget.date, _months - 1);
     final share = widget.amount / _months;
     return '${AppFormatters.formatCurrency(share)} a month · '
-        '${month.format(widget.date)} → ${month.format(last)}';
+        '${month.format(widget.date)} to ${month.format(last)}';
   }
 
   @override

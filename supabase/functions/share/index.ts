@@ -281,7 +281,9 @@ async function ledgerFor(part: Participant, youName: string) {
   const [space, entries] = await Promise.all([
     supabase
       .from("shared_spaces")
-      .select("title, owner_name")
+      // Everything, not a column list: `currency` arrived later, and naming it
+      // would fail on a database that has not had it added.
+      .select()
       .eq("id", part.space_id)
       .maybeSingle(),
     supabase
@@ -294,6 +296,7 @@ async function ledgerFor(part: Participant, youName: string) {
   ]);
 
   const ownerName = space.data?.owner_name ?? "They";
+  const currency = space.data?.currency ?? "INR";
   const rows = (entries.data ?? []).map((e: Record<string, unknown>) => {
     const shares = (e.shares ?? {}) as Record<string, number>;
     return {
@@ -314,6 +317,7 @@ async function ledgerFor(part: Participant, youName: string) {
     return {
       title: null,
       ownerName,
+      currency,
       // Positive = the owner is owed, i.e. the guest owes.
       ownerNet: Number(part.owner_net),
       you: youName,
@@ -339,6 +343,7 @@ async function ledgerFor(part: Participant, youName: string) {
   return {
     title,
     ownerName,
+    currency,
     you: youName,
     members,
     balances,

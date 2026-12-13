@@ -35,13 +35,13 @@ class DebtOverviewPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _BalanceList(
-                title: 'Top debtors',
+                title: 'Owe you most',
                 entries: topDebtors,
                 amountSelector: (entry) => entry.receivableTotal,
               ),
               const SizedBox(height: 12),
               _BalanceList(
-                title: 'Top creditors',
+                title: 'You owe most',
                 entries: topCreditors,
                 amountSelector: (entry) => entry.payableTotal,
               ),
@@ -52,7 +52,7 @@ class DebtOverviewPanel extends StatelessWidget {
             children: [
               Expanded(
                 child: _BalanceList(
-                  title: 'Top debtors',
+                  title: 'Owe you most',
                   entries: topDebtors,
                   amountSelector: (entry) => entry.receivableTotal,
                 ),
@@ -60,7 +60,7 @@ class DebtOverviewPanel extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: _BalanceList(
-                  title: 'Top creditors',
+                  title: 'You owe most',
                   entries: topCreditors,
                   amountSelector: (entry) => entry.payableTotal,
                 ),
@@ -76,23 +76,23 @@ class DebtOverviewPanel extends StatelessWidget {
           runSpacing: 10,
           children: [
             MetricTile(
-              label: 'Receivables',
+              label: 'Owed to you',
               value: AppFormatters.formatCurrency(summary.totalReceivables),
             ),
             MetricTile(
-              label: 'Payables',
+              label: 'You owe',
               value: AppFormatters.formatCurrency(summary.totalPayables),
               valueColor: colorScheme.error,
             ),
             MetricTile(
-              label: 'Net balance',
+              label: 'Difference',
               value: AppFormatters.formatCurrency(summary.netBalance),
               valueColor: summary.netBalance >= 0
                   ? colorScheme.tertiary
                   : colorScheme.error,
             ),
             MetricTile(
-              label: 'Settled',
+              label: 'Paid back',
               value: AppFormatters.formatCurrency(summary.settledAmount),
             ),
           ],
@@ -103,7 +103,7 @@ class DebtOverviewPanel extends StatelessWidget {
           runSpacing: 10,
           children: [
             MetricTile(
-              label: 'Overdue receivables',
+              label: 'Late to you',
               value: overdueStats.overdueReceivablesCount == 0
                   ? 'None'
                   : AppFormatters.formatCurrency(
@@ -114,7 +114,7 @@ class DebtOverviewPanel extends StatelessWidget {
                   : null,
             ),
             MetricTile(
-              label: 'Overdue payables',
+              label: 'Late from you',
               value: overdueStats.overduePayablesCount == 0
                   ? 'None'
                   : AppFormatters.formatCurrency(
@@ -125,11 +125,11 @@ class DebtOverviewPanel extends StatelessWidget {
                   : null,
             ),
             MetricTile(
-              label: 'Active debtors',
+              label: 'People who owe you',
               value: summary.activeDebtors.toString(),
             ),
             MetricTile(
-              label: 'Active creditors',
+              label: 'People you owe',
               value: summary.activeCreditors.toString(),
             ),
           ],

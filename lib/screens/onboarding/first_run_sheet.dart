@@ -145,8 +145,8 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Three answers and the home screen starts telling you something. '
-            'Skip any of them — you can finish from the dashboard later.',
+            'Three answers, and Home can say what is left to spend. Skip any '
+            'of them and finish later.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: cs.onSurfaceVariant,
               height: 1.4,
@@ -191,7 +191,6 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
               decoration: BoxDecoration(
                 color: AppTheme.surface2,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
               ),
               child: Row(
                 children: [
@@ -234,7 +233,7 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
             ),
           ],
           const SizedBox(height: 14),
-          const FieldLabel('Paid via, usually'),
+          const FieldLabel('How you usually pay'),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

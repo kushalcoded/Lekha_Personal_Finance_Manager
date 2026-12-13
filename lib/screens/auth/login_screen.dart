@@ -1,17 +1,17 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../theme/app_theme.dart';
+import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
 import '../../providers/auth/auth_provider.dart';
+import '../../utils/formatters/formatters.dart';
+import '../../widgets/common/blocks.dart';
 import '../../widgets/common/form_bits.dart';
-import '../../widgets/common/glass.dart';
 import '../../widgets/common/top_notice.dart';
+import '../dashboard/widgets/category_breakdown.dart';
 
-/// Sign-in / create-account screen. Signing in is required — it powers cloud
-/// backup, cross-device sync, and iPhone SMS capture. Shown as the home gate
-/// until a session exists; the auth listener swaps in the app on success.
+/// Signing in, and the first thing a visitor to lekhamoney.app sees, so it says
+/// what Lekha is for before it asks for anything. Shown until a session exists;
+/// the auth listener swaps in the app.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -22,6 +22,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  bool _useEmail = false;
   bool _createMode = false;
 
   @override
@@ -64,212 +65,194 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final auth = ref.watch(authStateProvider);
-
     // If shown as a pushed route, close once a session is live (as the home
     // gate there's nothing to pop; the auth listener swaps the screen).
     ref.listen(isAuthenticatedProvider, (prev, next) {
       if (next && mounted) Navigator.of(context).maybePop(true);
     });
+    final isWide = MediaQuery.sizeOf(context).width >= kWideBreakpoint;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        automaticallyImplyLeading: false,
-      ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            const SizedBox(height: 20),
-            Center(
-              child: Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: cs.primary,
-                ),
-                child: Text(
-                  '₹',
-                  style: TextStyle(
-                    color: cs.onPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 24,
-                  ),
-                ),
-              ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: isWide ? 48 : 20,
+              vertical: 24,
             ),
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                'Lekha',
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Center(
-              child: Text(
-                'Your money, one calm ledger.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: auth.isLoading
-                  ? null
-                  : () =>
-                        ref.read(authStateProvider.notifier).loginWithGoogle(),
-              icon: const Text(
-                'G',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
-              ),
-              label: const Text(
-                'Continue with Google',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.text,
-                foregroundColor: AppTheme.ground,
-                minimumSize: const Size.fromHeight(50),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Expanded(child: Divider()),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'or',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
+            child: isWide
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1080),
+                    child: Row(
+                      children: [
+                        Expanded(child: _welcome()),
+                        const SizedBox(width: 80),
+                        const Expanded(child: _Example()),
+                      ],
                     ),
+                  )
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: _welcome(),
                   ),
-                ),
-                const Expanded(child: Divider()),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _welcome() {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final auth = ref.watch(authStateProvider);
+    final muted = theme.textTheme.bodyLarge?.copyWith(
+      color: cs.onSurfaceVariant,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const LekhaTitle(size: 52),
+        const SizedBox(height: 32),
+        Text(
+          "Know what's left to spend.",
+          style: theme.textTheme.displaySmall?.copyWith(height: 1.08),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Track your spending, split bills, and remember who owes you.',
+          style: muted,
+        ),
+        const SizedBox(height: 32),
+        SizedBox(
+          height: 54,
+          child: FilledButton(
+            onPressed: auth.isLoading
+                ? null
+                : ref.read(authStateProvider.notifier).loginWithGoogle,
+            child: const Text('Continue with Google'),
+          ),
+        ),
+        if (auth.errorMessage != null) ...[
+          const SizedBox(height: 12),
+          Text(
+            auth.errorMessage!,
+            style: theme.textTheme.bodyMedium?.copyWith(color: cs.error),
+          ),
+        ],
+        const SizedBox(height: 8),
+        if (_useEmail)
+          ..._emailForm(theme, auth)
+        else
+          TextButton(
+            onPressed: () => setState(() => _useEmail = true),
+            child: const Text('Use email instead'),
+          ),
+        const SizedBox(height: 28),
+        // Said once, on the way in, rather than left in Settings for someone
+        // to discover later.
+        Text(
+          'If something breaks, Lekha sends a crash report: the error and the '
+          'app version, never your expenses. You can turn it off in Settings.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _emailForm(ThemeData theme, AuthState auth) => [
+    const SizedBox(height: 12),
+    const FieldLabel('Email'),
+    const SizedBox(height: 6),
+    TextField(
+      controller: _emailCtrl,
+      keyboardType: TextInputType.emailAddress,
+      autofillHints: const [AutofillHints.email],
+      autocorrect: false,
+      onChanged: (_) => setState(() {}),
+      decoration: const InputDecoration(hintText: 'you@example.com'),
+    ),
+    const SizedBox(height: 14),
+    const FieldLabel('Password'),
+    const SizedBox(height: 6),
+    TextField(
+      controller: _passwordCtrl,
+      obscureText: true,
+      autofillHints: [
+        _createMode ? AutofillHints.newPassword : AutofillHints.password,
+      ],
+      onChanged: (_) => setState(() {}),
+      onSubmitted: (_) => _canSubmit ? _submit() : null,
+      decoration: const InputDecoration(hintText: 'At least 6 characters'),
+    ),
+    const SizedBox(height: 16),
+    if (auth.isLoading)
+      const Center(
+        child: Padding(
+          padding: EdgeInsets.all(8),
+          child: CircularProgressIndicator(),
+        ),
+      )
+    else
+      GradientButton(
+        label: _createMode ? 'Create account' : 'Sign in',
+        enabled: _canSubmit,
+        onPressed: _submit,
+      ),
+    const SizedBox(height: 4),
+    Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      children: [
+        TextButton(
+          onPressed: () => setState(() => _createMode = !_createMode),
+          child: Text(_createMode ? 'I have an account' : 'Create an account'),
+        ),
+        if (!_createMode)
+          TextButton(
+            onPressed: auth.isLoading ? null : _forgotPassword,
+            child: const Text('Forgot password?'),
+          ),
+      ],
+    ),
+  ];
+}
+
+/// Beside the sign-in on a wide screen: the app's own blocks, with made-up
+/// numbers and labelled as such.
+class _Example extends StatelessWidget {
+  const _Example();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final money = AppFormatters.formatCurrency;
+    return ExcludeSemantics(
+      child: IgnorePointer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HeroBlock(
+              label: 'Left to spend',
+              value: money(8640),
+              caption: '12 days left · ${money(720)} a day',
+            ),
+            const SizedBox(height: 20),
+            const CategoryBreakdown(
+              categories: [
+                MapEntry('Food', 4210),
+                MapEntry('Shopping', 2350),
+                MapEntry('Transport', 1180),
               ],
             ),
-            const SizedBox(height: 16),
-            GlassCard(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _createMode
-                        ? 'Create an account with email'
-                        : 'Sign in with email',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  const FieldLabel('Email'),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    autocorrect: false,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'you@example.com',
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  const FieldLabel('Password'),
-                  const SizedBox(height: 6),
-                  TextField(
-                    controller: _passwordCtrl,
-                    obscureText: true,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _canSubmit ? _submit() : null,
-                    decoration: const InputDecoration(
-                      hintText: 'At least 6 characters',
-                    ),
-                  ),
-                  if (!_createMode) ...[
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: auth.isLoading ? null : _forgotPassword,
-                        child: const Text('Forgot password?'),
-                      ),
-                    ),
-                  ] else
-                    const SizedBox(height: 8),
-                  if (auth.errorMessage != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      auth.errorMessage!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: cs.error,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  const SizedBox(height: 4),
-                  auth.isLoading
-                      ? const Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            child: CircularProgressIndicator(),
-                          ),
-                        )
-                      : GradientButton(
-                          label: _createMode ? 'Create account' : 'Sign in',
-                          enabled: _canSubmit,
-                          onPressed: _submit,
-                        ),
-                ],
+            const SizedBox(height: 12),
+            Text(
+              'An example, not real data',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 14),
-            Center(
-              child: Text(
-                'One sign-in · every device in sync',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: TextButton(
-                onPressed: auth.isLoading
-                    ? null
-                    : () => setState(() => _createMode = !_createMode),
-                child: Text(
-                  _createMode
-                      ? 'Already have an account? Sign in'
-                      : "New here? Create an account",
-                ),
-              ),
-            ),
-            if (kIsWeb) ...[
-              const SizedBox(height: 6),
-              Center(
-                child: TextButton.icon(
-                  onPressed: () => launchUrl(
-                    Uri.parse(
-                      'https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/releases/latest',
-                    ),
-                    mode: LaunchMode.externalApplication,
-                  ),
-                  icon: const Icon(Icons.android_rounded, size: 18),
-                  label: const Text('Get the Android app'),
-                ),
-              ),
-            ],
           ],
         ),
       ),

@@ -567,7 +567,7 @@ class _GroupStanding extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '${t.from == you ? 'You' : t.from} → '
+                          '${t.from == you ? 'You pay' : '${t.from} pays'} '
                           '${t.to == you ? 'you' : t.to}',
                           style: theme.textTheme.bodyMedium,
                         ),
@@ -594,8 +594,8 @@ class _GroupStanding extends ConsumerWidget {
             const FieldLabel('Everyone'),
             const SizedBox(height: 2),
             Text(
-              'Tap a name to settle up — group debts become ordinary '
-              'receivables and payables once they land.',
+              'Tap a name to settle up. What you agree lands in Debts under '
+              'their name.',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: cs.onSurfaceVariant,
               ),

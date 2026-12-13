@@ -3,9 +3,9 @@
     "short_name": "Lekha",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0E0D12",
-    "theme_color": "#0E0D12",
-    "description": "Money & debt tracker. Auto-captures bank SMS, splits bills, syncs across your devices.",
+    "background_color": "#101113",
+    "theme_color": "#101113",
+    "description": "Know what's left to spend. Track your spending, split bills, and remember who owes you.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

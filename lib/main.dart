@@ -10,7 +10,6 @@ import 'package:home_widget/home_widget.dart';
 import 'navigation/navigation.dart';
 import 'screens/expenses/widgets/add_expense_modal.dart';
 import 'widgets/common/ambient_background.dart';
-import 'providers/onboarding/onboarding_provider.dart';
 import 'providers/auth/auth_provider.dart';
 import 'providers/share/share_providers.dart';
 import 'providers/sms/sms_providers.dart';
@@ -20,7 +19,6 @@ import 'screens/settings/providers/settings_providers.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/onboarding/first_run_sheet.dart';
 import 'screens/onboarding/restoring_screen.dart';
-import 'screens/settings/widgets/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 import 'screens/settings/providers/reminder_providers.dart';
@@ -328,7 +326,6 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final onboardingState = ref.watch(onboardingProvider);
     final authState = ref.watch(authStateProvider);
 
     final currency = settingsProvider.select((s) => s.currency);
@@ -385,26 +382,12 @@ class MyApp extends ConsumerWidget {
       themeMode: ThemeMode.dark,
       builder: (context, child) =>
           AmbientBackground(child: child ?? const SizedBox.shrink()),
-      home: _SplashGate(child: _buildHome(ref, onboardingState, authState)),
+      home: _SplashGate(child: _buildHome(ref, authState)),
       debugShowCheckedModeBanner: false,
     );
   }
 
-  Widget _buildHome(
-    WidgetRef ref,
-    OnboardingState onboardingState,
-    AuthState authState,
-  ) {
-    // Show loading while checking onboarding status
-    if (onboardingState.isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-
-    // If onboarding not completed, show onboarding
-    if (!onboardingState.isCompleted) {
-      return const OnboardingScreen();
-    }
-
+  Widget _buildHome(WidgetRef ref, AuthState authState) {
     // Sign-in is required. Hold on a loader until the restored-session check
     // finishes so the login screen doesn't flash on every launch.
     if (!authState.isAuthenticated) {
