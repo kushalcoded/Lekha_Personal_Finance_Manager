@@ -1,5 +1,8 @@
+import 'package:intl/intl.dart';
+
 import '../../../models/pending/pending_transaction.dart';
 import '../../../models/expense/expense_model.dart';
+import '../../../utils/formatters/formatters.dart';
 
 enum ExpenseWarningKind { none, duplicate, anomaly, overBudget }
 
@@ -215,5 +218,22 @@ String formatNotes(String? notes) {
 }
 
 /// Where a detected payment came from, for the line above a prefilled form.
-String detectionSource(PendingTransaction txn) =>
-    txn.id.startsWith('shot_') ? 'From a screenshot' : 'Detected from SMS';
+/// The amount to start the add sheet with, or null when only the user knows it:
+/// \$20 on the card is not ₹20 in the books, and what the bank finally charged
+/// depends on its rate and fees that day.
+double? prefillAmount(PendingTransaction txn, {required String home}) =>
+    txn.currency == home ? txn.amount : null;
+
+/// Says what is being added, with the original amount when it is foreign.
+String detectionLabel(PendingTransaction txn, {required String home}) => [
+  detectionSource(txn),
+  DateFormat('EEE d MMM').format(txn.dateTime),
+  if (txn.currency != home)
+    '${AppFormatters.formatIn(txn.amount, txn.currency)}, enter it in $home',
+].join(' · ');
+
+String detectionSource(PendingTransaction txn) => txn.id.startsWith('shot_')
+    ? 'From a screenshot'
+    : txn.id.startsWith('mail_')
+    ? 'From your bank email'
+    : 'Detected from SMS';

@@ -23,6 +23,10 @@ class PendingTransaction {
   /// dismissed. Deliberately not copied into the expense's note.
   final String? merchant;
 
+  /// What [amount] is in, as an ISO code. SMS and screenshots are always the
+  /// user's own; a bank email can be about a payment in any currency.
+  final String currency;
+
   const PendingTransaction({
     required this.id,
     required this.amount,
@@ -33,6 +37,7 @@ class PendingTransaction {
     required this.createdAt,
     this.provisional = false,
     this.merchant,
+    this.currency = 'INR',
   });
 
   PendingTransaction copyWith({
@@ -54,6 +59,7 @@ class PendingTransaction {
       createdAt: createdAt,
       provisional: provisional ?? this.provisional,
       merchant: clearMerchant ? null : (merchant ?? this.merchant),
+      currency: currency,
     );
   }
 
@@ -67,6 +73,7 @@ class PendingTransaction {
     'createdAt': createdAt.toIso8601String(),
     'provisional': provisional,
     'merchant': merchant,
+    'currency': currency,
   };
 
   factory PendingTransaction.fromJson(Map<dynamic, dynamic> json) {
@@ -85,6 +92,7 @@ class PendingTransaction {
       // AI-parsed, so they're already confirmed.
       provisional: json['provisional'] as bool? ?? false,
       merchant: cleanMerchant(json['merchant']),
+      currency: json['currency'] as String? ?? 'INR',
     );
   }
 }

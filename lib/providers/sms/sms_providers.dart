@@ -288,9 +288,7 @@ class SmsCaptureService {
         await hive.markSmsSeen(id);
         continue;
       }
-      final occurred =
-          DateTime.tryParse(row['occurred_at']?.toString() ?? '') ??
-          DateTime.now();
+      final occurred = parseCloudReceivedAt(row['occurred_at']);
       final body = row['raw_body']?.toString() ?? '';
       if (isDuplicateTransaction(
         hive.getPendingTransactions(),
@@ -308,6 +306,7 @@ class SmsCaptureService {
           rawBody: body,
           createdAt: DateTime.now(),
           merchant: cleanMerchant(row['merchant']),
+          currency: row['currency']?.toString() ?? 'INR',
         ),
       );
       added++;
@@ -330,7 +329,10 @@ class SmsCaptureService {
               'id': t.id,
               'user_id': user.id,
               'amount': t.amount,
-              'occurred_at': t.dateTime.toIso8601String(),
+              'currency': t.currency,
+              // UTC, so the string says which instant it means. Sent as bare
+              // local time, the database read 2 pm in India as 2 pm in London.
+              'occurred_at': t.dateTime.toUtc().toIso8601String(),
               // The message itself never leaves the device that received it —
               // only "HDFC Bank · UPI". Other devices show that on the card,
               // and nobody's bank texts sit in the shared database. The label

@@ -40,8 +40,26 @@ create table if not exists public.detected_transactions (
   primary key (user_id, id)
 );
 
+-- What [amount] is in. Added later, so it is its own statement.
+alter table public.detected_transactions
+  add column if not exists currency text not null default 'INR';
+
 create index if not exists detected_transactions_user_status_idx
   on public.detected_transactions (user_id, status, occurred_at desc);
+
+-- ----------------------------------------------------------------- bank emails
+
+-- One code per person. Whoever holds it can add "Detected" cards to that
+-- account and nothing else, so it is long, random, and made here: the app may
+-- ask for a row but not choose the code. Deleting the row replaces it.
+create table if not exists public.email_codes (
+  user_id          uuid primary key references auth.users(id) on delete cascade,
+  code             text not null unique
+                     default replace(gen_random_uuid()::text, '-', ''),
+  paused           boolean not null default false,
+  last_received_at timestamptz,
+  created_at       timestamptz not null default now()
+);
 
 -- ---------------------------------------------------------------- shared pages
 
@@ -217,6 +235,7 @@ $$;
 
 alter table public.user_backups          enable row level security;
 alter table public.detected_transactions enable row level security;
+alter table public.email_codes           enable row level security;
 alter table public.shared_spaces         enable row level security;
 alter table public.shared_people         enable row level security;
 alter table public.shared_participants   enable row level security;
@@ -228,6 +247,7 @@ alter table public.keepalive             enable row level security;
 -- Start from nothing. The public key ships inside the app, so a grant to anon
 -- is a grant to the internet.
 revoke all on public.user_backups, public.detected_transactions,
+  public.email_codes,
   public.shared_spaces, public.shared_people, public.shared_participants,
   public.shared_entries, public.app_errors, public.ai_usage, public.keepalive
   from anon, authenticated;
@@ -243,9 +263,14 @@ grant select (id, owner_id, name, name_key, pin_version, pin_set_at,
               pin_reset_requested_at, created_at)
   on public.shared_people to authenticated;
 
+-- The code itself can be read but never set.
+grant select, delete on public.email_codes to authenticated;
+grant insert (user_id), update (paused) on public.email_codes to authenticated;
+
 grant insert on public.app_errors to authenticated;
 
 grant all on public.user_backups, public.detected_transactions,
+  public.email_codes,
   public.shared_spaces, public.shared_people, public.shared_participants,
   public.shared_entries, public.app_errors, public.ai_usage, public.keepalive
   to service_role;
@@ -267,6 +292,12 @@ drop policy if exists "Users manage their own detected transactions"
   on public.detected_transactions;
 create policy "Users manage their own detected transactions"
   on public.detected_transactions for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users manage their own email code" on public.email_codes;
+create policy "Users manage their own email code"
+  on public.email_codes for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 

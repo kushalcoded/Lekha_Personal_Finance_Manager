@@ -13,6 +13,23 @@ class AppFormatters {
     return '$sign$symbol${formatter.format(normalized)}';
   }
 
+  /// [amount] in the currency it was actually paid in: "US\$20.00", "€12.50".
+  ///
+  /// [formatCurrency] always writes ₹, which is right for the user's own books
+  /// and wrong for a payment they made abroad.
+  static String formatIn(double amount, String currency) {
+    if (currency == 'INR') return formatCurrency(amount);
+    final format = NumberFormat.simpleCurrency(locale: 'en', name: currency);
+    // A bare "\$" could be any of a dozen dollars.
+    return format.currencySymbol == r'$'
+        ? NumberFormat.currency(
+            locale: 'en',
+            name: currency,
+            symbol: r'US$',
+          ).format(amount)
+        : format.format(amount);
+  }
+
   /// Pick the wording that matches [count].
   ///
   /// For the noun and for the verb, since English needs both: "1 receivable is

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../settings/providers/settings_providers.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants/category_styles.dart';
@@ -304,13 +305,12 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
   }
 
   void _addFromPending(PendingTransaction txn) {
+    final home = ref.read(settingsProvider).currency;
     showAddExpenseModal(
       context,
-      initialAmount: txn.amount,
+      initialAmount: prefillAmount(txn, home: home),
       initialDate: txn.dateTime,
-      sourceLabel:
-          '${detectionSource(txn)} · '
-          '${DateFormat('EEE d MMM').format(txn.dateTime)}',
+      sourceLabel: detectionLabel(txn, home: home),
       onSaved: (expense) {
         ref
             .read(pendingTransactionsProvider.notifier)
@@ -346,6 +346,12 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
         .where((t) => _selectedPending.contains(t.id))
         .toList();
     if (chosen.isEmpty) return;
+    // Adding dollars to rupees gives a number that means nothing.
+    final home = ref.read(settingsProvider).currency;
+    if (chosen.any((t) => t.currency != home)) {
+      showNotice('Add payments in other currencies one at a time.');
+      return;
+    }
     final total = chosen.fold<double>(0, (sum, t) => sum + t.amount);
     final latest = chosen
         .map((t) => t.dateTime)
@@ -829,7 +835,7 @@ class _DetectedCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  AppFormatters.formatCurrency(txn.amount),
+                  AppFormatters.formatIn(txn.amount, txn.currency),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontFamily: 'Space Grotesk',
                     fontWeight: FontWeight.w600,

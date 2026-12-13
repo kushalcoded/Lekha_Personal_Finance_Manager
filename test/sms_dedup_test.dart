@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personal_expanse_tracker/models/pending/pending_transaction.dart';
 import 'package:personal_expanse_tracker/providers/sms/sms_providers.dart';
 import 'package:personal_expanse_tracker/screens/expenses/utils/expense_helpers.dart';
+import 'package:personal_expanse_tracker/utils/formatters/formatters.dart';
 
 PendingTransaction _txn(double amount, DateTime dt) => PendingTransaction(
   id: '$amount-$dt',
@@ -45,6 +46,75 @@ void main() {
 
   test('empty history is never a duplicate', () {
     expect(isDuplicateTransaction(const [], 820, base), isFalse);
+  });
+
+  test('a time from the cloud is shown in local time', () {
+    // Left in UTC, a 2:15 pm payment in India read 8:45 am, and one made
+    // before dawn landed on the day before.
+    final at = parseCloudReceivedAt('2026-12-12T08:45:32+00:00');
+    expect(at.isUtc, isFalse);
+    expect(at.toUtc(), DateTime.utc(2026, 12, 12, 8, 45, 32));
+  });
+
+  test('a card says where it was found', () {
+    PendingTransaction from(String id) => PendingTransaction(
+      id: id,
+      amount: 70,
+      dateTime: base,
+      rawBody: 'HDFC Bank · UPI',
+      createdAt: base,
+    );
+    expect(detectionSource(from('mail_1')), 'From your bank email');
+    expect(detectionSource(from('shot_1')), 'From a screenshot');
+    expect(detectionSource(from('abc')), 'Detected from SMS');
+    // The label the server writes is kept as it is.
+    expect(smsSenderLabel('HDFC Bank · UPI'), 'HDFC Bank · UPI');
+  });
+
+  group('a payment in another currency', () {
+    PendingTransaction paid(double amount, String currency) =>
+        PendingTransaction(
+          id: 'mail_1',
+          amount: amount,
+          dateTime: base,
+          rawBody: 'Chase · Card',
+          createdAt: base,
+          currency: currency,
+        );
+
+    test('is shown in that currency, never as rupees', () {
+      expect(AppFormatters.formatIn(20, 'USD'), r'US$20.00');
+      expect(AppFormatters.formatIn(12.5, 'EUR'), '€12.50');
+      expect(AppFormatters.formatIn(1200, 'JPY'), '¥1,200');
+      expect(AppFormatters.formatIn(70, 'INR'), '₹70');
+    });
+
+    test('does not fill in the amount', () {
+      expect(prefillAmount(paid(20, 'USD'), home: 'INR'), isNull);
+      expect(prefillAmount(paid(70, 'INR'), home: 'INR'), 70);
+      expect(prefillAmount(paid(20, 'USD'), home: 'USD'), 20);
+      expect(
+        detectionLabel(paid(20, 'USD'), home: 'INR'),
+        contains(r'US$20.00, enter it in INR'),
+      );
+      expect(
+        detectionLabel(paid(70, 'INR'), home: 'INR'),
+        isNot(contains('enter')),
+      );
+    });
+
+    test('survives being saved, and older cards are rupees', () {
+      final json = paid(20, 'USD').toJson();
+      expect(PendingTransaction.fromJson(json).currency, 'USD');
+      expect(
+        PendingTransaction.fromJson(json..remove('currency')).currency,
+        'INR',
+      );
+      expect(
+        paid(20, 'USD').copyWith(status: PendingStatus.added).currency,
+        'USD',
+      );
+    });
   });
 
   group('smsSenderLabel', () {

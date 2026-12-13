@@ -984,13 +984,12 @@ class _DetectedSmsCard extends ConsumerWidget {
     final txn = pending.first;
 
     void add() {
+      final home = ref.read(settingsProvider).currency;
       showAddExpenseModal(
         context,
-        initialAmount: txn.amount,
+        initialAmount: prefillAmount(txn, home: home),
         initialDate: txn.dateTime,
-        sourceLabel:
-            '${detectionSource(txn)} · '
-            '${DateFormat('EEE d MMM').format(txn.dateTime)}',
+        sourceLabel: detectionLabel(txn, home: home),
         onSaved: (expense) {
           ref
               .read(pendingTransactionsProvider.notifier)
@@ -1030,7 +1029,7 @@ class _DetectedSmsCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  AppFormatters.formatCurrency(txn.amount),
+                  AppFormatters.formatIn(txn.amount, txn.currency),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontFamily: 'Space Grotesk',
                     fontWeight: FontWeight.w600,
