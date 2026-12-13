@@ -657,9 +657,9 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF131318),
+      backgroundColor: AppTheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) => SafeArea(
         child: Column(
@@ -742,9 +742,9 @@ Future<void> _pickOption(
 }) async {
   final selected = await showModalBottomSheet<String>(
     context: context,
-    backgroundColor: const Color(0xFF131318),
+    backgroundColor: AppTheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (ctx) {
       final cs = Theme.of(ctx).colorScheme;
@@ -964,7 +964,6 @@ class _SettingsGroup extends StatelessWidget {
     }
 
     final card = GlassCard(
-      radius: 12,
       padding: EdgeInsets.zero,
       child: Column(children: divided),
     );
@@ -977,13 +976,11 @@ class _SettingsGroup extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
             child: Text(
-              label.toUpperCase(),
+              label,
               style: TextStyle(
-                fontFamily: 'JetBrains Mono',
                 color: cs.onSurfaceVariant,
-                letterSpacing: 0.8,
-                fontWeight: FontWeight.w500,
-                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
               ),
             ),
           ),
@@ -1151,7 +1148,7 @@ class _SettingRow extends StatelessWidget {
                         subtitle!,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: subtitleColor ?? cs.onSurfaceVariant,
-                          fontSize: 11.5,
+                          fontSize: 13.5,
                         ),
                       ),
                     ],
@@ -1202,11 +1199,11 @@ class _PillButton extends StatelessWidget {
         minimumSize: const Size(0, 34),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: cs.primary.withValues(alpha: 0.3)),
         ),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12)),
+      child: Text(label, style: const TextStyle(fontSize: 14)),
     );
   }
 }

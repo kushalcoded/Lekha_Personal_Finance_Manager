@@ -26,7 +26,7 @@ class CategorySelector extends StatelessWidget {
         labelText: 'Category',
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         errorText: showError ? 'Select a category' : null,
       ),
       isEmpty: selectedCategory == null,
@@ -61,7 +61,7 @@ class CategorySelector extends StatelessWidget {
                   : colorScheme.outline.withValues(alpha: 0.3),
             ),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
           );
         }).toList(),

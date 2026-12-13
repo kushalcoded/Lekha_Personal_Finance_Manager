@@ -1,3 +1,4 @@
+import '../../../theme/app_theme.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,7 +25,6 @@ import '../utils/split_helpers.dart';
 import '../utils/split_persistence.dart';
 import 'spread_sheet.dart';
 import '../../../widgets/common/form_bits.dart';
-import 'expense_notes_field.dart';
 import 'split_sheet.dart';
 import '../../../providers/share/share_providers.dart';
 import '../../../widgets/common/top_notice.dart';
@@ -33,6 +33,7 @@ Future<void> showAddExpenseModal(
   BuildContext context, {
   bool autoStartVoice = false,
   double? initialAmount,
+  String? initialCategory,
   DateTime? initialDate,
   String? sourceLabel,
   SplitConfig? initialSplit,
@@ -52,7 +53,7 @@ Future<void> showAddExpenseModal(
           ),
           backgroundColor: colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -60,6 +61,7 @@ Future<void> showAddExpenseModal(
               isDialog: true,
               autoStartVoice: autoStartVoice,
               initialAmount: initialAmount,
+              initialCategory: initialCategory,
               initialDate: initialDate,
               sourceLabel: sourceLabel,
               initialSplit: initialSplit,
@@ -76,7 +78,7 @@ Future<void> showAddExpenseModal(
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
       return Padding(
@@ -89,6 +91,7 @@ Future<void> showAddExpenseModal(
             isDialog: false,
             autoStartVoice: autoStartVoice,
             initialAmount: initialAmount,
+            initialCategory: initialCategory,
             initialDate: initialDate,
             sourceLabel: sourceLabel,
             initialSplit: initialSplit,
@@ -104,6 +107,7 @@ class AddExpenseForm extends ConsumerStatefulWidget {
   final bool isDialog;
   final bool autoStartVoice;
   final double? initialAmount;
+  final String? initialCategory;
   final DateTime? initialDate;
 
   /// Provenance line shown above the form (e.g. "Detected from SMS · Mon
@@ -120,6 +124,7 @@ class AddExpenseForm extends ConsumerStatefulWidget {
     required this.isDialog,
     this.autoStartVoice = false,
     this.initialAmount,
+    this.initialCategory,
     this.initialDate,
     this.sourceLabel,
     this.initialSplit,
@@ -136,7 +141,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
   final _nlController = TextEditingController();
   final SpeechToText _speech = SpeechToText();
 
-  String? _selectedCategory;
+  late String? _selectedCategory = widget.initialCategory;
 
   /// Money in rather than money out. An income entry is an ordinary expense in
   /// an income-kind category — so it syncs, exports, edits and lists like
@@ -154,9 +159,19 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
   bool _parsing = false;
   bool _listening = false;
 
+  _Section? _open;
+  final _amountFocus = FocusNode();
+  final _noteFocus = FocusNode();
+  final _sentenceFocus = FocusNode();
+
+  /// The number pad makes room for the keyboard while words are being typed.
+  bool get _usesPad => !_noteFocus.hasFocus && !_sentenceFocus.hasFocus;
+
   @override
   void initState() {
     super.initState();
+    _noteFocus.addListener(_focusMoved);
+    _sentenceFocus.addListener(_focusMoved);
     // Prefill from a detected SMS transaction (amount + date).
     if (widget.initialAmount != null && widget.initialAmount! > 0) {
       final a = widget.initialAmount!;
@@ -170,13 +185,22 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
     // Opened from the home-screen widget's mic button: start dictation.
     if (widget.autoStartVoice && ref.read(geminiConfiguredProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _toggleListen();
+        if (!mounted) return;
+        setState(() => _open = _Section.sentence);
+        _toggleListen();
       });
     }
   }
 
+  void _focusMoved() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    _amountFocus.dispose();
+    _noteFocus.dispose();
+    _sentenceFocus.dispose();
     _amountController.dispose();
     _notesController.dispose();
     _nlController.dispose();
@@ -232,6 +256,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
       if (parsedDate != null) _selectedDate = parsedDate;
       final methodMatch = pick(ref.read(paymentMethodsProvider), method);
       if (methodMatch.isNotEmpty) _selectedPaymentMethod = methodMatch;
+      _open = null;
       _showValidation = true;
     });
   }
@@ -561,103 +586,6 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
     }
   }
 
-  String _formatShortDate(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = today.difference(day).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${months[d.month - 1]} ${d.day}';
-  }
-
-  /// Violet natural-language quick-add bar: type or dictate a phrase, then
-  /// parse it into the fields below (features 1 & 2).
-  Widget _nlQuickAdd(ColorScheme cs) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-      decoration: BoxDecoration(
-        color: cs.primary.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cs.primary.withValues(alpha: 0.30)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _nlController,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _parseNl(),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                isCollapsed: true,
-                hintText: '"420 groceries yesterday on gpay"',
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          _nlIcon(
-            cs,
-            icon: _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
-            active: _listening,
-            onTap: _toggleListen,
-          ),
-          const SizedBox(width: 6),
-          _parsing
-              ? const Padding(
-                  padding: EdgeInsets.all(7),
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
-              : _nlIcon(
-                  cs,
-                  icon: Icons.arrow_forward_rounded,
-                  active: false,
-                  onTap: _parseNl,
-                ),
-        ],
-      ),
-    );
-  }
-
-  Widget _nlIcon(
-    ColorScheme cs, {
-    required IconData icon,
-    required bool active,
-    required VoidCallback onTap,
-  }) {
-    return InkResponse(
-      onTap: onTap,
-      radius: 22,
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: BoxDecoration(
-          color: cs.primary.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(9),
-        ),
-        child: Icon(icon, size: 16, color: active ? cs.error : cs.primary),
-      ),
-    );
-  }
-
   /// Does any income category exist yet? Until one does, the Spent/Received
   /// switch would be a control with nothing behind it, so it stays hidden.
   bool _hasIncomeCategory(WidgetRef ref) =>
@@ -670,27 +598,6 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
     return names
         .where((name) => (kinds.of(name) == CategoryKind.income) == _incoming)
         .toList();
-  }
-
-  /// Mockup amount entry: naked over a hairline underline — muted ₹, the
-  /// figure in Space Grotesk, calculator total ('450+89') live at the right.
-  Widget _categoryPills(List<String> names) {
-    if (names.isEmpty) return const SizedBox.shrink();
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: names.map((c) {
-        final style = CategoryStyles.of(c);
-        return ChoicePill(
-          label: c,
-          dotColor: style.color,
-          selected: _selectedCategory == c,
-          // Mockup: a chosen category wears its own tint.
-          selectedColor: style.color,
-          onTap: () => _chose(() => _selectedCategory = c),
-        );
-      }).toList(),
-    );
   }
 
   /// Where the chosen category stands this cycle. Only drawn for categories
@@ -747,75 +654,6 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
     );
   }
 
-  Widget _amountBox(ThemeData theme, ColorScheme cs) {
-    final err = _showValidation && !_isAmountValid;
-    return Container(
-      padding: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: err ? cs.error : Colors.white.withValues(alpha: 0.09),
-          ),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Text(
-            AppFormatters.symbol,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: cs.onSurfaceVariant,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
-              ),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.5,
-              ),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                // The hairline underline below is the only chrome here —
-                // the theme's filled box would break the mockup's naked
-                // money entry.
-                filled: false,
-                isCollapsed: true,
-                contentPadding: EdgeInsets.zero,
-                hintText: '0',
-              ),
-              onChanged: (_) {
-                _markInteracted();
-                setState(() {});
-              },
-            ),
-          ),
-          // Calculator entry ('450+89', '450, 89') shows its total live.
-          if (isMultiTermAmount(_amountController.text))
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                '= ${AppFormatters.formatCurrency(_total)}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   /// The expenses list and every cycle total are scoped to the current
   /// salary cycle, so an expense dated before it saves correctly but is
   /// invisible there — which reads as "it didn't save". Detected SMS from
@@ -864,45 +702,26 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
     if (result != null && mounted) setState(() => _split = result);
   }
 
-  Widget _suggestLink(ColorScheme cs) {
-    return InkWell(
-      onTap: _suggestingCategory ? null : _suggestCategory,
-      borderRadius: BorderRadius.circular(8),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _suggestingCategory
-              ? const SizedBox(
-                  width: 13,
-                  height: 13,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Icon(
-                  Icons.lightbulb_outline_rounded,
-                  size: 14,
-                  color: cs.primary,
-                ),
-          const SizedBox(width: 5),
-          Text(
-            'Suggest from notes',
-            style: TextStyle(
-              fontSize: 11.5,
-              color: cs.primary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
+  /// What is still missing, in words, on the button itself: a greyed-out "Save"
+  /// leaves people hunting for the reason.
+  String get _saveLabel {
+    if (!_isAmountValid) return 'Enter an amount';
+    if (_selectedCategory == null) return 'Choose a category';
+    if (_selectedPaymentMethod == null) {
+      return _incoming ? 'Choose where it came' : 'Choose how you paid';
+    }
+    return 'Save';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final aiConfigured = ref.watch(geminiConfiguredProvider);
-    final ordered = ref.watch(orderedCategoriesProvider);
     final inlineWarning = _inlineWarning();
+    final typing = !widget.isDialog && !_usesPad;
+    final gap = SizedBox(
+      height: MediaQuery.sizeOf(context).height < 700 ? 12 : 16,
+    );
 
     return CallbackShortcuts(
       // Works even while a field has focus — key events bubble up to here.
@@ -915,140 +734,34 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
         },
       },
       child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        // The save button sits outside the scroll view: the sheet is already
-        // lifted by the keyboard inset, so a pinned footer lands right above
-        // the keys instead of below them.
+        onTap: _backToAmount,
+        // The pad and the button sit outside the scroll view, so they stay put
+        // above the keyboard however long the rest gets.
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _titleRow(theme),
             Flexible(
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  20,
-                  widget.isDialog ? 20 : 12,
-                  20,
-                  8,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (!widget.isDialog)
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          margin: const EdgeInsets.only(bottom: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.18),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
+                    if (widget.sourceLabel != null)
+                      Text(
+                        widget.sourceLabel!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
                         ),
                       ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Add expense',
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontFamily: 'Space Grotesk',
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                        ),
-                        InkResponse(
-                          onTap: () => Navigator.of(context).pop(),
-                          radius: 22,
-                          child: Icon(
-                            Icons.close_rounded,
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    if (widget.sourceLabel != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1A1A21),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.07),
-                          ),
-                        ),
-                        child: Text(
-                          widget.sourceLabel!,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
+                    if (_open == _Section.sentence) ...[
+                      _sentenceBar(theme),
+                      gap,
                     ],
-                    if (aiConfigured) ...[
-                      _nlQuickAdd(cs),
-                      const SizedBox(height: 18),
-                    ],
-                    if (_hasIncomeCategory(ref) || _incoming) ...[
-                      Row(
-                        children: [
-                          ChoicePill(
-                            label: 'Spent',
-                            selected: !_incoming,
-                            onTap: () => setState(() {
-                              _incoming = false;
-                              _selectedCategory = null;
-                            }),
-                          ),
-                          const SizedBox(width: 8),
-                          ChoicePill(
-                            label: 'Received',
-                            selected: _incoming,
-                            onTap: () => setState(() {
-                              _incoming = true;
-                              _selectedCategory = null;
-                            }),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                    ],
-                    // Mockup order: amount → category → paid via → date·split →
-                    // notes → save.
-                    const FieldLabel('Amount'),
-                    const SizedBox(height: 4),
                     _amountBox(theme, cs),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        const FieldLabel('Category'),
-                        const Spacer(),
-                        if (aiConfigured) _suggestLink(cs),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    _categoryPills(_forDirection(ref, ordered.frequent)),
-                    if (_forDirection(ref, ordered.frequent).isNotEmpty &&
-                        _forDirection(ref, ordered.rest).isNotEmpty) ...[
-                      // Separates "what you actually use" from the A–Z remainder, so
-                      // the pills above read as deliberately placed rather than
-                      // arbitrarily first.
-                      const SizedBox(height: 12),
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: cs.outline.withValues(alpha: 0.14),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    _categoryPills(_forDirection(ref, ordered.rest)),
+                    gap,
+                    _categories(ref),
                     if (_incoming && !_hasIncomeCategory(ref)) ...[
                       const SizedBox(height: 4),
                       _NoIncomeCategory(
@@ -1067,89 +780,18 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
                         },
                       ),
                     ],
-                    if (_showValidation && _selectedCategory == null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'Select a category',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.error,
-                        ),
-                      ),
-                    ],
                     _categoryBudgetLine(theme, cs),
-                    // Directly under the amount and category it is about. It
-                    // used to sit below the notes field, which on a phone put
-                    // it off-screen — a warning you have to scroll for is one
-                    // you find out about after saving.
+                    // Right under the amount and category it is about: a
+                    // warning you have to scroll for is one you find out about
+                    // after saving.
                     if (inlineWarning != null) ...[
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       _WarnBanner(text: inlineWarning),
                     ],
-                    const SizedBox(height: 18),
-                    FieldLabel(_incoming ? 'Received in' : 'Paid via'),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: ref
-                          .watch(paymentMethodsProvider)
-                          .map(
-                            (m) => ChoicePill(
-                              label: m,
-                              selected: _selectedPaymentMethod == m,
-                              onTap: () =>
-                                  _chose(() => _selectedPaymentMethod = m),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    if (_showValidation && _selectedPaymentMethod == null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'Select a payment method',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.error,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _MiniTile(
-                            label: 'Date',
-                            value: _formatShortDate(_selectedDate),
-                            onTap: _pickDate,
-                          ),
-                        ),
-                        if (!_incoming) const SizedBox(width: 8),
-                        if (!_incoming)
-                          Expanded(
-                            child: _MiniTile(
-                              label: 'Split',
-                              value: _split.isActive
-                                  ? '${_split.people.length + 1} people · '
-                                        'your ${AppFormatters.formatCurrency(_splitResult.myShare)}'
-                                  : 'Just me',
-                              muted: !_split.isActive,
-                              onTap: _openSplit,
-                            ),
-                          ),
-                        // Income is not spread — it has no months to cover.
-                        if (!_incoming) const SizedBox(width: 8),
-                        if (!_incoming)
-                          Expanded(
-                            child: _MiniTile(
-                              label: 'Spread',
-                              value: spreadLabel(_spreadMonths),
-                              muted: _spreadMonths <= 1,
-                              onTap: _openSpread,
-                            ),
-                          ),
-                      ],
-                    ),
+                    gap,
+                    _details(theme),
                     if (_outOfCycle(ref)) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       OutOfCycleNote(
                         date: _selectedDate,
                         onUseToday: () {
@@ -1158,111 +800,467 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
                         },
                       ),
                     ],
-                    const SizedBox(height: 18),
-                    const FieldLabel('Note'),
-                    const SizedBox(height: 8),
-                    ExpenseNotesField(
-                      controller: _notesController,
-                      onChanged: (_) => _markInteracted(),
-                    ),
                   ],
                 ),
               ),
             ),
-            _footer(cs),
+            if (!widget.isDialog && !typing)
+              NumberPad(
+                controller: _amountController,
+                onChanged: () {
+                  _markInteracted();
+                  setState(() {});
+                },
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: GradientButton(
+                label: _saveLabel,
+                enabled: _isFormValid,
+                onPressed: _handleSave,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _footer(ColorScheme cs) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      decoration: BoxDecoration(
-        // Opaque, or the form scrolls through it.
-        color: cs.surface,
-        border: Border(
-          top: BorderSide(color: Colors.white.withValues(alpha: 0.07)),
+  /// Tapping empty space ends whatever was being typed, which brings the pad
+  /// back.
+  void _backToAmount() => FocusScope.of(context).unfocus();
+
+  Widget _titleRow(ThemeData theme) {
+    final showDirection = _hasIncomeCategory(ref) || _incoming;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+      child: Row(
+        children: [
+          if (showDirection) ...[
+            ChoicePill(
+              label: 'Spent',
+              selected: !_incoming,
+              onTap: () => _setIncoming(false),
+            ),
+            const SizedBox(width: 8),
+            ChoicePill(
+              label: 'Received',
+              selected: _incoming,
+              onTap: () => _setIncoming(true),
+            ),
+          ] else
+            Text('Add expense', style: theme.textTheme.titleLarge),
+          const Spacer(),
+          if (ref.watch(geminiConfiguredProvider))
+            IconButton(
+              tooltip: 'Say it or type it',
+              isSelected: _open == _Section.sentence,
+              icon: const Icon(Icons.mic_none_rounded),
+              onPressed: () => _toggle(_Section.sentence),
+            ),
+          IconButton(
+            tooltip: 'Close',
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _setIncoming(bool incoming) => setState(() {
+    _incoming = incoming;
+    _selectedCategory = null;
+  });
+
+  void _toggle(_Section section) =>
+      setState(() => _open = _open == section ? null : section);
+
+  /// "420 groceries yesterday on gpay", typed or spoken, into the fields.
+  Widget _sentenceBar(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextField(
+        controller: _nlController,
+        focusNode: _sentenceFocus,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _parseNl(),
+        decoration: InputDecoration(
+          hintText: '420 groceries yesterday on gpay',
+          suffixIcon: _parsing
+              ? const Padding(
+                  padding: EdgeInsets.all(14),
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: _listening ? 'Stop listening' : 'Speak',
+                      color: _listening ? theme.colorScheme.error : null,
+                      icon: Icon(
+                        _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                      ),
+                      onPressed: _toggleListen,
+                    ),
+                    IconButton(
+                      tooltip: 'Fill it in',
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      onPressed: _parseNl,
+                    ),
+                  ],
+                ),
         ),
       ),
-      child: widget.isDialog
-          ? Row(
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GradientButton(
-                    label: _incoming ? 'Record income' : 'Add expense',
-                    enabled: _isFormValid,
-                    onPressed: _handleSave,
+    );
+  }
+
+  Widget _amountBox(ThemeData theme, ColorScheme cs) {
+    final style = theme.textTheme.displayMedium?.copyWith(height: 1.2);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              AppFormatters.symbol,
+              style: style?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            Expanded(
+              child: TextField(
+                controller: _amountController,
+                focusNode: _amountFocus,
+                autofocus: widget.isDialog,
+                // The pad below does the typing on a phone. A real keyboard
+                // still works if one is attached.
+                keyboardType: widget.isDialog
+                    ? const TextInputType.numberWithOptions(
+                        decimal: true,
+                        signed: true,
+                      )
+                    : TextInputType.none,
+                style: style,
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  filled: false,
+                  isCollapsed: true,
+                  contentPadding: EdgeInsets.zero,
+                  hintText: '0',
+                  hintStyle: style?.copyWith(
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.5),
                   ),
                 ),
-              ],
-            )
-          : GradientButton(
-              label: _incoming ? 'Record income' : 'Add expense',
-              enabled: _isFormValid,
-              onPressed: _handleSave,
+                onChanged: (_) {
+                  _markInteracted();
+                  setState(() {});
+                },
+              ),
             ),
+          ],
+        ),
+        // '450+89' and '15,000' say what they came to.
+        if (isMultiTermAmount(_amountController.text))
+          Text(
+            '= ${AppFormatters.formatCurrency(_total)}',
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// The few categories used most, and the rest one tap away.
+  Widget _categories(WidgetRef ref) {
+    final ordered = ref.watch(orderedCategoriesProvider);
+    final all = _forDirection(ref, [...ordered.frequent, ...ordered.rest]);
+    final expanded = _open == _Section.categories || all.length <= 6;
+    final shown = expanded ? all : {...all.take(5), ?_selectedCategory};
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final name in shown)
+          ChoicePill(
+            label: name,
+            icon: CategoryStyles.of(name).icon,
+            selected: _selectedCategory == name,
+            selectedColor: CategoryStyles.of(name).color,
+            onTap: () => _chose(() {
+              _selectedCategory = name;
+              _open = null;
+            }),
+          ),
+        if (!expanded)
+          ChoicePill(
+            label: 'More',
+            selected: false,
+            onTap: () => _toggle(_Section.categories),
+          ),
+      ],
+    );
+  }
+
+  /// Everything with a sensible default, as one row of pills: each says what it
+  /// is set to, and opens to change it.
+  Widget _details(ThemeData theme) {
+    final note = _notesController.text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _DetailPill(
+              icon: Icons.account_balance_wallet_outlined,
+              label:
+                  _selectedPaymentMethod ??
+                  (_incoming ? 'Received in' : 'Paid with'),
+              open: _open == _Section.method,
+              onTap: () => _toggle(_Section.method),
+            ),
+            _DetailPill(
+              icon: Icons.calendar_today_outlined,
+              label: AppFormatters.formatDay(_selectedDate),
+              onTap: _pickDate,
+            ),
+            if (!_incoming) ...[
+              _DetailPill(
+                icon: Icons.people_outline_rounded,
+                label: _split.isActive
+                    ? 'Your share '
+                          '${AppFormatters.formatCurrency(_splitResult.myShare)}'
+                    : 'Just me',
+                onTap: _openSplit,
+              ),
+              // Income is not spread: it has no months to cover.
+              _DetailPill(
+                icon: Icons.date_range_outlined,
+                label: _spreadMonths > 1
+                    ? spreadLabel(_spreadMonths)
+                    : 'Spread',
+                onTap: _openSpread,
+              ),
+            ],
+            _DetailPill(
+              icon: Icons.notes_rounded,
+              label: note.isEmpty ? 'Note' : note,
+              open: _open == _Section.note,
+              onTap: () {
+                _toggle(_Section.note);
+                if (_open == _Section.note) _noteFocus.requestFocus();
+              },
+            ),
+          ],
+        ),
+        if (_open == _Section.method) ...[
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final method in ref.watch(paymentMethodsProvider))
+                ChoicePill(
+                  label: method,
+                  selected: _selectedPaymentMethod == method,
+                  onTap: () => _chose(() {
+                    _selectedPaymentMethod = method;
+                    _open = null;
+                  }),
+                ),
+            ],
+          ),
+        ],
+        if (_open == _Section.note) ...[
+          const SizedBox(height: 12),
+          TextField(
+            controller: _notesController,
+            focusNode: _noteFocus,
+            textCapitalization: TextCapitalization.sentences,
+            minLines: 1,
+            maxLines: 3,
+            decoration: const InputDecoration(hintText: 'What was it for?'),
+            onChanged: (_) => setState(() {}),
+          ),
+          if (note.isNotEmpty &&
+              _selectedCategory == null &&
+              ref.watch(geminiConfiguredProvider))
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: _suggestingCategory ? null : _suggestCategory,
+                child: Text(
+                  _suggestingCategory
+                      ? 'Looking…'
+                      : 'Choose a category from this',
+                ),
+              ),
+            ),
+        ],
+      ],
     );
   }
 }
 
-/// Mockup's small labeled tile (DATE / SPLIT): mono label over a value.
-class _MiniTile extends StatelessWidget {
+/// The optional parts of the form. One is open at a time.
+enum _Section { sentence, categories, method, note }
+
+class _DetailPill extends StatelessWidget {
+  final IconData icon;
   final String label;
-  final String value;
-  final bool muted;
+  final bool open;
   final VoidCallback onTap;
 
-  const _MiniTile({
+  const _DetailPill({
+    required this.icon,
     required this.label,
-    required this.value,
-    this.muted = false,
+    this.open = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1A21),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FieldLabel(label),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: muted ? cs.onSurfaceVariant : cs.onSurface,
+    final theme = Theme.of(context);
+    return Material(
+      color: open ? AppTheme.surface2 : Colors.transparent,
+      shape: StadiumBorder(side: BorderSide(color: theme.colorScheme.outline)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 17, color: theme.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 7),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 170),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Amber inline warning banner for a possible duplicate / unusual amount.
+/// Types into the amount. Plus and minus are here because bills get added up:
+/// 450+89 is one expense.
+class NumberPad extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback onChanged;
+
+  const NumberPad({
+    super.key,
+    required this.controller,
+    required this.onChanged,
+  });
+
+  static const _rows = [
+    ['1', '2', '3', '+'],
+    ['4', '5', '6', '-'],
+    ['7', '8', '9', '<'],
+    ['.', '0', '00', ''],
+  ];
+
+  void _press(String key) {
+    final text = controller.text;
+    final next = key == '<'
+        ? (text.isEmpty ? text : text.substring(0, text.length - 1))
+        : text + key;
+    controller.value = TextEditingValue(
+      text: next,
+      selection: TextSelection.collapsed(offset: next.length),
+    );
+    onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final height = (MediaQuery.sizeOf(context).height * 0.062).clamp(
+      40.0,
+      56.0,
+    );
+
+    Widget key(String label) => Expanded(
+      flex: label == '00' ? 2 : 1,
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: Material(
+          color: '+-<'.contains(label) ? Colors.transparent : AppTheme.surface2,
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          clipBehavior: Clip.antiAlias,
+          child: Semantics(
+            button: true,
+            label: switch (label) {
+              '<' => 'Delete',
+              '+' => 'Plus',
+              '-' => 'Minus',
+              _ => null,
+            },
+            child: InkWell(
+              onTap: () => _press(label),
+              onLongPress: label == '<'
+                  ? () {
+                      controller.clear();
+                      onChanged();
+                    }
+                  : null,
+              child: SizedBox(
+                height: height,
+                child: Center(
+                  child: label == '<'
+                      ? const Icon(Icons.backspace_outlined, size: 22)
+                      : Text(
+                          label == '-' ? '−' : label,
+                          textScaler: TextScaler.noScaling,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(17, 4, 17, 0),
+      child: Column(
+        children: [
+          for (final row in _rows)
+            Row(
+              children: [
+                for (final label in row)
+                  if (label != '') key(label),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Amber inline warning for a possible duplicate or an unusual amount.
 class _WarnBanner extends StatelessWidget {
   final String text;
 
@@ -1270,28 +1268,20 @@ class _WarnBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const warn = Color(0xFFD7A24C);
+    final warn = CalmColors.of(context).warning;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: warn.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: warn.withValues(alpha: 0.28)),
+        color: warn.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, size: 17, color: warn),
-          const SizedBox(width: 9),
+          Icon(Icons.warning_amber_rounded, size: 20, color: warn),
+          const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFFE4D3B4),
-                height: 1.35,
-              ),
-            ),
+            child: Text(text, style: Theme.of(context).textTheme.bodySmall),
           ),
         ],
       ),

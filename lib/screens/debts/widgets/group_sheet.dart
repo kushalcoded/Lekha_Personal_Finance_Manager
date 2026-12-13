@@ -113,8 +113,7 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
           Text(
             'New group',
             style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'Space Grotesk',
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
           ),
@@ -128,7 +127,7 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
             ),
           ),
           const SizedBox(height: 20),
-          const FieldLabel('CALLED'),
+          const FieldLabel('Called'),
           const SizedBox(height: 6),
           TextField(
             controller: _title,
@@ -137,7 +136,7 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
             decoration: const InputDecoration(hintText: 'Goa trip'),
           ),
           const SizedBox(height: 18),
-          const FieldLabel('WHO IS IN IT'),
+          const FieldLabel('Who is in it'),
           const SizedBox(height: 6),
           TextField(
             controller: _name,
@@ -246,8 +245,7 @@ class _GroupDetail extends ConsumerWidget {
           Text(
             group.title,
             style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'Space Grotesk',
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
           ),
@@ -434,7 +432,6 @@ class _MemberRowState extends ConsumerState<_MemberRow> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
-        radius: 12,
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
@@ -533,7 +530,6 @@ class _GroupStanding extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GlassCard(
-              radius: 12,
               padding: const EdgeInsets.all(14),
               color: color.withValues(alpha: 0.08),
               border: Border.all(color: color.withValues(alpha: 0.30)),
@@ -860,8 +856,7 @@ class _PastSplitsState extends ConsumerState<_PastSplits> {
               Text(
                 'Add past splits',
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Space Grotesk',
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 6),

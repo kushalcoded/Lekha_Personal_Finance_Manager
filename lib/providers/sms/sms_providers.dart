@@ -682,6 +682,26 @@ class PendingTransactionsNotifier
     refresh();
   }
 
+  /// Back to waiting, after an Undo. The server is told directly: if it heard
+  /// about the decision first, the next sync would bring that back and the
+  /// payment would be gone with nothing to show for it.
+  Future<void> restore(PendingTransaction txn) async {
+    await HiveService().savePendingTransaction(txn);
+    if (mounted) refresh();
+    try {
+      await SupabaseService.client
+          .from('detected_transactions')
+          .update({
+            'status': PendingStatus.pending.name,
+            'linked_expense_id': null,
+            'merchant': txn.merchant,
+          })
+          .eq('id', txn.id);
+    } catch (_) {
+      // Offline: then it never heard about the decision either.
+    }
+  }
+
   Future<void> dismiss(String id) async {
     final matches = HiveService().getPendingTransactions().where(
       (e) => e.id == id,

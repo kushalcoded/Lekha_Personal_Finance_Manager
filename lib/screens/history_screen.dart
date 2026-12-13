@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/app_theme.dart';
 import '../core/constants/category_styles.dart';
 import '../providers/auth/auth_provider.dart';
 import '../utils/formatters/formatters.dart';
@@ -44,7 +45,7 @@ class HistoryScreen extends ConsumerWidget {
                 return Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -56,8 +57,8 @@ class HistoryScreen extends ConsumerWidget {
                     child: Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color(0xFF131318),
+                        borderRadius: BorderRadius.circular(16),
+                        color: AppTheme.surface,
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.07),
                         ),

@@ -34,7 +34,6 @@ class SharedEntryCard extends StatelessWidget {
         : (entry.note ?? 'Shared expense');
 
     return GlassCard(
-      radius: 12,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,8 +53,7 @@ class SharedEntryCard extends StatelessWidget {
               Text(
                 AppFormatters.formatCurrency(entry.total),
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontFamily: 'Space Grotesk',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
@@ -114,7 +112,6 @@ class PinResetCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     return GlassCard(
-      radius: 12,
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

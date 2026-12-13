@@ -57,7 +57,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
                   color: colorScheme.outline.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
                 ),
               ),
             ),
@@ -201,7 +201,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
                 color: colorScheme.surfaceContainerHighest.withValues(
                   alpha: 0.35,
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
                 exportState.preview!,
@@ -231,7 +231,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
                       color: colorScheme.surfaceContainerHighest.withValues(
                         alpha: 0.25,
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: colorScheme.outline.withValues(alpha: 0.12),
                       ),

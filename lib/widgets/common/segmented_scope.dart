@@ -37,7 +37,6 @@ class SegmentedScope<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.surface,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: cs.outline.withValues(alpha: 0.16)),
       ),
       child: Row(
         mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
@@ -80,21 +79,20 @@ class _Segment extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? cs.primary : Colors.transparent,
+        color: selected ? cs.surfaceContainerHighest : Colors.transparent,
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(999),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Text(
               text,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.labelLarge?.copyWith(
-                // Dark text on the accent fill — white on violet fails contrast.
-                color: selected ? cs.onPrimary : cs.onSurfaceVariant,
+                color: selected ? cs.onSurface : cs.onSurfaceVariant,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),

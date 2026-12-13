@@ -96,9 +96,8 @@ class _SplashScreenState extends State<SplashScreen>
                           child: const Text(
                             '₹',
                             style: TextStyle(
-                              fontFamily: 'Space Grotesk',
                               fontSize: 54,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               color: Colors.white,
                             ),
                           ),
@@ -115,7 +114,6 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Text(
                       'Lekha',
                       style: TextStyle(
-                        fontFamily: 'Space Grotesk',
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,

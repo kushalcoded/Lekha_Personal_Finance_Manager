@@ -112,14 +112,14 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: AccentEdgeCard(
+      child: GlassCard(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Expanded(child: FieldLabel('FINISH SETTING UP')),
+                const Expanded(child: FieldLabel('Finish setting up')),
                 Text(
                   '${steps.length} left',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -132,7 +132,7 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
             for (final step in steps) ...[
               if (step != steps.first) const SizedBox(height: 12),
               InkWell(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 onTap: () => _open(step),
                 child: Row(
                   children: [

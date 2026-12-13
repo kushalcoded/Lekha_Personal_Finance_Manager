@@ -104,8 +104,7 @@ class _SpreadSheetState extends State<_SpreadSheet> {
                       '$_months',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.displaySmall?.copyWith(
-                        fontFamily: 'Space Grotesk',
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         fontSize: 36,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

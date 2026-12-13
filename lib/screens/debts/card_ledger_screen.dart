@@ -192,7 +192,6 @@ class _CardRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
-        radius: 12,
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
@@ -203,7 +202,7 @@ class _CardRow extends StatelessWidget {
                 color: (isPayment ? calm.positive : style.color).withValues(
                   alpha: 0.16,
                 ),
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 isPayment ? Icons.south_west_rounded : style.icon,
@@ -229,7 +228,7 @@ class _CardRow extends StatelessWidget {
                     AppFormatters.formatDate(expense.date),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
-                      fontSize: 11.5,
+                      fontSize: 13.5,
                     ),
                   ),
                 ],

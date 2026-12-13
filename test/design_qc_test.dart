@@ -32,6 +32,7 @@ import 'package:personal_expanse_tracker/screens/debts/person_ledger_screen.dart
 import 'package:personal_expanse_tracker/screens/expenses/expenses_screen.dart';
 import 'package:personal_expanse_tracker/providers/clock_provider.dart';
 import 'package:personal_expanse_tracker/screens/expenses/widgets/add_expense_modal.dart';
+import 'package:personal_expanse_tracker/screens/review/review_screen.dart';
 import 'package:personal_expanse_tracker/screens/settings/settings_screen.dart';
 import 'package:personal_expanse_tracker/models/share/shared_entry.dart';
 import 'package:personal_expanse_tracker/providers/share/share_providers.dart';
@@ -46,7 +47,7 @@ import 'package:personal_expanse_tracker/services/supabase/supabase_service.dart
 import 'package:personal_expanse_tracker/theme/app_theme.dart';
 import 'package:personal_expanse_tracker/widgets/common/ambient_background.dart';
 
-/// Renders every designed surface to PNG so the Midnight Terminal design can
+/// Renders every designed surface to PNG so the design can
 /// be reviewed as pixels, not just code. Run with:
 ///
 ///   flutter test test/design_qc_test.dart --update-goldens
@@ -65,7 +66,7 @@ String? _materialIconsPath() {
   final candidates = <String>[
     '${flutterRoot ?? ''}/bin/cache/artifacts/material_fonts/'
         'materialicons-regular.otf',
-    'C:/Users/Admin/develop/bin/cache/artifacts/material_fonts/'
+    'C:/Users/KushalGirdhar/flutter/bin/cache/artifacts/material_fonts/'
         'materialicons-regular.otf',
   ];
   for (final path in candidates) {
@@ -75,18 +76,28 @@ String? _materialIconsPath() {
 }
 
 Future<void> _loadFonts() async {
-  final fonts = {
-    'Inter': 'assets/fonts/Inter-Variable.ttf',
-    'Space Grotesk': 'assets/fonts/SpaceGrotesk-Variable.ttf',
-    'JetBrains Mono': 'assets/fonts/JetBrainsMono-Variable.ttf',
-  };
   final icons = _materialIconsPath();
-  if (icons != null) fonts['MaterialIcons'] = icons;
-  for (final entry in fonts.entries) {
-    final loader = FontLoader(entry.key)
-      ..addFont(
-        File(entry.value).readAsBytes().then((b) => b.buffer.asByteData()),
+  final fonts = {
+    AppTheme.font: [
+      for (final weight in [
+        'Regular',
+        'Medium',
+        'SemiBold',
+        'Bold',
+        'ExtraBold',
+      ])
+        'assets/fonts/AnekLatin-$weight.ttf',
+    ],
+    AppTheme.titleFont: ['assets/fonts/RozhaOne-Lekha.ttf'],
+    'MaterialIcons': [?icons],
+  };
+  for (final MapEntry(key: family, value: files) in fonts.entries) {
+    final loader = FontLoader(family);
+    for (final file in files) {
+      loader.addFont(
+        File(file).readAsBytes().then((b) => b.buffer.asByteData()),
       );
+    }
     await loader.load();
   }
 }
@@ -206,6 +217,7 @@ Future<void> _seed() async {
       dateTime: _qcNow,
       rawBody: 'HDFC Bank: Rs.450 debited via UPI',
       createdAt: _qcNow,
+      merchant: 'Blue Tokai Coffee',
     ),
   );
   await hive.savePendingTransaction(
@@ -357,6 +369,27 @@ void main() {
     (t) => shoot(t, 'mobile_expenses', const ExpensesScreen()),
   );
   testWidgets(
+    'to review',
+    (t) => shoot(t, 'mobile_review', const ReviewScreen()),
+  );
+  testWidgets(
+    'to review, choosing',
+    (t) => shoot(
+      t,
+      'mobile_review_choosing',
+      const ReviewScreen(),
+      act: (t) async {
+        await t.tap(find.text('Select'));
+        await t.pump();
+        await t.tap(find.text('Blue Tokai Coffee'));
+      },
+    ),
+  );
+  testWidgets(
+    'desktop to review',
+    (t) => shoot(t, 'desktop_review', const ReviewScreen(), size: _desktop),
+  );
+  testWidgets(
     'insights',
     (t) => shoot(t, 'mobile_insights', const AnalyticsScreen()),
   );
@@ -375,7 +408,7 @@ void main() {
       t,
       'mobile_add_expense',
       const Scaffold(
-        backgroundColor: Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(child: AddExpenseForm(isDialog: false)),
       ),
     ),
@@ -387,7 +420,7 @@ void main() {
       t,
       'mobile_add_expense_budget',
       const Scaffold(
-        backgroundColor: Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(child: AddExpenseForm(isDialog: false)),
       ),
       act: (t) => t.tap(find.text('Food')),
@@ -401,7 +434,7 @@ void main() {
       t,
       'mobile_add_debt',
       const Scaffold(
-        backgroundColor: Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(child: AddDebtForm()),
       ),
     ),
@@ -413,7 +446,7 @@ void main() {
       t,
       'mobile_shared_entries',
       Scaffold(
-        backgroundColor: const Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -460,7 +493,7 @@ void main() {
       t,
       'mobile_sync_status',
       Scaffold(
-        backgroundColor: const Color(0xFF0A0A0D),
+        backgroundColor: AppTheme.ground,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -501,7 +534,7 @@ void main() {
       t,
       'mobile_restoring',
       const Scaffold(
-        backgroundColor: Color(0xFF0A0A0D),
+        backgroundColor: AppTheme.ground,
         body: Center(child: RestoringDialog()),
       ),
     ),
@@ -511,7 +544,7 @@ void main() {
       t,
       'mobile_first_run',
       const Scaffold(
-        backgroundColor: Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(child: FirstRunForm(userId: _userId)),
       ),
     );
@@ -524,7 +557,7 @@ void main() {
       t,
       'mobile_setup_checklist',
       const Scaffold(
-        backgroundColor: Color(0xFF131318),
+        backgroundColor: AppTheme.surface,
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(16),

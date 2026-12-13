@@ -20,7 +20,7 @@ Future<T?> showResponsiveSheet<T>(
       builder: (context) => Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         backgroundColor: colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: desktopChild,
@@ -34,7 +34,7 @@ Future<T?> showResponsiveSheet<T>(
     isScrollControlled: true,
     backgroundColor: colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) => Padding(
       padding: EdgeInsets.only(

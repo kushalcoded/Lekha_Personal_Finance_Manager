@@ -2,85 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../core/constants/category_styles.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../models/analytics_models.dart';
 import 'analytics_empty_state.dart';
 import 'axis_labels.dart';
-
-class CategoryPieChart extends StatefulWidget {
-  final List<CategoryStat> categories;
-
-  const CategoryPieChart({super.key, required this.categories});
-
-  @override
-  State<CategoryPieChart> createState() => _CategoryPieChartState();
-}
-
-class _CategoryPieChartState extends State<CategoryPieChart> {
-  int? _touchedIndex;
-
-  @override
-  Widget build(BuildContext context) {
-    if (widget.categories.isEmpty) {
-      return const AnalyticsEmptyState(
-        title: 'No category data',
-        message: 'Track expenses to see category insights.',
-        icon: Icons.pie_chart_rounded,
-      );
-    }
-
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return AspectRatio(
-      aspectRatio: 1.25,
-      child: PieChart(
-        PieChartData(
-          pieTouchData: PieTouchData(
-            touchCallback: (event, response) {
-              if (!event.isInterestedForInteractions ||
-                  response == null ||
-                  response.touchedSection == null) {
-                setState(() => _touchedIndex = null);
-                return;
-              }
-              setState(
-                () => _touchedIndex =
-                    response.touchedSection!.touchedSectionIndex,
-              );
-            },
-          ),
-          sectionsSpace: 2,
-          centerSpaceRadius: 40,
-          centerSpaceColor: colorScheme.surface,
-          sections: widget.categories.asMap().entries.map((entry) {
-            final index = entry.key;
-            final stat = entry.value;
-            final style = CategoryStyles.of(stat.category);
-            final isTouched = _touchedIndex == index;
-            final radius = isTouched ? 58.0 : 52.0;
-            final percentLabel = stat.percent >= 8
-                ? '${stat.percent.toStringAsFixed(0)}%'
-                : '';
-
-            return PieChartSectionData(
-              color: style.color,
-              value: stat.amount,
-              radius: radius,
-              title: percentLabel,
-              titleStyle: theme.textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurface,
-                fontWeight: FontWeight.w700,
-              ),
-              titlePositionPercentageOffset: 0.65,
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-}
 
 class MonthlySpendingBarChart extends StatelessWidget {
   final List<MonthlyTotal> data;
@@ -195,13 +120,10 @@ class MonthlySpendingBarChart extends StatelessWidget {
                     BarChartRodData(
                       toY: total,
                       width: 30,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(4),
-                        bottom: Radius.circular(2),
+                      borderRadius: BorderRadius.circular(8),
+                      color: colorScheme.onSurface.withValues(
+                        alpha: isCurrent ? 1 : 0.32,
                       ),
-                      color: isCurrent
-                          ? colorScheme.primary
-                          : colorScheme.primary.withValues(alpha: 0.32),
                     ),
                   ],
                 );
@@ -430,7 +352,7 @@ class PaymentMethodBreakdown extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 child: LinearProgressIndicator(
                   value: stat.share,
                   minHeight: 8,
@@ -442,115 +364,6 @@ class PaymentMethodBreakdown extends StatelessWidget {
           ),
         );
       }).toList(),
-    );
-  }
-}
-
-class BudgetInsightsCard extends StatelessWidget {
-  final BudgetInsight insight;
-
-  const BudgetInsightsCard({super.key, required this.insight});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    if (insight.baseline <= 0 && insight.current <= 0 && insight.budget <= 0) {
-      return const AnalyticsEmptyState(
-        title: 'No budget insights yet',
-        message: 'Set a budget or add expenses to unlock insights.',
-        icon: Icons.flag_rounded,
-      );
-    }
-
-    final progressColor = insight.progress <= 1
-        ? colorScheme.primary
-        : colorScheme.error;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Month-to-date progress',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: LinearProgressIndicator(
-            value: insight.progress > 1 ? 1 : insight.progress,
-            minHeight: 10,
-            backgroundColor: colorScheme.surfaceContainerHighest,
-            valueColor: AlwaysStoppedAnimation<Color>(progressColor),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          children: [
-            _InsightMetric(
-              label: insight.budget > 0 ? 'Monthly budget' : 'Baseline',
-              value: AppFormatters.formatCurrency(
-                insight.budget > 0 ? insight.budget : insight.baseline,
-              ),
-            ),
-            _InsightMetric(
-              label: 'Current month',
-              value: AppFormatters.formatCurrency(insight.current),
-            ),
-            _InsightMetric(
-              label: 'Projected',
-              value: AppFormatters.formatCurrency(insight.projected),
-            ),
-            if (insight.budget > 0)
-              _InsightMetric(
-                label: insight.remaining < 0 ? 'Overspent' : 'Remaining',
-                value: AppFormatters.formatCurrency(insight.remaining.abs()),
-              ),
-            if (insight.budget > 0)
-              _InsightMetric(
-                label: 'Health score',
-                value: '${insight.healthScore}/100',
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _InsightMetric extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _InsightMetric({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }

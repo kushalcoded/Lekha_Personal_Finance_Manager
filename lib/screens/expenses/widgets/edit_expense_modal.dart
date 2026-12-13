@@ -42,7 +42,7 @@ Future<void> showEditExpenseModal(
           ),
           backgroundColor: colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -58,7 +58,7 @@ Future<void> showEditExpenseModal(
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
       return Padding(
@@ -229,14 +229,14 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
     final active = months > 1;
     return InkWell(
       onTap: () => _openSpread(months),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: active
               ? cs.primary.withValues(alpha: 0.10)
               : cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: active
                 ? cs.primary.withValues(alpha: 0.28)
@@ -270,7 +270,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
                         : 'For a payment that covers several months',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,
-                      fontSize: 11.5,
+                      fontSize: 13.5,
                     ),
                   ),
                 ],
@@ -317,7 +317,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: cs.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: cs.primary.withValues(alpha: 0.2)),
         ),
         child: Row(
@@ -341,14 +341,14 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
     final r = active ? _splitResult : null;
     return InkWell(
       onTap: _openSplit,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: active
               ? cs.primary.withValues(alpha: 0.10)
               : cs.surfaceContainerHighest.withValues(alpha: 0.35),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: active
                 ? cs.primary.withValues(alpha: 0.28)
@@ -381,7 +381,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: cs.onSurfaceVariant,
-                        fontSize: 11.5,
+                        fontSize: 13.5,
                       ),
                     ),
                   ],
@@ -547,7 +547,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
                           color: colorScheme.outline.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       ),
                     ),

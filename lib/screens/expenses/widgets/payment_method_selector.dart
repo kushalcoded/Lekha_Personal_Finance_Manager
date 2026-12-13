@@ -24,7 +24,7 @@ class PaymentMethodSelector extends StatelessWidget {
         labelText: 'Payment Method',
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         errorText: showError ? 'Select a payment method' : null,
       ),
       isEmpty: selectedMethod == null,

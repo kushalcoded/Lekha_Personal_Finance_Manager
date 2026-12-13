@@ -212,15 +212,14 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                     margin: const EdgeInsets.only(bottom: 18),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                     ),
                   ),
                 ),
                 Text(
                   'Add a debt',
                   style: theme.textTheme.titleLarge?.copyWith(
-                    fontFamily: 'Space Grotesk',
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -234,7 +233,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const FieldLabel('AMOUNT'),
+                const FieldLabel('Amount'),
                 const SizedBox(height: 6),
                 AmountInput(
                   controller: _amount,
@@ -242,7 +241,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                   showError: _showValidation && draft == null,
                 ),
                 const SizedBox(height: 18),
-                const FieldLabel('WITH'),
+                const FieldLabel('With'),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _name,
@@ -288,7 +287,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                   ),
                 ],
                 const SizedBox(height: 18),
-                const FieldLabel('WHO PAID'),
+                const FieldLabel('Who paid'),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -338,14 +337,14 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                 ),
                 if (_showMore) ...[
                   const SizedBox(height: 4),
-                  const FieldLabel('DUE'),
+                  const FieldLabel('Due'),
                   const SizedBox(height: 6),
                   ExpenseDatePicker(
                     selectedDate: _dueDate,
                     onChanged: (d) => _chose(() => _dueDate = d),
                   ),
                   const SizedBox(height: 14),
-                  const FieldLabel('NOTE'),
+                  const FieldLabel('Note'),
                   const SizedBox(height: 6),
                   ExpenseNotesField(
                     controller: _note,

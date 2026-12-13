@@ -129,20 +129,20 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         ],
         const SizedBox(height: 10),
         InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => showNewGroupSheet(context),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
             child: Center(
               child: Text(
                 '+ New group',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   color: cs.primary,
                 ),
@@ -159,7 +159,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         const SizedBox(height: 10),
         if (cards.isEmpty)
           InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const ManagePaymentMethodsScreen(),
@@ -169,14 +169,14 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
               ),
               child: Center(
                 child: Text(
                   '+ Add a credit card',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: cs.primary,
                   ),
@@ -207,20 +207,20 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         // either — it would land on the bottom bar's centre button, and two
         // violet circles doing different things read as a bug.
         InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => showAddDebtSheet(context),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
             ),
             child: Center(
               child: Text(
                 '+ Add a debt',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   color: cs.primary,
                 ),
@@ -245,7 +245,6 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                       padding: const EdgeInsets.fromLTRB(4, 12, 16, 24),
                       child: _selectedPerson == null
                           ? GlassCard(
-                              radius: 12,
                               padding: const EdgeInsets.all(24),
                               child: Center(
                                 child: Text(
@@ -292,7 +291,6 @@ class _TotalBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return GlassCard(
-      radius: 12,
       padding: const EdgeInsets.all(14),
       color: color.withValues(alpha: 0.08),
       border: Border.all(color: color.withValues(alpha: 0.30)),
@@ -301,12 +299,10 @@ class _TotalBanner extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: theme.textTheme.labelSmall?.copyWith(
-              fontFamily: 'JetBrains Mono',
               color: Theme.of(context).colorScheme.onSurfaceVariant,
-              letterSpacing: 0.8,
-              fontSize: 10,
+              fontSize: 13,
             ),
           ),
           const SizedBox(height: 6),
@@ -353,7 +349,6 @@ class _PersonRow extends StatelessWidget {
 
     return GlassCard(
       onTap: onTap,
-      radius: 12,
       padding: const EdgeInsets.all(12),
       child: Row(
         children: [
@@ -392,7 +387,7 @@ class _PersonRow extends StatelessWidget {
                   subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: balance.hasOverdue ? cs.error : cs.onSurfaceVariant,
-                    fontSize: 11.5,
+                    fontSize: 13.5,
                   ),
                 ),
               ],
@@ -416,7 +411,7 @@ class _PersonRow extends StatelessWidget {
                 settled ? 'settled' : (net > 0 ? 'owes you' : 'you owe'),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
-                  fontSize: 10.5,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -452,7 +447,6 @@ class _CardRow extends StatelessWidget {
 
     return GlassCard(
       onTap: onTap,
-      radius: 12,
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
@@ -461,7 +455,7 @@ class _CardRow extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               color: cs.onSurfaceVariant.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
               Icons.credit_card_outlined,
@@ -487,7 +481,7 @@ class _CardRow extends StatelessWidget {
                   _due(context),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
-                    fontSize: 11.5,
+                    fontSize: 13.5,
                   ),
                 ),
               ],
@@ -515,7 +509,7 @@ class _CardRow extends StatelessWidget {
                     : 'outstanding',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: cs.onSurfaceVariant,
-                  fontSize: 11,
+                  fontSize: 13,
                 ),
               ),
             ],
@@ -555,7 +549,6 @@ class _GroupRow extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     return GlassCard(
-      radius: 12,
       padding: const EdgeInsets.all(14),
       onTap: onTap,
       child: Row(

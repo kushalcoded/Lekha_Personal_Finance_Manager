@@ -110,7 +110,7 @@ class _PayableSettlementFormState extends ConsumerState<PayableSettlementForm> {
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: colorScheme.outline.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
               ),

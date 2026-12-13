@@ -39,7 +39,7 @@ Future<void> _showCycleAmountSettingsModal(
           ),
           backgroundColor: colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
@@ -58,7 +58,7 @@ Future<void> _showCycleAmountSettingsModal(
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
       return Padding(
@@ -180,7 +180,7 @@ class _CycleAmountSettingsFormState
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
                     color: colorScheme.outline.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                 ),
               ),

@@ -3,8 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../theme/app_theme.dart';
 
-/// Small uppercase data label — JetBrains Mono, the Midnight Terminal
-/// signature detail. Used above fields and sections.
+/// The quiet heading above a field or a section.
 class FieldLabel extends StatelessWidget {
   final String text;
 
@@ -19,12 +18,10 @@ class FieldLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: 2),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: TextStyle(
-          fontFamily: 'JetBrains Mono',
-          fontSize: 10,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w500,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
           color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
@@ -65,17 +62,10 @@ class ChoicePill extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected
-              ? accent.withValues(alpha: 0.15)
-              : const Color(0xFF1A1A21),
+          color: selected ? accent.withValues(alpha: 0.24) : AppTheme.surface2,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? accent.withValues(alpha: 0.45)
-                : Colors.white.withValues(alpha: 0.07),
-          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -92,13 +82,13 @@ class ChoicePill extends StatelessWidget {
               const SizedBox(width: 7),
             ],
             if (icon != null) ...[
-              Icon(icon, size: 13, color: fg),
+              Icon(icon, size: 17, color: fg),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 14,
                 color: selected ? selectedText : cs.onSurface,
                 fontWeight: FontWeight.w500,
               ),
@@ -138,7 +128,7 @@ class OutOfCycleNote extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: calm.warning.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: calm.warning.withValues(alpha: 0.30)),
       ),
       child: Column(
@@ -191,24 +181,19 @@ class SmsActionPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: primary
-              ? cs.primary.withValues(alpha: 0.14)
-              : const Color(0xFF1A1A21),
+              ? cs.primary.withValues(alpha: 0.24)
+              : AppTheme.surface2,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: primary
-                ? cs.primary.withValues(alpha: 0.30)
-                : Colors.white.withValues(alpha: 0.07),
-          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: primary ? cs.primary : cs.onSurfaceVariant,
+            color: primary ? AppTheme.accentText : cs.onSurface,
           ),
         ),
       ),
@@ -216,7 +201,7 @@ class SmsActionPill extends StatelessWidget {
   }
 }
 
-/// Full-width violet gradient primary button (mockup `.savebtn`).
+/// The main button of a sheet, full width.
 class GradientButton extends StatelessWidget {
   final String label;
   final bool enabled;
@@ -230,33 +215,12 @@ class GradientButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    // Flat accent fill with dark text (spec: no gradients, no glow; white
-    // on the light violet fails contrast).
-    return Opacity(
-      opacity: enabled ? 1 : 0.38,
-      child: Material(
-        color: cs.primary,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: enabled ? onPressed : null,
-          child: SizedBox(
-            height: 52,
-            child: Center(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: cs.onPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    height: 54,
+    child: FilledButton(
+      onPressed: enabled ? onPressed : null,
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    ),
+  );
 }

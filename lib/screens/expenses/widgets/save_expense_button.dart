@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../widgets/common/form_bits.dart';
+
 class SaveExpenseButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
@@ -14,18 +16,10 @@ class SaveExpenseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: isEnabled ? onPressed : null,
-        style: ElevatedButton.styleFrom(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        child: Text(label),
-      ),
+    return GradientButton(
+      label: label,
+      enabled: isEnabled,
+      onPressed: onPressed,
     );
   }
 }

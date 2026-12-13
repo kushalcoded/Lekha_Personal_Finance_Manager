@@ -47,7 +47,7 @@ class BudgetProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         color: colorScheme.surface,
         border: Border.all(color: colorScheme.outline.withValues(alpha: 0.18)),
         boxShadow: [
@@ -114,7 +114,7 @@ class BudgetProgressCard extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
@@ -208,7 +208,7 @@ class _BudgetAlert extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withValues(alpha: 0.24)),
       ),
       child: Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/app_theme.dart';
 import '../providers/ai_providers.dart';
 import '../widgets/common/ai_text.dart';
 import '../widgets/common/form_bits.dart';
@@ -78,7 +79,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               child: Text(
                 'AI',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.3,
                   color: Theme.of(context).colorScheme.primary,
@@ -136,10 +137,10 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                               color: isUser
                                   ? Theme.of(context).colorScheme.primary
                                         .withValues(alpha: 0.14)
-                                  : const Color(0xFF131318),
+                                  : AppTheme.surface,
                               borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(12),
-                                topRight: const Radius.circular(12),
+                                topLeft: const Radius.circular(16),
+                                topRight: const Radius.circular(16),
                                 bottomLeft: Radius.circular(isUser ? 12 : 3),
                                 bottomRight: Radius.circular(isUser ? 3 : 12),
                               ),
@@ -169,7 +170,6 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: GlassCard(
-                    radius: 12,
                     padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                     border: Border.all(
                       color: Theme.of(
@@ -313,7 +313,7 @@ class _AiBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Text(text),
     );
@@ -330,7 +330,7 @@ class _EmptyChatState extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: const Text(
         'Try asking:\n'

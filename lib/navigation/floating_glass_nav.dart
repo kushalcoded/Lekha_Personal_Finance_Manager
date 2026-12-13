@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../theme/app_theme.dart';
 import '../../core/navigation/navigation_models.dart';
 import '../../core/navigation/navigation_provider.dart';
 import '../providers/sync/sync_providers.dart';
@@ -10,6 +11,8 @@ import '../screens/expenses/widgets/add_expense_modal.dart';
 import '../screens/settings/providers/settings_providers.dart';
 import '../screens/settings/settings_screen.dart';
 import '../utils/formatters/formatters.dart';
+import '../widgets/common/blocks.dart';
+import '../widgets/common/sync_feedback.dart';
 
 /// Bottom padding a tab screen's scrollable should add so its last content
 /// clears the floating navigation bar (bar + margin + safe area headroom).
@@ -53,9 +56,8 @@ class FloatingGlassNav extends ConsumerWidget {
             // into.
             padding: const EdgeInsets.symmetric(horizontal: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFF131318),
+              color: AppTheme.surface,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.35),
@@ -162,30 +164,13 @@ class _CompactRail extends ConsumerWidget {
       child: Container(
         width: 84,
         decoration: BoxDecoration(
-          color: const Color(0xFF131318),
+          color: AppTheme.surface,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
         ),
         child: Column(
           children: [
             const SizedBox(height: 16),
-            Container(
-              width: 42,
-              height: 42,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: colorScheme.primary,
-              ),
-              child: Text(
-                '₹',
-                style: TextStyle(
-                  color: colorScheme.onPrimary,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 18,
-                ),
-              ),
-            ),
+            const LekhaTitle(size: 26),
             if (onExpand != null) ...[
               const SizedBox(height: 6),
               IconButton(
@@ -267,9 +252,8 @@ class _LabeledSidebar extends ConsumerWidget {
       child: Container(
         width: 200,
         decoration: BoxDecoration(
-          color: const Color(0xFF131318),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(20),
         ),
         padding: const EdgeInsets.fromLTRB(10, 16, 10, 12),
         child: Column(
@@ -279,31 +263,10 @@ class _LabeledSidebar extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(
                 children: [
-                  Container(
-                    width: 30,
-                    height: 30,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                      color: cs.primary,
-                    ),
-                    child: Text(
-                      '₹',
-                      style: TextStyle(
-                        color: cs.onPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      'Lekha',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: 'Space Grotesk',
-                        fontWeight: FontWeight.w700,
-                      ),
+                  const Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: LekhaTitle(size: 32),
                     ),
                   ),
                   IconButton(
@@ -345,48 +308,47 @@ class _LabeledSidebar extends ConsumerWidget {
                     opacity: 0.55,
                     child: Text(
                       'N',
-                      style: TextStyle(
-                        fontFamily: 'JetBrains Mono',
-                        fontSize: 11,
-                        color: cs.onPrimary,
-                      ),
+                      style: TextStyle(fontSize: 13, color: cs.onPrimary),
                     ),
                   ),
                 ],
               ),
             ),
             const Spacer(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
-              child: Row(
-                children: [
-                  // Green only when the data really is up in the cloud.
-                  Icon(
-                    Icons.circle,
-                    size: 7,
-                    color: sync.isSyncing
-                        ? const Color(0xFFF0A13B)
-                        : sync.lastSyncedAt == null
-                        ? cs.onSurfaceVariant
-                        : const Color(0xFF46C98B),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      syncLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: sync.isSyncing ? null : () => syncWithFeedback(ref),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                child: Row(
+                  children: [
+                    // Green only when the data really is up in the cloud.
+                    Icon(
+                      Icons.circle,
+                      size: 7,
+                      color: sync.isSyncing
+                          ? AppTheme.warning
+                          : sync.lastSyncedAt == null
+                          ? cs.onSurfaceVariant
+                          : AppTheme.positive,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        syncLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
             InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               ),
@@ -396,11 +358,11 @@ class _LabeledSidebar extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 11,
-                      backgroundColor: const Color(0xFF1A1A21),
+                      backgroundColor: AppTheme.surface2,
                       child: Text(
                         name.isEmpty ? '₹' : name[0].toUpperCase(),
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                           color: cs.onSurface,
                         ),
@@ -449,7 +411,7 @@ class _SidebarItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 3),
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -459,7 +421,7 @@ class _SidebarItem extends StatelessWidget {
             color: isActive
                 ? cs.primary.withValues(alpha: 0.12)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             children: [
@@ -468,7 +430,7 @@ class _SidebarItem extends StatelessWidget {
               Text(
                 item.label,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 16,
                   color: color,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 ),
@@ -515,7 +477,7 @@ class _NavButton extends StatelessWidget {
             color: isActive
                 ? colorScheme.primary.withValues(alpha: 0.12)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -533,7 +495,7 @@ class _NavButton extends StatelessWidget {
                   softWrap: false,
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 13,
                     color: color,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                   ),

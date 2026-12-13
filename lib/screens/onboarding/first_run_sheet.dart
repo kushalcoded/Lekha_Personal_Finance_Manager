@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../theme/app_theme.dart';
 import '../../providers/payment/payment_method_providers.dart';
 import '../../services/storage/hive_service.dart' show kLocalPrefsBox;
 import '../../utils/amount_expression.dart';
@@ -38,7 +39,7 @@ Future<void> showFirstRunSheet(BuildContext context, String userId) {
     enableDrag: false,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) => Padding(
       padding: EdgeInsets.only(
@@ -131,15 +132,14 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
               margin: const EdgeInsets.only(bottom: 18),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
               ),
             ),
           ),
           Text(
             'Set up your cycle',
             style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'Space Grotesk',
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
           ),
@@ -172,25 +172,25 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
             ),
           ),
           const SizedBox(height: 14),
-          const FieldLabel('MONTHLY BUDGET'),
+          const FieldLabel('Monthly budget'),
           const SizedBox(height: 6),
           _AmountField(controller: _budget, hint: 'What you plan to spend'),
           const SizedBox(height: 18),
-          const FieldLabel('SALARY'),
+          const FieldLabel('Salary'),
           const SizedBox(height: 6),
           _AmountField(controller: _salary, hint: 'What lands each month'),
           const SizedBox(height: 18),
-          const FieldLabel('SALARY DAY'),
+          const FieldLabel('Salary day'),
           const SizedBox(height: 6),
           InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             onTap: () => pickSalaryDay(context, ref),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A21),
-                borderRadius: BorderRadius.circular(10),
+                color: AppTheme.surface2,
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
               ),
               child: Row(
@@ -234,7 +234,7 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
             ),
           ],
           const SizedBox(height: 14),
-          const FieldLabel('PAID VIA, USUALLY'),
+          const FieldLabel('Paid via, usually'),
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,

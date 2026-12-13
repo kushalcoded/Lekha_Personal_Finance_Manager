@@ -35,7 +35,7 @@ class AmountInput extends StatelessWidget {
         prefixText: AppFormatters.symbol,
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
         helperText: computed == null
             ? null
             : '= ${AppFormatters.formatCurrency(computed)}',

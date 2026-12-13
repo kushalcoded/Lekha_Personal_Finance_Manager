@@ -45,7 +45,7 @@ class CategoryFilterChip extends StatelessWidget {
         fontWeight: FontWeight.w600,
         color: isSelected ? style.color : colorScheme.onSurface,
       ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     );
   }
 }
@@ -93,7 +93,7 @@ class _ExpenseSearchBarState extends State<ExpenseSearchBar> {
             controller: _controller,
             focusNode: ExpenseSearchBar.focusNode,
             decoration: InputDecoration(
-              hintText: 'Search expenses...',
+              hintText: 'Search',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _controller.text.isNotEmpty
                   ? IconButton(
@@ -105,11 +105,6 @@ class _ExpenseSearchBarState extends State<ExpenseSearchBar> {
                       },
                     )
                   : null,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none,
-              ),
-              filled: true,
             ),
             onChanged: (value) {
               widget.onSearch(value);
@@ -118,8 +113,9 @@ class _ExpenseSearchBarState extends State<ExpenseSearchBar> {
           ),
         ),
         const SizedBox(width: 8),
-        IconButton(
-          icon: const Icon(Icons.tune),
+        IconButton.filledTonal(
+          tooltip: 'Filter',
+          icon: const Icon(Icons.tune_rounded),
           onPressed: widget.onFilterTapped,
         ),
       ],
@@ -155,7 +151,7 @@ class EmptyExpensesState extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
               Icons.receipt_long,

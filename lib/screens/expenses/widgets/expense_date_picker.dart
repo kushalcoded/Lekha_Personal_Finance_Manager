@@ -16,7 +16,7 @@ class ExpenseDatePicker extends StatelessWidget {
 
     return InkWell(
       onTap: () => _pickDate(context),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: 'Date',
@@ -24,7 +24,7 @@ class ExpenseDatePicker extends StatelessWidget {
           fillColor: colorScheme.surfaceContainerHighest.withValues(
             alpha: 0.35,
           ),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
           suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
         ),
         child: Text(_formatDate(selectedDate)),

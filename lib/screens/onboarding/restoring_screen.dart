@@ -36,7 +36,7 @@ class RestoringDialog extends ConsumerWidget {
       child: Dialog(
         backgroundColor: cs.surface,
         insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
           child: Column(
@@ -46,8 +46,7 @@ class RestoringDialog extends ConsumerWidget {
               Text(
                 'Restoring your data',
                 style: theme.textTheme.titleLarge?.copyWith(
-                  fontFamily: 'Space Grotesk',
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w800,
                   letterSpacing: -0.3,
                 ),
               ),

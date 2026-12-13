@@ -186,7 +186,7 @@ class _NoticeState extends State<_Notice> with SingleTickerProviderStateMixin {
                       child: Material(
                         color: cs.surfaceContainerHighest,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           side: BorderSide(color: cs.outline),
                         ),
                         child: Padding(

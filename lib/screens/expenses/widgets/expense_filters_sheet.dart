@@ -15,7 +15,7 @@ Future<void> showExpenseFiltersSheet(
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) => SafeArea(
       top: false,
@@ -174,7 +174,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                         alpha: 0.35,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),
@@ -194,7 +194,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                         alpha: 0.35,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                   ),

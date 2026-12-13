@@ -23,7 +23,7 @@ Future<SplitConfig?> showSplitSheet(
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
@@ -220,15 +220,14 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(24),
               ),
             ),
           ),
           Text(
             'Split ${AppFormatters.formatCurrency(widget.total)}',
             style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'Space Grotesk',
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
           ),
@@ -455,7 +454,7 @@ class _PersonChip extends StatelessWidget {
           Text(
             name,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 14,
               color: cs.primary,
               fontWeight: FontWeight.w600,
             ),
@@ -463,7 +462,6 @@ class _PersonChip extends StatelessWidget {
           const SizedBox(width: 4),
           InkResponse(
             onTap: onRemove,
-            radius: 14,
             child: Icon(Icons.close_rounded, size: 14, color: cs.primary),
           ),
         ],
@@ -491,12 +489,12 @@ class _Segmented extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? cs.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 14,
               fontWeight: on ? FontWeight.w700 : FontWeight.w600,
               color: on ? cs.onPrimary : cs.onSurfaceVariant,
             ),
@@ -511,8 +509,8 @@ class _Segmented extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A21),
-        borderRadius: BorderRadius.circular(10),
+        color: AppTheme.surface2,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
@@ -545,19 +543,19 @@ class _Preview extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 7),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A21),
-        borderRadius: BorderRadius.circular(12),
+        color: AppTheme.surface2,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 12,
-            backgroundColor: const Color(0xFF131318),
+            backgroundColor: AppTheme.surface,
             child: Text(
               name == 'You' ? 'Y' : name[0].toUpperCase(),
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: cs.onSurface,
               ),
@@ -580,7 +578,7 @@ class _Preview extends StatelessWidget {
                   Text(
                     caption,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 11,
+                      fontSize: 13,
                       color: captionColor ?? cs.onSurfaceVariant,
                     ),
                   ),

@@ -28,7 +28,7 @@ Future<void> showExpenseDetailsSheet({
           ),
           backgroundColor: colorScheme.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -48,7 +48,7 @@ Future<void> showExpenseDetailsSheet({
     isScrollControlled: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     builder: (context) {
       return Padding(
@@ -125,7 +125,7 @@ class ExpenseDetailsContent extends ConsumerWidget {
               color: colorScheme.surfaceContainerHighest.withValues(
                 alpha: 0.32,
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: colorScheme.outline.withValues(alpha: 0.16),
               ),
@@ -137,7 +137,7 @@ class ExpenseDetailsContent extends ConsumerWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     color: style.tint,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(style.icon, color: style.color, size: 22),
                 ),

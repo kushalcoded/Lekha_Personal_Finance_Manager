@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:intl/intl.dart';
 
 /// Formatters for various data types
@@ -72,6 +73,20 @@ class AppFormatters {
     } catch (e) {
       return date.toString();
     }
+  }
+
+  /// "Today", "Yesterday", or "Mon 7 Dec", with the year only when it is not
+  /// this one.
+  static String formatDay(DateTime date) {
+    final day = date.toLocal();
+    final now = DateTime.now();
+    if (DateUtils.isSameDay(day, now)) return 'Today';
+    if (DateUtils.isSameDay(day, DateTime(now.year, now.month, now.day - 1))) {
+      return 'Yesterday';
+    }
+    return DateFormat(
+      day.year == now.year ? 'EEE d MMM' : 'd MMM yyyy',
+    ).format(day);
   }
 
   /// Format date to time format. Local for the same reason as [formatDate] —

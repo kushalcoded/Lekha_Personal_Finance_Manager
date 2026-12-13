@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../theme/app_theme.dart';
 import '../../providers/auth/auth_provider.dart';
 import '../../widgets/common/form_bits.dart';
 import '../../widgets/common/glass.dart';
@@ -90,7 +91,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 height: 52,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   color: cs.primary,
                 ),
                 child: Text(
@@ -130,15 +131,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ref.read(authStateProvider.notifier).loginWithGoogle(),
               icon: const Text(
                 'G',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
               ),
               label: const Text(
                 'Continue with Google',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEDEDEF),
-                foregroundColor: const Color(0xFF0A0A0D),
+                backgroundColor: AppTheme.text,
+                foregroundColor: AppTheme.ground,
                 minimumSize: const Size.fromHeight(50),
               ),
             ),
@@ -160,7 +161,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: 16),
             GlassCard(
-              radius: 12,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

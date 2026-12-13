@@ -78,11 +78,11 @@ class PersonLedgerScreen extends ConsumerWidget {
           children: [
             CircleAvatar(
               radius: 14,
-              backgroundColor: const Color(0xFF1A1A21),
+              backgroundColor: AppTheme.surface2,
               child: Text(
                 person.isEmpty ? '?' : person[0].toUpperCase(),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: cs.onSurface,
                 ),
@@ -138,7 +138,6 @@ class PersonLedgerScreen extends ConsumerWidget {
             const SizedBox(height: 8),
           ],
           GlassCard(
-            radius: 12,
             padding: const EdgeInsets.all(16),
             color: netColor.withValues(alpha: 0.08),
             border: Border.all(color: netColor.withValues(alpha: 0.30)),
@@ -573,11 +572,7 @@ class _ReminderPreviewDialogState extends State<_ReminderPreviewDialog> {
     return AlertDialog(
       title: const Text(
         'Send a reminder',
-        style: TextStyle(
-          fontFamily: 'Space Grotesk',
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
+        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -690,7 +685,7 @@ class _LedgerRowState extends State<_LedgerRow> {
               foregroundColor: Colors.white,
               icon: Icons.check_rounded,
               label: item.isReceivable ? 'Received' : 'Settle',
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
             ),
           ],
         ),
@@ -698,7 +693,6 @@ class _LedgerRowState extends State<_LedgerRow> {
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
           child: GlassCard(
-            radius: 12,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Opacity(
               opacity: item.settled ? 0.45 : 1,
@@ -732,7 +726,7 @@ class _LedgerRowState extends State<_LedgerRow> {
                             color: item.isOverdue && !item.settled
                                 ? cs.error
                                 : cs.onSurfaceVariant,
-                            fontSize: 11.5,
+                            fontSize: 13.5,
                           ),
                         ),
                       ],
@@ -791,11 +785,7 @@ class _ShareLinkDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(
         'Share with $person',
-        style: const TextStyle(
-          fontFamily: 'Space Grotesk',
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -814,16 +804,13 @@ class _ShareLinkDialog extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A21),
-              borderRadius: BorderRadius.circular(8),
+              color: AppTheme.surface2,
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
             ),
             child: SelectableText(
               link,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'JetBrains Mono',
-                height: 1.5,
-              ),
+              style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
             ),
           ),
           const SizedBox(height: 10),

@@ -64,7 +64,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         GlassCard(
-                          radius: 12,
                           padding: const EdgeInsets.all(23),
                           child: Icon(
                             page.icon,
@@ -125,7 +124,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           color: selected
                               ? colorScheme.primary
                               : colorScheme.outline.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                       );
                     }),

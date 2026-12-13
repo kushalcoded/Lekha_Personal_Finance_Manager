@@ -321,7 +321,6 @@ class _MethodRow extends StatelessWidget {
           ],
         ),
         child: GlassCard(
-          radius: 12,
           padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
           child: Row(
             children: [
@@ -341,7 +340,7 @@ class _MethodRow extends StatelessWidget {
                   type: MaterialType.transparency,
                   child: InkWell(
                     onTap: onEdit,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,

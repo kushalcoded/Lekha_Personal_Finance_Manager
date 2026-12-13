@@ -44,7 +44,6 @@ class ManageCategoryBudgetsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           GlassCard(
-            radius: 12,
             padding: EdgeInsets.zero,
             child: Column(
               children: [

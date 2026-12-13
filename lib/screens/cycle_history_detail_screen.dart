@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import '../core/constants/category_styles.dart';
 import '../models/history/cycle_history_snapshot.dart';
 import '../utils/formatters/formatters.dart';
@@ -124,7 +125,7 @@ class CycleHistoryDetailScreen extends StatelessWidget {
                                 LinearProgressIndicator(
                                   value: share.clamp(0.0, 1.0),
                                   minHeight: 6,
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(24),
                                   backgroundColor:
                                       theme.colorScheme.surfaceContainerHighest,
                                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -259,8 +260,8 @@ class _SectionEmptyState extends StatelessWidget {
 
 BoxDecoration _cardDecoration(BuildContext context) {
   return BoxDecoration(
-    borderRadius: BorderRadius.circular(12),
-    color: const Color(0xFF131318),
+    borderRadius: BorderRadius.circular(16),
+    color: AppTheme.surface,
     border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
   );
 }

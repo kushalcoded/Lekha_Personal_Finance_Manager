@@ -188,7 +188,6 @@ class _OrphanBanner extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GlassCard(
-        radius: 12,
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +264,7 @@ class _CategoryRow extends StatelessWidget {
               foregroundColor: Colors.white,
               icon: Icons.edit_rounded,
               label: 'Edit',
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
             ),
             if (onDelete != null)
               SlidableAction(
@@ -274,13 +273,12 @@ class _CategoryRow extends StatelessWidget {
                 foregroundColor: Colors.white,
                 icon: Icons.delete_outline_rounded,
                 label: 'Delete',
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
           ],
         ),
         child: GlassCard(
           onTap: onEdit,
-          radius: 12,
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
@@ -289,7 +287,7 @@ class _CategoryRow extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(
                   color: style.color.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(style.icon, size: 20, color: style.color),
               ),
@@ -313,7 +311,7 @@ class _CategoryRow extends StatelessWidget {
                           subtitle,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: cs.onSurfaceVariant,
-                            fontSize: 11.5,
+                            fontSize: 13.5,
                           ),
                         ),
                         // Only the kinds that change the maths announce
@@ -534,14 +532,14 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
                 final selected = entry.key == _iconKey;
                 return InkWell(
                   onTap: () => setState(() => _iconKey = entry.key),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: selected
                           ? previewColor.withValues(alpha: 0.15)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: selected
                             ? previewColor

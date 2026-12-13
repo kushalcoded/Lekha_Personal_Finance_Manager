@@ -141,7 +141,7 @@ class _BillRow extends ConsumerWidget {
             height: 34,
             decoration: BoxDecoration(
               color: style.color.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               isInvestment ? Icons.trending_up_rounded : style.icon,
@@ -175,7 +175,7 @@ class _BillRow extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11.5,
+                    fontSize: 13.5,
                     color: late ? calm.warning : cs.onSurfaceVariant,
                   ),
                 ),
@@ -186,7 +186,7 @@ class _BillRow extends ConsumerWidget {
           // month" — the chevron is what says so.
           InkWell(
             onTap: () => _recordDifferent(context, ref),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
               child: Row(
