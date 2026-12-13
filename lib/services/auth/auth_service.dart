@@ -19,9 +19,10 @@ class AuthService {
   /// token refresh) — the single source of truth the notifier mirrors.
   Stream<AuthState> get onAuthChange => _supabase.auth.onAuthStateChange;
 
-  /// OAuth deep-link this app is registered for (see AndroidManifest).
-  /// NB: URL schemes can't contain underscores, so this is NOT the package id.
-  static const _oauthRedirect = 'com.expanse.personaltracker://login-callback';
+  /// OAuth deep-link this app is registered for (see AndroidManifest). It also
+  /// has to be on Supabase's list of redirect URLs, or Google sign-in goes to
+  /// the website instead of back to the app.
+  static const _oauthRedirect = 'app.lekhamoney://login-callback';
 
   /// Google sign-in via Supabase's OAuth browser flow. Returns once the
   /// browser is launched; the session arrives through [onAuthChange] when the

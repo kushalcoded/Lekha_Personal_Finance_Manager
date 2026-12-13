@@ -10,7 +10,7 @@ backup="$(cygpath -m "$1")"
 cd "$(dirname "$0")/.."
 
 device=emulator-5554
-pkg=com.expanse.personal_tracker
+pkg=app.lekhamoney
 adb="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 mirror="$(cygpath -m "$USERPROFILE")/flutter_mirror"
 [ -d "$mirror" ] && export FLUTTER_STORAGE_BASE_URL="file:///$mirror"

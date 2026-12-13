@@ -118,7 +118,13 @@ class SectionTitle extends StatelessWidget {
               ),
             ),
           if (action != null)
-            TextButton(onPressed: onAction, child: Text(action!)),
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.only(left: 12),
+              ),
+              child: Text(action!),
+            ),
         ],
       ),
     );

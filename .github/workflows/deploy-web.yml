@@ -38,6 +38,7 @@ jobs:
           {
             echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}"
             echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}"
+            echo "EMAIL_SIGN_IN=${{ vars.EMAIL_SIGN_IN }}"
           } > .env
 
       # A push to main is live within minutes, so nothing gets there untested.

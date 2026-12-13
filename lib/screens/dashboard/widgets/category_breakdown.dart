@@ -8,9 +8,8 @@ import '../../../widgets/common/blocks.dart';
 /// biggest one.
 class CategoryBreakdown extends StatelessWidget {
   final List<MapEntry<String, double>> categories;
-  final ValueChanged<String>? onTap;
 
-  const CategoryBreakdown({super.key, required this.categories, this.onTap});
+  const CategoryBreakdown({super.key, required this.categories});
 
   @override
   Widget build(BuildContext context) {
@@ -20,50 +19,47 @@ class CategoryBreakdown extends StatelessWidget {
     return Column(
       children: [
         for (final MapEntry(key: name, value: amount) in categories)
-          InkWell(
-            onTap: onTap == null ? null : () => onTap!(name),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  CategoryBadge(name),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.titleMedium,
-                              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                CategoryBadge(name),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium,
                             ),
-                            const SizedBox(width: 10),
-                            Text(
-                              AppFormatters.formatCurrency(amount),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            AppFormatters.formatCurrency(amount),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        LinearProgressIndicator(
-                          value: max > 0 ? (amount / max).clamp(0.02, 1.0) : 0,
-                          minHeight: 8,
-                          borderRadius: BorderRadius.circular(999),
-                          backgroundColor: theme.colorScheme.surface,
-                          color: CategoryStyles.of(name).color,
-                        ),
-                      ],
-                    ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      LinearProgressIndicator(
+                        value: max > 0 ? (amount / max).clamp(0.02, 1.0) : 0,
+                        minHeight: 8,
+                        borderRadius: BorderRadius.circular(999),
+                        backgroundColor: theme.colorScheme.surface,
+                        color: CategoryStyles.of(name).color,
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
       ],

@@ -14,9 +14,9 @@ account on first login.
 
 | Thing | Value |
 |---|---|
-| Package name | `com.expanse.personal_tracker` |
+| Package name | `app.lekhamoney` |
 | Debug SHA-1 (also signs release builds) | `<your-debug-sha1>` |
-| OAuth redirect (deep link) | `com.expanse.personaltracker://login-callback` |
+| OAuth redirect (deep link) | `app.lekhamoney://login-callback` |
 | Supabase project ref | `<your-project-ref>` |
 | Supabase OAuth callback | `https://<your-project-ref>.supabase.co/auth/v1/callback` |
 
@@ -61,12 +61,32 @@ package, no SHA-1 in code.
 
 ### D. Supabase — allow the app redirect (critical)
 9. **Authentication → URL Configuration → Redirect URLs → Add URL**:
-   `com.expanse.personaltracker://login-callback` → Save.
+   `app.lekhamoney://login-callback` → Save.
    Without this the app can't receive the callback and login fails silently.
 
 ### E. Test
 10. Rebuild + install the APK → **Continue with Google** → pick account →
     returns to the app signed in.
+
+---
+
+## Email sign-in (off until this is done)
+
+New accounts need a confirmation email, and Supabase's built-in sender only
+writes to the project's own team. So the app hides "Use email instead" until
+there is a real sender.
+
+1. Make a free account with an email sender. Resend and Brevo both have a free
+   plan that is plenty here.
+2. In it, add the domain `lekhamoney.app` and put the DNS records it shows you
+   where the domain is managed. Wait until it says verified.
+3. Supabase → **Authentication → Emails → SMTP Settings** → turn on custom SMTP
+   and fill in the host, port, user and password the sender gives you. Sender
+   address: `hello@lekhamoney.app`, name: `Lekha`.
+4. GitHub → the repository → **Settings → Secrets and variables → Actions →
+   Variables** → add `EMAIL_SIGN_IN` with the value `true`.
+5. Run **Deploy web to GitHub Pages** again, and try it with an address that is
+   not yours.
 
 ---
 
@@ -184,7 +204,6 @@ leftover Supabase config: disable **Auth → Providers → Phone** and the
   (Supabase OAuth), exposes `onAuthChange` stream.
 - `lib/providers/auth/auth_provider.dart` — mirrors the Supabase auth stream,
   runs `reassignUserData` (local → account) on first sign-in.
-- `lib/screens/auth/login_screen.dart` — the optional login/signup UI.
-- `lib/main.dart` — one-time prompt after onboarding (skippable).
+- `lib/screens/auth/login_screen.dart` — signing in, and the first screen a visitor sees.
 - `android/app/src/main/AndroidManifest.xml` — deep-link intent filter for the
   OAuth redirect.

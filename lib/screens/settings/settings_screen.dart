@@ -1029,7 +1029,11 @@ Future<void> _chooseDetection(BuildContext context, WidgetRef ref) async {
   await ref.read(settingsProvider.notifier).setSmsAutoDetectEnabled(useSms);
   final sms = ref.read(smsCaptureServiceProvider);
   final email = ref.read(emailConnectionProvider.notifier);
-  final connected = ref.read(emailConnectionProvider).valueOrNull != null;
+  // Waited for: nothing on this screen loads it while SMS is the choice, and
+  // "not loaded yet" was taken for "never connected", which left it paused.
+  final connected = await ref
+      .read(emailConnectionProvider.future)
+      .then((c) => c != null, onError: (_) => false);
   if (useSms) {
     await sms.requestPermission();
     if (connected) await email.setPaused(true);

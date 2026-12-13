@@ -11,7 +11,7 @@
 A handoff for picking this project up cold: where things stand, how work gets
 done on this machine, and what the user has decided. `PROGRESS.md` is the
 feature log; `MEMORY.md` (gitignored) is the long-form project memory; the
-`SETUP_*.md` files hold the Supabase steps. Last updated **2026-09-15**.
+`SETUP_*.md` files hold the Supabase steps. Last updated **2026-12-13**.
 
 ---
 
@@ -19,15 +19,11 @@ feature log; `MEMORY.md` (gitignored) is the long-form project memory; the
 
 | | State |
 |---|---|
-| Web (lekhamoney.app) | Live on `main`, deploys on every push via GitHub Pages (`gh run list`) |
-| Latest GitHub release | **v1.4.2** (`1.4.2+18`, released 2026-09-22, same signing key) — renaming a payment method saves again, and renaming onto an existing name merges the two. See PROGRESS §12c |
-| Previous releases | **v1.4.1** (`1.4.1+17`, at `d2e550c`) — spread a payment across months in Insights. **v1.4.0** (`1.4.0+16`, at `87de1bf`) — money kinds, the everyday budget, cards, refunds, income, swipe nav, group delete, the Android resume fix, the stuck-notice fix. See PROGRESS §12 and §12a. Web live on the same commit; installed on the phone |
-| Supabase | `detected_transactions.merchant` column added; `gemini-proxy` and `ingest-sms` redeployed with image + merchant support (2026-09-15). `share` unchanged |
-| Tests | 295 logic tests pass, analyzer clean. Design goldens (26) drift daily — see Known issues |
-| Devices | User's Android phone (Galaxy S20 FE, `SM_G781B`) still does SMS detection. The user is **moving to iPhone** and will use the web app in Safari there |
-
-The last live check (2026-09-15, 20:41): phone and cloud both at 262 expenses,
-same cloud version; Home shows the single summary card.
+| Web (lekhamoney.app) | Live on `main`; every push tests, builds and deploys (GitHub Pages) |
+| Version | **1.6.0+20**: new design, bank emails set up in the app, every amount in the user's currency, "late" only against a date somebody chose |
+| Android | New id `app.lekhamoney`, so it installs beside the old app. Built by hand from Actions → "Build Android app" (`android.yml`). Nothing released under the new id yet; the latest GitHub release is still the old app, **v1.4.2** |
+| Supabase | The project in `SETUP_AUTH.md`. `supabase/setup.sql` is the whole backend and is safe to run again. Edge Functions are pasted into the dashboard by hand |
+| Devices | The owner uses the web app, on iPhone and desktop |
 
 ---
 
@@ -196,14 +192,17 @@ steps through Cycle → 30 days → 12M and only carries on to the next tab at t
 edge. Two drag recognisers competing for one gesture is a coin toss, so only
 ever let one of them have it.
 
+**Design**: one typeface (Anek Latin), colours and corners only from
+`AppTheme`, shared pieces in `widgets/common/blocks.dart`. One `HeroBlock` per
+screen. Violet means you can press it. No "receivables" or "payables" on screen.
+Look at a change with `flutter test test/design_qc_test.dart --update-goldens`.
+
 **UI**: all messages go through `showNotice` (`lib/widgets/common/top_notice.dart`,
-top of screen). Sync buttons use `syncWithFeedback`. Home has one summary card:
+top of screen). Sync buttons use `syncWithFeedback`. Insights has one summary card:
 AI points (`dashboardAiSummaryProvider`, JSON items with tone/target), falling
 back to the app's reminders. Chart axis labels use `axis_labels.dart`.
 
-Design system: Midnight Terminal — ground `#0A0A0D`, surface `#131318`,
-surface-2 `#1A1A21`, accent `#9083F0`, positive `#46C98B`, negative `#F2555A`,
-warning `#F0A13B`. No gradients, blur or glow.
+Design system: see **Design** above and `lib/theme/app_theme.dart`.
 
 ---
 

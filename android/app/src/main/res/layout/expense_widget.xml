@@ -25,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Add expense"
-            android:textColor="#ECEAF3"
+            android:textColor="#ECECEE"
             android:textSize="16sp"
             android:textStyle="bold"
             android:maxLines="1"
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
             android:text="Log a spend in seconds"
-            android:textColor="#968FA8"
+            android:textColor="#A3A5AC"
             android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end" />

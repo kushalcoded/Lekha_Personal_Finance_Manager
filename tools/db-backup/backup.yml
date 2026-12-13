@@ -1,0 +1,46 @@
+# A full copy of the Lekha database, every Sunday, kept for 90 days.
+#
+# This belongs in a PRIVATE repository, never in Lekha's own: that one is
+# public, and so is everything its workflows save. See SETUP_BACKUPS.md.
+name: Back up Lekha
+
+on:
+  schedule:
+    - cron: "30 20 * * 6"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Refuse to run anywhere public
+        run: |
+          # Asked without signing in, GitHub admits only to public ones.
+          if curl --silent --fail --output /dev/null \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY"; then
+            echo "::error::Make this repository private first."
+            exit 1
+          fi
+
+      - name: Copy the database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "::error::Add the DATABASE_URL secret."; exit 1; }
+          docker run --rm -e DATABASE_URL -v "$PWD:/out" postgres:17 \
+            sh -c 'pg_dump "$DATABASE_URL" --format=custom --no-owner \
+              --schema=public --schema=auth --file=/out/lekha.dump'
+          # An empty or cut-off copy has to fail loudly, not sit there looking
+          # like a backup.
+          docker run --rm -v "$PWD:/out" postgres:17 pg_restore --list /out/lekha.dump \
+            | grep -q "TABLE DATA public user_backups"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lekha-${{ github.run_id }}
+          path: lekha.dump
+          retention-days: 90
+          if-no-files-found: error

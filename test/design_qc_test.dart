@@ -267,7 +267,8 @@ void main() {
     dotenv.testLoad(
       fileInput:
           'SUPABASE_URL=http://localhost:54321\n'
-          'SUPABASE_ANON_KEY=qc-anon-key',
+          'SUPABASE_ANON_KEY=qc-anon-key\n'
+          'EMAIL_SIGN_IN=true',
     );
     await SupabaseService.initialize();
     await HiveService.initialize();

@@ -69,20 +69,10 @@ iPhone, use Safari → Share → **Add to Home Screen** for a full-screen app.
 Sign in on iOS so your data is backed by cloud sync (Safari can evict local
 browser storage for long-unused sites).
 
-### Android (APK)
+### Android
 
-Grab the latest APK from the
-[**Releases**](https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/releases/latest)
-page and install it on any Android device:
-
-1. Download `Lekha-vX.Y.Z.apk`.
-2. Open it — Android will ask to allow installing from this source; approve it.
-3. Launch **Lekha** and sign in with Google or email — your data follows you
-   to any device.
-
-> The release APK is signed with a debug key (fine for sideloading). Android
-> may show an "unknown app" prompt — that's expected for apps outside the Play
-> Store.
+A new Android app is on its way. The one on the releases page talks to a server
+that no longer exists, so use the web app for now.
 
 ## Getting started (build from source)
 

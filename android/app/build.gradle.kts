@@ -33,7 +33,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.expanse.personal_tracker"
+        // New with 1.6: the old id is tied to a signing key that is gone, so the
+        // new app installs beside the old one instead of over it.
+        applicationId = "app.lekhamoney"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

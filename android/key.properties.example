@@ -1,15 +1,15 @@
-# Copy to android/key.properties (gitignored) to sign release builds.
+# Copy to android/key.properties (gitignored) to sign release builds here.
+# GitHub builds do not use this file: they read two repository secrets instead
+# (see .github/workflows/android.yml).
 #
-# Create the keystore once, then back the .jks up somewhere that is not this
-# machine — a lost key means no future build can update an existing install:
+# Make the key once with tools/signing-key/make-key.ps1. Back it up somewhere
+# that is not this machine: if it is lost, nobody can ever update the app again
+# without uninstalling it first.
 #
-#   keytool -genkey -v -keystore lekha-release.jks \
-#     -keyalg RSA -keysize 2048 -validity 10000 -alias lekha
-#
-# storeFile takes an absolute path. Without this file the release build falls
-# back to the debug key, which is fine locally and wrong for anything you ship.
+# storeFile takes an absolute path. Without this file a release build falls back
+# to the debug key, which is fine locally and wrong for anything you ship.
 
-storeFile=C:/Users/you/keys/lekha-release.jks
+storeFile=C:/Users/you/lekha-signing-key/lekha-release.p12
 storePassword=
 keyAlias=lekha
 keyPassword=

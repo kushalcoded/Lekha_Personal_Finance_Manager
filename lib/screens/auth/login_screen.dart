@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
@@ -20,6 +21,11 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  /// Email accounts need a confirmation email, and Supabase's own sender only
+  /// reaches the project's team. Offered once a real sender is set up (see
+  /// SETUP_AUTH.md): until then it was a form that led nowhere.
+  static bool get _emailWorks => dotenv.env['EMAIL_SIGN_IN'] == 'true';
+
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   bool _useEmail = false;
@@ -143,7 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         const SizedBox(height: 8),
         if (_useEmail)
           ..._emailForm(theme, auth)
-        else
+        else if (_emailWorks)
           TextButton(
             onPressed: () => setState(() => _useEmail = true),
             child: const Text('Use email instead'),

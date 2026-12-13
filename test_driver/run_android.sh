@@ -17,7 +17,7 @@ adb="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 
 # flutter's own uninstall after a run looks for the wrong package name
 # (com.example…), so onboarding would already be done on the next run.
-"$adb" -s "$device" shell pm clear com.expanse.personal_tracker >/dev/null 2>&1 || true
+"$adb" -s "$device" shell pm clear app.lekhamoney >/dev/null 2>&1 || true
 
 # Norton's SSL scanning stops Gradle downloading the debug engine; a verified
 # local copy lives here (see CONTEXT.md).

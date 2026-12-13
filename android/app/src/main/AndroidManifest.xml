@@ -36,13 +36,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Supabase OAuth (Google) redirect: com.expanse.personaltracker://login-callback
-                 (scheme has no underscore — URL schemes disallow it) -->
+            <!-- Where Google sign-in comes back to: app.lekhamoney://login-callback -->
             <intent-filter android:label="lekha_oauth">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="com.expanse.personaltracker"
+                <data android:scheme="app.lekhamoney"
                       android:host="login-callback"/>
             </intent-filter>
         </activity>
