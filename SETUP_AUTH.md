@@ -70,11 +70,11 @@ package, no SHA-1 in code.
 
 ---
 
-## Email sign-in (off until this is done)
+## Email sign-in (on since 13 December 2026)
 
 People type their email, get a 6-digit code, and type it in. There are no
 passwords. Supabase's built-in sender only writes to the project's own team, so
-the app hides the email form until there is a real sender.
+the app hides the email form unless `EMAIL_SIGN_IN` is on. How it was set up:
 
 1. Make a free account with an email sender, such as [Resend](https://resend.com).
 2. In it, add the domain `lekhamoney.app` and put the DNS records it shows you
