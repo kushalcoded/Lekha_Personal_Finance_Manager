@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:excel/excel.dart' as xls;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -328,13 +329,17 @@ class ExportService {
     final summary = buildAnalyticsSummary(dataset.spending);
 
     final palette = _pdfPalette(darkTheme: darkTheme);
+    // The fonts built into PDF have no ₹, nor most other currency signs.
+    final regular = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/AnekLatin-Regular.ttf'),
+    );
+    final bold = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/AnekLatin-Bold.ttf'),
+    );
 
     doc.addPage(
       pw.MultiPage(
-        theme: pw.ThemeData.withFont(
-          base: pw.Font.helvetica(),
-          bold: pw.Font.helveticaBold(),
-        ),
+        theme: pw.ThemeData.withFont(base: regular, bold: bold),
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(32),
         build: (context) {
