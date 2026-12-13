@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart' show XFile;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,7 +32,7 @@ Future<void> main() async {
   final incoming = File('${docs.path}/clone.json');
   if (incoming.existsSync()) {
     final snapshot = await const BackupFileService().readBackupPayload(
-      incoming.path,
+      XFile(incoming.path),
     );
     await hive.restoreFromBackup(snapshot);
     await hive.setOnboardingCompleted(true);

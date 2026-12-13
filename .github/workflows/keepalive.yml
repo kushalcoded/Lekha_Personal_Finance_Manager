@@ -1,0 +1,27 @@
+# Touch the database once a day. Supabase pauses a free project after about a
+# week with too little activity, and a pause takes sign-in, sync and AI down for
+# everyone until somebody resumes it by hand.
+#
+# GitHub switches scheduled workflows off after 60 days without a commit, and
+# emails first. If that email arrives, re-enable this one under Actions.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write one row
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            -X POST "${URL%/}/rest/v1/rpc/touch_keepalive" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'

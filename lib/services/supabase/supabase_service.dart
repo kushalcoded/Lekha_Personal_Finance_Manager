@@ -8,6 +8,13 @@ class SupabaseService {
 
   static SupabaseClient get client => _instance.client;
 
+  /// Which backend this build talks to. Data synced to a different one cannot
+  /// be fetched again from here.
+  static String get backend {
+    final url = dotenv.isInitialized ? dotenv.env['SUPABASE_URL'] : null;
+    return Uri.tryParse(url ?? '')?.host ?? '';
+  }
+
   /// Initialize Supabase from .env configuration
   static Future<void> initialize() async {
     final supabaseUrl = dotenv.env['SUPABASE_URL'];

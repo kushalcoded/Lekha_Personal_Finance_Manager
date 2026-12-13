@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
 import '../../models/expense/expense_model.dart';
@@ -757,6 +758,13 @@ class SharedLedgerNotifier extends StateNotifier<SharedInbox> {
         ..['owner_id'] = userId;
       try {
         await SupabaseService.client.from('shared_entries').upsert(row);
+        await _dequeuePublish(entry.key);
+      } on PostgrestException catch (e) {
+        // 23503: that group is gone — deleted on another device, or left behind
+        // with the old backend. Retrying can never work, and stopping here
+        // would hold up every bill queued after it for good.
+        if (e.code != '23503') return;
+        debugPrint('dropping a bill for a group that no longer exists');
         await _dequeuePublish(entry.key);
       } catch (e) {
         debugPrint('queued group publish still failing: $e');

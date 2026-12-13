@@ -1,5 +1,11 @@
 # Auth setup (Supabase + Google)
 
+> **Starting a new project?** Run [`supabase/setup.sql`](supabase/setup.sql)
+> once in the SQL editor. It creates every table, policy and function the app
+> needs and replaces the SQL blocks further down, which are kept for their
+> explanations. Check the project is empty first: one Supabase account can hold
+> several apps.
+
 Sign-in is **required** (Google or email). It powers cloud backup &
 cross-device sync, and carries existing on-device data into the
 account on first login.
@@ -96,21 +102,34 @@ How it flows:
 - **Another device signs in** (or a device with older data opens) → pulls the
   newer snapshot and restores everything.
 
-ponytail ceiling: whole-snapshot last-write-wins. Great for one person across a
-couple of devices used one at a time; simultaneous offline edits on two devices
-mean the later sync wins and the other's unsynced edits are dropped.
+When two devices both changed something, the snapshots are merged record by
+record and the newer edit wins; see `lib/services/sync/snapshot_merge.dart`.
+
+### Moving to another Supabase project
+
+Every account id changes, so everyone signs up again. The app finds data on the
+device filed under another id and offers to bring it in (`claimDeviceData` in
+`lib/main.dart`); nothing is deleted if they say no. What has to change:
+
+1. `supabase/setup.sql`, then both Edge Functions and their secrets.
+2. The Google provider, plus the new callback URL in Google Cloud.
+3. `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the GitHub Actions secrets.
+
+Shared links and guest PINs do not survive a move.
 
 ## Track 5 — AI proxy (run once; keeps the Gemini key off clients)
 
 All AI features call the `gemini-proxy` Edge Function instead of Google
 directly, so the Gemini key lives server-side and never ships in the web
-bundle or APK. Only signed-in users can call it (JWT-verified). The proxy
+bundle or APK. Only signed-in users can call it (the function checks). The proxy
 tries Gemini first, falls back to Groq (Llama 3.3 70B) when Gemini's quota
 runs out, and enforces a per-user daily call cap.
 
 1. Supabase → **Edge Functions → Create a function** → name `gemini-proxy` →
    paste `supabase/functions/gemini-proxy/index.ts` → Deploy.
-2. **Leave "Verify JWT" ON** (the default) — that's the auth gate.
+2. In its settings, turn **"Verify JWT with legacy secret" OFF**. That switch only
+   knows tokens signed the old way, so on current projects it refuses real
+   users. The function asks the auth server who is calling instead.
 3. **Edge Functions → Secrets** → add:
    - `GEMINI_API_KEY` = your Google AI Studio key
    - `GEMINI_MODEL` = optional (defaults to gemini-3.1-flash-lite)

@@ -388,13 +388,13 @@ function wireDate(inputId, btnId) {
 // than pasting a copy here that could drift.
 function functionUrl() {
   if (state.fn) return Promise.resolve(state.fn);
-  var cached = localStorage.getItem('lekha.fn');
-  if (cached) { state.fn = cached; return Promise.resolve(cached); }
+  // Not remembered between visits: it was, and a browser that had opened a link
+  // before the project moved kept calling the old address for good.
+  localStorage.removeItem('lekha.fn');
   return fetch('/assets/.env').then(function (r) { return r.text(); }).then(function (text) {
     var m = text.match(/^\s*SUPABASE_URL\s*=\s*(\S+)/m);
     if (!m) throw new Error('no SUPABASE_URL');
     state.fn = m[1].replace(/\/+$/, '') + '/functions/v1/share';
-    localStorage.setItem('lekha.fn', state.fn);
     return state.fn;
   });
 }
@@ -748,7 +748,7 @@ $('addGo').onclick = function () {
   api('add', {
     s: state.session, kind: 'expense', total: total, payer: state.payer,
     shares: shares, note: $('addNote').value.trim(), on: $('addOn').value || today()
-  }).then(function (r) { renderLedger(r.ledger); })
+  }).then(function (r) { busy(btn, false, 'Send it over'); renderLedger(r.ledger); })
     .catch(function (e) {
       busy(btn, false, 'Send it over');
       $('addErr').textContent = e.status === 401
@@ -814,7 +814,7 @@ $('settleGo').onclick = function () {
   api('add', {
     s: state.session, kind: 'settlement', total: amount, payer: payer,
     shares: shares, note: $('settleNote').value.trim(), on: $('settleOn').value || today()
-  }).then(function (r) { renderLedger(r.ledger); })
+  }).then(function (r) { busy(btn, false, 'Record it'); renderLedger(r.ledger); })
     .catch(function (e) {
       busy(btn, false, 'Record it');
       $('settleErr').textContent = e.status === 401

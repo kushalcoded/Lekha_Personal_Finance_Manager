@@ -88,7 +88,13 @@ class CategoriesNotifier extends StateNotifier<List<ExpenseCategory>> {
     var categories = _hive.getCustomCategories(_userId);
     if (categories.isEmpty) {
       categories = List.of(defaultExpenseCategories);
-      _hive.saveCustomCategories(_userId, categories);
+      // Seeded, not saved: these are nobody's choice yet, and must not beat the
+      // categories this account already has in the cloud.
+      _hive.seedSetting(
+        _userId,
+        'categories',
+        categories.map((c) => c.toJson()).toList(),
+      );
     }
     _apply(categories);
   }

@@ -40,9 +40,15 @@ jobs:
             echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}"
           } > .env
 
-      - name: Build web
+      # A push to main is live within minutes, so nothing gets there untested.
+      # The design goldens are left out: they depend on the machine's fonts.
+      - name: Test
         run: |
           flutter pub get
+          flutter test --exclude-tags design
+
+      - name: Build web
+        run: |
           # Served at the root of the custom domain (lekhamoney.app).
           flutter build web --release --base-href /
 

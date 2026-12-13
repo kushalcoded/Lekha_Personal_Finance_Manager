@@ -1,8 +1,10 @@
 // AI proxy — keeps API keys server-side so they never ship in the web bundle
 // or APK. The app calls this with the signed-in user's JWT.
 //
-// Deploy with "Verify JWT" ENABLED (the default): the Supabase gateway then
-// rejects unauthenticated calls, so only signed-in users can spend quota.
+// Deploy with "Verify JWT with legacy secret" DISABLED. That switch only knows
+// tokens signed the old way; projects made since sign them with rotating keys,
+// so leaving it on turns real users away. [userIdFrom] asks the auth server
+// instead, and nobody it does not recognise gets any further.
 //
 // Flow per request:
 //   1. Per-user daily cap (AI_DAILY_LIMIT, default 50) via the ai_usage table
@@ -35,15 +37,33 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-/** User id from the JWT the gateway already verified. */
-function userIdFrom(req: Request): string | null {
+/** The project's server key. New-style keys arrive as a JSON map by name; the
+ * old service_role key is only a fallback, as Supabase retires those in 2027. */
+function serverKey(): string {
   try {
-    const jwt = (req.headers.get("authorization") ?? "")
-      .replace(/^Bearer\s+/i, "");
-    const payload = JSON.parse(
-      atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
-    );
-    return payload?.sub ?? null;
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys?.default) return String(keys.default);
+  } catch {
+    // Not set, or not JSON: fall through.
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+/** The signed-in user's id, or null for anyone the auth server does not know.
+ * Never read out of the token itself: nothing before this has checked it, and
+ * the project's public key — which ships inside the app — is not a user. */
+async function userIdFrom(req: Request): Promise<string | null> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = serverKey();
+  const token = (req.headers.get("authorization") ?? "")
+    .replace(/^Bearer\s+/i, "");
+  if (!url || !key || token.split(".").length !== 3) return null;
+  try {
+    const res = await fetch(`${url}/auth/v1/user`, {
+      headers: { apikey: key, Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    return (await res.json())?.id ?? null;
   } catch {
     return null;
   }
@@ -52,7 +72,7 @@ function userIdFrom(req: Request): string | null {
 /** Atomically bump today's counter; null when metering isn't available. */
 async function bumpUsage(userId: string): Promise<number | null> {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = serverKey();
   if (!url || !key) return null;
   try {
     const res = await fetch(`${url}/rest/v1/rpc/increment_ai_usage`, {
@@ -60,7 +80,8 @@ async function bumpUsage(userId: string): Promise<number | null> {
       headers: {
         "Content-Type": "application/json",
         apikey: key,
-        Authorization: `Bearer ${key}`,
+        // Only the old keys are JWTs; a new one is refused as a bearer token.
+        ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
       },
       body: JSON.stringify({ uid: userId }),
     });
@@ -188,17 +209,23 @@ serve(async (req) => {
       });
     }
 
-    const uid = userIdFrom(req);
-    if (uid) {
-      const count = await bumpUsage(uid);
-      if (count !== null && count > DAILY_LIMIT) {
-        return new Response(
-          JSON.stringify({
-            error: "Daily AI limit reached — try again tomorrow.",
-          }),
-          { status: 429, headers: CORS },
-        );
-      }
+    // No user, no AI — otherwise anyone who found this URL could spend the
+    // quota with no cap at all.
+    const uid = await userIdFrom(req);
+    if (!uid) {
+      return new Response(JSON.stringify({ error: "sign in to use AI" }), {
+        status: 401,
+        headers: CORS,
+      });
+    }
+    const count = await bumpUsage(uid);
+    if (count !== null && count > DAILY_LIMIT) {
+      return new Response(
+        JSON.stringify({
+          error: "Daily AI limit reached — try again tomorrow.",
+        }),
+        { status: 429, headers: CORS },
+      );
     }
 
     // Groq only reads text. Given an image request it would answer from the

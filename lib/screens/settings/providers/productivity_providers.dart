@@ -8,9 +8,11 @@ import '../../../providers/categories/category_providers.dart';
 import '../../../models/expense/expense_model.dart';
 import '../../../models/receivable/receivable_model.dart';
 import '../../../providers/storage/storage_providers.dart';
+import '../../../providers/sync/sync_providers.dart';
 import '../../../providers/auth/auth_provider.dart';
 import '../../../services/storage/hive_service.dart';
 import '../../../services/backup/backup_file_service.dart';
+import '../../../services/backup/rehome_snapshot.dart';
 import '../../../services/export/export_file_service.dart';
 import '../../../services/export/export_models.dart';
 import '../../../services/export/export_service.dart';
@@ -382,8 +384,9 @@ class BackupNotifier extends StateNotifier<BackupState> {
   final HiveService _hiveService;
   final BackupFileService _backupFileService;
   final String _userId;
+  final Ref _ref;
 
-  BackupNotifier(this._hiveService, this._userId)
+  BackupNotifier(this._hiveService, this._userId, this._ref)
     : _backupFileService = const BackupFileService(),
       super(const BackupState()) {
     loadBackups();
@@ -421,15 +424,31 @@ class BackupNotifier extends StateNotifier<BackupState> {
       if (snapshot == null) {
         throw Exception('Backup not found: $backupId');
       }
-      await _hiveService.restoreFromBackup(snapshot);
-      // The user chose this data; without the marker the next sync would see
-      // a clean device and pull the cloud copy straight back over it.
-      _hiveService.markLocalMutation();
+      await _replaceWith(snapshot);
       await loadBackups();
       state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
+  }
+
+  /// Put [snapshot] in place of this account's data, keeping what it replaces
+  /// under Local backups.
+  Future<void> _replaceWith(Map<String, dynamic> snapshot) async {
+    final mine = rehomeSnapshot(snapshot, _userId);
+    final sync = _ref.read(syncProvider.notifier);
+    await sync.runExclusive(() async {
+      if (_hiveService.hasDataFor(_userId)) {
+        await _hiveService.saveLocalBackup(
+          _hiveService.createLocalBackupSnapshot(_userId),
+        );
+      }
+      await _hiveService.restoreFromBackup(mine);
+      // The user chose this data; without the marker the next sync would see
+      // a clean device and pull the cloud copy straight back over it.
+      _hiveService.markLocalMutation();
+    });
+    await sync.refreshLocalStores(_userId);
   }
 
   /// Write the full dataset to a `.json` file and open the share sheet, so the
@@ -464,21 +483,31 @@ class BackupNotifier extends StateNotifier<BackupState> {
     }
   }
 
-  Future<void> importBackupFromFile() async {
+  /// Let the user choose a backup file and read it, without applying anything.
+  /// Null if they backed out or the file was no good; the latter is reported.
+  Future<({BackupMetadata about, Map<String, dynamic> snapshot})?>
+  pickBackup() async {
+    try {
+      final file = await _backupFileService.pickBackupFile();
+      if (file == null) return null;
+      final snapshot = rehomeSnapshot(
+        await _backupFileService.readBackupPayload(file),
+        _userId,
+      );
+      return (about: _metadataFromMap(snapshot), snapshot: snapshot);
+    } on FormatException catch (e) {
+      // Through null, so choosing the same bad file twice reports it twice.
+      state = state.copyWith(error: null);
+      state = state.copyWith(error: e.message);
+      return null;
+    }
+  }
+
+  Future<void> importBackup(Map<String, dynamic> snapshot) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final path = await _backupFileService.pickBackupFile();
-      if (path == null) {
-        state = state.copyWith(isLoading: false);
-        return;
-      }
-      final snapshot = await _backupFileService.readBackupPayload(path);
-      await _hiveService.restoreFromBackup(snapshot);
-      // The user chose this data; without the marker the next sync would see
-      // a clean device and pull the cloud copy straight back over it.
-      _hiveService.markLocalMutation();
+      await _replaceWith(snapshot);
       await loadBackups();
-      state = state.copyWith(isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -507,5 +536,5 @@ final backupProvider = StateNotifierProvider<BackupNotifier, BackupState>((
 ) {
   final hiveService = ref.watch(hiveServiceProvider);
   final userId = ref.watch(currentUserIdProvider) ?? '';
-  return BackupNotifier(hiveService, userId);
+  return BackupNotifier(hiveService, userId, ref);
 });

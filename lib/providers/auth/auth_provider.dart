@@ -193,7 +193,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
           // Offline logout: local data is still preserved below.
         }
         final hive = HiveService();
-        await hive.reassignUserData(userId, localUserId);
+        await hive.adoptUserData(userId, localUserId);
         await hive.setLocalDataOwner(userId);
       }
       await _authService.logout();

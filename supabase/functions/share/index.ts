@@ -45,10 +45,19 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL") ?? "",
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-);
+/** The project's server key. New-style keys arrive as a JSON map by name; the
+ * old service_role key is only a fallback, as Supabase retires those in 2027. */
+function serverKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (keys?.default) return String(keys.default);
+  } catch {
+    // Not set, or not JSON: fall through.
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+
+const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", serverKey());
 
 const enc = new TextEncoder();
 
@@ -90,7 +99,12 @@ async function hashPin(pin: string, salt: Uint8Array): Promise<string> {
     ["deriveBits"],
   );
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", salt, iterations: PBKDF2_ROUNDS, hash: "SHA-256" },
+    {
+      name: "PBKDF2",
+      salt: salt as Uint8Array<ArrayBuffer>,
+      iterations: PBKDF2_ROUNDS,
+      hash: "SHA-256",
+    },
     key,
     256,
   );
@@ -145,7 +159,9 @@ async function readSession(
 }
 
 /** Wrong PINs cost more each time: 15 minutes, then 30, then an hour, capped
- * at a day. Five-per-15-minutes turns 10,000 guesses into years. */
+ * at a day. Five-per-15-minutes turns 10,000 guesses into years. The lock
+ * itself is set by begin_pin_attempt in setup.sql; this only words the reply,
+ * so the two must agree. */
 function lockMinutes(failedCount: number): number {
   const locks = Math.max(1, failedCount - MAX_FAILS + 1);
   return Math.min(15 * 2 ** (locks - 1), 24 * 60);
@@ -161,12 +177,15 @@ type Participant = {
 
 async function participantByToken(token: unknown): Promise<Participant | null> {
   if (typeof token !== "string" || token.length < 32) return null;
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("shared_participants")
     .select("token, owner_id, space_id, person_id, owner_net")
     .eq("token", token)
     .is("revoked_at", null)
     .maybeSingle();
+  // A database fault is not a dead link. Saying so sent people hunting for a
+  // new link, and made the page forget the one that was fine.
+  if (error) throw error;
   return (data as Participant) ?? null;
 }
 
@@ -392,7 +411,7 @@ async function claim(payload: Record<string, unknown>): Promise<Response> {
   }
 
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const { error } = await supabase
+  const { data: claimed, error } = await supabase
     .from("shared_people")
     .update({
       pin_hash: await hashPin(pin, salt),
@@ -405,8 +424,11 @@ async function claim(payload: Record<string, unknown>): Promise<Response> {
     .eq("id", person.id)
     // Only if it is still unclaimed: two people opening a forwarded link at
     // the same moment must not both believe they set the PIN.
-    .is("pin_hash", null);
+    .is("pin_hash", null)
+    .select("id");
   if (error) throw error;
+  // Somebody else got there first, so this PIN was never saved.
+  if (!claimed?.length) return json({ error: "already claimed" }, 409);
 
   return json({
     s: await mintSession(person.id, part.space_id, person.pin_version),
@@ -424,31 +446,20 @@ async function login(payload: Record<string, unknown>): Promise<Response> {
     return json({ error: "not claimed", state: "claim" }, 409);
   }
 
-  // Checked before any hashing, so a locked identity costs no CPU at all —
-  // otherwise the lockout is itself a way to burn the function's budget.
-  const lockedFor = person.locked_until
-    ? Date.parse(person.locked_until) - Date.now()
-    : 0;
-  if (lockedFor > 0) {
-    return json({ error: "locked", lockedFor: Math.ceil(lockedFor / 1000) }, 429);
-  }
+  // Counted before any hashing: a locked identity costs no CPU, and a burst of
+  // simultaneous guesses cannot all slip in under the same old count.
+  const { data: attempts, error: attemptErr } = await supabase
+    .rpc("begin_pin_attempt", { person: person.id });
+  if (attemptErr) throw attemptErr;
+  const lockedFor = Number(attempts?.[0]?.locked_for ?? 0);
+  if (lockedFor > 0) return json({ error: "locked", lockedFor }, 429);
 
   const attempt = await hashPin(pin, unb64url(person.pin_salt));
   if (!sameSecret(attempt, person.pin_hash)) {
-    const failed = (person.failed_count ?? 0) + 1;
-    const until = failed >= MAX_FAILS
-      ? new Date(Date.now() + lockMinutes(failed) * 60000).toISOString()
-      : null;
-    await supabase
-      .from("shared_people")
-      .update({ failed_count: failed, locked_until: until })
-      .eq("id", person.id);
-    return json(
-      until
-        ? { error: "locked", lockedFor: lockMinutes(failed) * 60 }
-        : { error: "wrong pin", left: MAX_FAILS - failed },
-      until ? 429 : 401,
-    );
+    const failed = Number(attempts?.[0]?.attempt ?? MAX_FAILS);
+    return failed >= MAX_FAILS
+      ? json({ error: "locked", lockedFor: lockMinutes(failed) * 60 }, 429)
+      : json({ error: "wrong pin", left: MAX_FAILS - failed }, 401);
   }
 
   await supabase
@@ -509,6 +520,10 @@ async function add(payload: Record<string, unknown>): Promise<Response> {
     if (isFinite(n) && n > 0) shares[who] = n;
   }
   if (Object.keys(shares).length === 0) return json({ error: "shares" }, 400);
+  // The page already makes shares add up; anything else would leave a group's
+  // balances permanently off. Same tolerance as the page.
+  const shared = Object.values(shares).reduce((sum, n) => sum + n, 0);
+  if (Math.abs(shared - total) > 0.051) return json({ error: "shares" }, 400);
 
   // Pairwise only: the entry has to involve the owner, because a two-person
   // ledger cannot represent a line about anybody else and the owner would have

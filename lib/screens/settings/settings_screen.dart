@@ -579,7 +579,21 @@ class SettingsScreen extends ConsumerWidget {
                               title: 'Import backup file',
                               onTap: backups.isLoading
                                   ? null
-                                  : () => backupNotifier.importBackupFromFile(),
+                                  : () async {
+                                      final picked = await backupNotifier
+                                          .pickBackup();
+                                      if (picked == null || !context.mounted) {
+                                        return;
+                                      }
+                                      if (await _confirmRestore(
+                                        context,
+                                        picked.about,
+                                      )) {
+                                        await backupNotifier.importBackup(
+                                          picked.snapshot,
+                                        );
+                                      }
+                                    },
                             ),
                           ],
                         ),
@@ -654,9 +668,8 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmRestore(
+  Future<bool> _confirmRestore(
     BuildContext context,
-    BackupNotifier backupNotifier,
     BackupMetadata item,
   ) async {
     final confirmed = await showDialog<bool>(
@@ -664,14 +677,14 @@ class SettingsScreen extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Restore backup?'),
         content: Text(
-          'This will replace your current local data with:\n'
+          'This will replace what is in this account with:\n'
           '${item.expenseCount} ${AppFormatters.plural(item.expenseCount, 'expense', 'expenses')}, '
           '${item.receivableCount} ${AppFormatters.plural(item.receivableCount, 'receivable', 'receivables')}, '
           '${item.payableCount} ${AppFormatters.plural(item.payableCount, 'payable', 'payables')}, '
           '${item.recurringTemplateCount} recurring '
           '${AppFormatters.plural(item.recurringTemplateCount, 'template', 'templates')}.\n\n'
-          'This action cannot be undone (a safety snapshot is created '
-          'automatically).\n\nBackup: ${item.backupId}',
+          'Backup from ${_formatCycleDate(item.createdAt)}. What you have now is '
+          'saved under Local backups first, on this device.',
         ),
         actions: [
           TextButton(
@@ -685,8 +698,7 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await backupNotifier.restoreLocalBackup(item.backupId);
+    return confirmed == true;
   }
 
   /// List local restore points; each restores via the existing confirm flow.
@@ -739,9 +751,13 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                         trailing: _PillButton(
                           label: 'Restore',
-                          onTap: () {
+                          onTap: () async {
                             Navigator.of(ctx).pop();
-                            _confirmRestore(context, backupNotifier, item);
+                            if (await _confirmRestore(context, item)) {
+                              await backupNotifier.restoreLocalBackup(
+                                item.backupId,
+                              );
+                            }
                           },
                         ),
                       ),

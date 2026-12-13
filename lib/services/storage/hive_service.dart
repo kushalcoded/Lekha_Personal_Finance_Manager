@@ -580,12 +580,13 @@ class HiveService {
   /// Every record change this device knows about, keyed `type:id`. Travels in
   /// the snapshot so a merge on any device can tell an edit from a stale copy,
   /// and a deletion from a record that was simply never there.
-  Map<String, dynamic> _recordClockSnapshot() => {
+  Map<String, dynamic> _recordClockSnapshot(String userId) => {
     for (final raw in _syncMetadataBox.values)
-      '${raw['entityType']}:${raw['entityId']}': {
-        'at': raw['updatedAt'],
-        'deleted': raw['isDeleted'] == true,
-      },
+      if (_belongsToUser('${raw['userId']}', userId))
+        '${raw['entityType']}:${raw['entityId']}': {
+          'at': raw['updatedAt'],
+          'deleted': raw['isDeleted'] == true,
+        },
   };
 
   /// Keep whichever clock is later for every record and settings key in
@@ -1143,8 +1144,8 @@ class HiveService {
       for (final key in _smsSeenBox.keys) '$key': _smsSeenBox.get(key) ?? true,
     };
     final monthlyBudgets = <String, double>{
-      for (final key in _monthlyBudgetsBox.keys)
-        '$key': _monthlyBudgetsBox.get(key) ?? 0.0,
+      for (final key in _budgetKeysOf(userId))
+        key: _monthlyBudgetsBox.get(key) ?? 0.0,
     };
 
     return {
@@ -1163,7 +1164,7 @@ class HiveService {
       'pendingTransactions': pending,
       'smsSeen': smsSeen,
       'onboardingCompleted': isOnboardingCompleted(),
-      'recordClock': _recordClockSnapshot(),
+      'recordClock': _recordClockSnapshot(userId),
       'settingsClock': _settingsClock(userId),
     };
   }
@@ -1263,13 +1264,8 @@ class HiveService {
         ? monthlyBudget.toDouble()
         : 0.0;
 
-    // Clear existing data before restore (single-user app today).
-    await _expensesBox.clear();
-    await _receivablesBox.clear();
-    await _recurringTemplatesBox.clear();
-    await _payablesBox.clear();
+    await _clearRecordsOf(userId);
     await _settingsBox.delete(userId);
-    await _monthlyBudgetsBox.clear();
 
     for (final expense in expenses) {
       await _expensesBox.put(expense.id, _expenseToHive(expense));
@@ -1538,43 +1534,141 @@ class HiveService {
     return decoded.whereType<Map>().map(ReceivableSettlement.fromJson).toList();
   }
 
-  /// Move all locally-created data (offline records under [from], typically
-  /// `local_android_user`) onto a real account [to] the first time the user
-  /// signs in, so their history isn't lost. Re-put keeps ids, marks each
-  /// entity sync-pending so it uploads. Cheap no-op once nothing is left under
-  /// [from], so it's safe to call on every sign-in.
-  Future<void> reassignUserData(String from, String to) async {
-    if (!_initialized || from == to || to.isEmpty) return;
+  /// Move everything kept under account id [from] to account id [to]: records,
+  /// the clocks that say when each last changed, settings and budgets.
+  ///
+  /// The clocks travel as they are. Re-stamping them as "changed just now" made
+  /// a stale copy on a second device beat the newer one already in the cloud.
+  ///
+  /// Settings merge key by key, newer change wins and [from] wins a tie. They
+  /// used to be skipped whenever [to] had any settings at all — and seeding the
+  /// default categories is enough to create some, so signing back in replaced
+  /// the real budget, salary and history with those defaults.
+  ///
+  /// Nothing here marks the device dirty: whether the result still has to be
+  /// uploaded is the caller's to say. A no-op once [from] holds nothing.
+  Future<void> adoptUserData(String from, String to) async {
+    if (!_initialized || from == to || from.isEmpty || to.isEmpty) return;
     for (final e in getAllExpenses(from)) {
-      await updateExpense(e.id, e.copyWith(userId: to));
+      await _expensesBox.put(e.id, _expenseToHive(e.copyWith(userId: to)));
     }
     for (final r in getAllReceivables(from)) {
-      await updateReceivable(r.id, r.copyWith(userId: to));
+      await _receivablesBox.put(
+        r.id,
+        _receivableToHive(r.copyWith(userId: to)),
+      );
     }
     for (final p in getAllPayables(from)) {
-      await updatePayable(p.id, p.copyWith(userId: to));
+      await _payablesBox.put(p.id, p.copyWith(userId: to).toJson());
     }
     for (final t in getRecurringTemplates(from)) {
-      await updateRecurringTemplate(t.id, t.copyWith(userId: to));
+      await _recurringTemplatesBox.put(t.id, t.copyWith(userId: to).toJson());
     }
+
+    for (final key in _syncMetadataBox.keys.toList()) {
+      final raw = _syncMetadataBox.get(key);
+      if (raw == null || !_belongsToUser('${raw['userId']}', from)) continue;
+      final moved = SyncMetadata.fromJson(raw).copyWith(userId: to);
+      final existing = _syncMetadataBox.get(
+        _syncKey(to, moved.entityType, moved.entityId),
+      );
+      final known = DateTime.tryParse('${existing?['updatedAt']}');
+      if (known == null || moved.updatedAt.isAfter(known)) {
+        await saveSyncMetadata(moved);
+      }
+      await _syncMetadataBox.delete(key);
+    }
+
     // Monthly budgets are keyed `<userId>-<year>-<month>` — rekey the prefix.
-    final budgetKeys = _monthlyBudgetsBox.keys
-        .whereType<String>()
-        .where((k) => k.startsWith('$from-'))
-        .toList();
-    for (final k in budgetKeys) {
-      final amount = _monthlyBudgetsBox.get(k);
-      if (amount == null) continue;
-      await _monthlyBudgetsBox.put(k.replaceFirst('$from-', '$to-'), amount);
-      await _monthlyBudgetsBox.delete(k);
+    for (final key in _budgetKeysOf(from)) {
+      final target = key.replaceFirst('$from-', '$to-');
+      final amount = _monthlyBudgetsBox.get(key);
+      if (amount != null && !_monthlyBudgetsBox.containsKey(target)) {
+        await _monthlyBudgetsBox.put(target, amount);
+      }
+      await _monthlyBudgetsBox.delete(key);
     }
-    // The settings map carries cycle budget/salary/history, display name,
-    // categories… — move it too, unless the target already has its own.
-    final fromSettings = _settingsBox.get(from);
-    if (fromSettings != null && _settingsBox.get(to) == null) {
-      await _settingsBox.put(to, fromSettings);
-      await _settingsBox.delete(from);
+
+    final source = getSettings(from);
+    if (source.isEmpty) return;
+    final merged = getSettings(to);
+    final sourceClock = _settingsClock(from);
+    final clock = _settingsClock(to);
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    for (final key in source.keys) {
+      final theirs = DateTime.tryParse(sourceClock[key] ?? '') ?? epoch;
+      final ours = DateTime.tryParse(clock[key] ?? '') ?? epoch;
+      if (merged.containsKey(key) && ours.isAfter(theirs)) continue;
+      merged[key] = source[key];
+      if (sourceClock[key] case final at?) clock[key] = at;
     }
+    final history = merged['cycleHistory'];
+    if (history is List) {
+      merged['cycleHistory'] = [
+        for (final entry in history.whereType<Map>())
+          Map<String, dynamic>.from(entry)..['userId'] = to,
+      ];
+    }
+    await _settingsBox.put(to, merged);
+    await _syncStateBox.put(_settingsClockKey(to), clock);
+    await _settingsBox.delete(from);
+    await _syncStateBox.delete(_settingsClockKey(from));
+  }
+
+  Iterable<String> _budgetKeysOf(String userId) => _monthlyBudgetsBox.keys
+      .whereType<String>()
+      .where((key) => key.startsWith('$userId-'))
+      .toList();
+
+  /// Account ids other than [userId] that still have money records on this
+  /// device — somebody who used it before, or the same person under an account
+  /// that no longer exists, as when the app moved to a new backend.
+  Set<String> otherAccountsWithData(String userId) {
+    if (!_initialized) return {};
+    return {
+          ..._expensesBox.values.map((e) => e.userId),
+          ..._receivablesBox.values.map((r) => r.userId),
+          ..._payablesBox.values.map((p) => '${p['userId'] ?? ''}'),
+          ..._recurringTemplatesBox.values.map((t) => '${t['userId'] ?? ''}'),
+        }
+        .where((id) => id.isNotEmpty && id != userId && id != _localUserId)
+        .toSet();
+  }
+
+  /// How much [userId] has here, for asking them about it.
+  ({int expenses, int debts}) recordCounts(String userId) => (
+    expenses: getAllExpenses(userId).length,
+    debts: getAllReceivables(userId).length + getAllPayables(userId).length,
+  );
+
+  String _syncedToKey(String userId) => 'syncedTo:$userId';
+
+  /// Remember that [userId]'s data reached the cloud at [backend], so leaving
+  /// this device is not the end of it.
+  Future<void> markSyncedTo(String userId, String backend) async {
+    if (!_initialized) return;
+    final meta = Map<String, dynamic>.from(_settingsBox.get('_meta') ?? {});
+    if (meta[_syncedToKey(userId)] == backend) return;
+    meta[_syncedToKey(userId)] = backend;
+    await _settingsBox.put('_meta', meta);
+  }
+
+  /// Whether [userId]'s data can be fetched again from [backend]. False for
+  /// anything last synced to a different one: that copy may be all there is.
+  bool isSafeIn(String userId, String backend) =>
+      _initialized &&
+      backend.isNotEmpty &&
+      lastLocalMutationAt == null &&
+      _settingsBox.get('_meta')?[_syncedToKey(userId)] == backend;
+
+  /// Save a starting value without claiming anyone chose it: no clock and no
+  /// dirty mark, so it loses to a real choice arriving from anywhere else.
+  Future<void> seedSetting(String userId, String key, dynamic value) async {
+    if (!_initialized) return;
+    final map = getSettings(userId);
+    if (map.containsKey(key)) return;
+    map[key] = value;
+    await _settingsBox.put(userId, map);
   }
 
   /// Merge one settings key without clobbering the rest (safe to call while
@@ -1616,17 +1710,26 @@ class HiveService {
         getRecurringTemplates(userId).isNotEmpty;
   }
 
-  /// Wipe all local money data + budgets + pending (e.g. switching to a fresh
-  /// account that has no cloud snapshot yet). The previous account's data is
-  /// safe in its own cloud (pushed on logout).
-  Future<void> clearAllData() async {
+  /// Remove [userId]'s records, budgets and settings from this device, and
+  /// nobody else's. Only for data known to be safe elsewhere; see [isSafeIn].
+  Future<void> clearDataFor(String userId) async {
     if (!_initialized) return;
-    await _expensesBox.clear();
-    await _receivablesBox.clear();
-    await _recurringTemplatesBox.clear();
-    await _payablesBox.clear();
-    await _monthlyBudgetsBox.clear();
-    await _pendingBox.clear();
+    await _clearRecordsOf(userId);
+    await _settingsBox.delete(userId);
+    await _syncStateBox.delete(_settingsClockKey(userId));
+  }
+
+  /// Scoped to one account on purpose. Emptying the boxes outright also took
+  /// whatever another account had left on this device, which after a move to a
+  /// new backend could be the only copy in existence.
+  Future<void> _clearRecordsOf(String userId) async {
+    await _expensesBox.deleteAll(getAllExpenses(userId).map((e) => e.id));
+    await _receivablesBox.deleteAll(getAllReceivables(userId).map((r) => r.id));
+    await _payablesBox.deleteAll(getAllPayables(userId).map((p) => p.id));
+    await _recurringTemplatesBox.deleteAll(
+      getRecurringTemplates(userId).map((t) => t.id),
+    );
+    await _monthlyBudgetsBox.deleteAll(_budgetKeysOf(userId));
   }
 
   bool _belongsToUser(String recordUserId, String userId) {

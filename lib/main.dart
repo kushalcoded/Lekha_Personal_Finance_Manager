@@ -70,58 +70,136 @@ void _reloadStores(WidgetRef ref, String userId) {
   ref.read(recurringTemplatesProvider.notifier).fetchTemplates(userId);
 }
 
-/// Runs once after an explicit sign-in to reconcile this device's local data
-/// with the account's cloud snapshot. Handles three cases safely:
-///  - different account's data on this device → don't merge; load this account.
-///  - offline data + existing cloud data (ambiguous) → ask the user.
-///  - otherwise → carry local up, or pull cloud down.
+/// Runs once after an explicit sign-in to bring this device and the account's
+/// cloud copy together.
 Future<void> reconcileSignIn(WidgetRef ref, String userId) async {
   final hive = HiveService();
   final sync = ref.read(syncProvider.notifier);
-  final localData = hive.hasDataFor(localUserId);
-  final owner = hive.getLocalDataOwner();
+  // Asked first, and throws if it cannot tell: every choice below that uploads
+  // depends on knowing whether there is something up there to lose.
   final remote = await sync.hasRemote();
 
-  if (localData && owner.isNotEmpty && owner != userId) {
-    // Different account's data sits on this device (it's safe in its own cloud,
-    // pushed on logout). Load THIS account instead of merging.
+  await claimDeviceData(ref, userId);
+
+  if (hive.hasDataFor(localUserId)) {
+    // Entered while signed out and never tied to an account.
     if (remote) {
-      await _showingRestore(() => sync.forcePull());
-    } else {
-      await hive.clearAllData();
-      _reloadStores(ref, userId);
+      final keepDevice = await _askKeepWhich();
+      if (keepDevice == null) {
+        await ref.read(authStateProvider.notifier).logout(); // cancelled
+        return;
+      }
+      if (!keepDevice) {
+        await sync.runExclusive(() => hive.clearDataFor(localUserId));
+      }
     }
-  } else if (localData && remote && owner.isEmpty) {
-    // Pure-offline data AND this account already has a cloud copy → ambiguous.
-    final keepDevice = await _askKeepWhich();
-    if (keepDevice == null) {
-      await ref.read(authStateProvider.notifier).logout(); // cancelled
-      return;
-    }
-    if (keepDevice) {
-      await hive.reassignUserData(localUserId, userId);
-      await sync.forcePush();
-      _reloadStores(ref, userId);
-    } else {
-      await hive.reassignUserData(
-        localUserId,
-        userId,
-      ); // so pull's clear covers it
-      await _showingRestore(() => sync.forcePull());
-    }
-  } else if (localData) {
-    // This account's own local data (or first-ever sign-in) → carry it up.
-    await hive.reassignUserData(localUserId, userId);
-    await sync.forcePush();
-    _reloadStores(ref, userId);
-  } else if (remote) {
+    await sync.runExclusive(() async {
+      await hive.adoptUserData(localUserId, userId);
+      if (hive.hasDataFor(userId)) hive.markLocalMutation();
+    });
+  }
+
+  Future<void> syncOrThrow() async {
+    final result = await sync.syncNow();
+    if (result.error != null) throw Exception(result.error);
+  }
+
+  if (remote && !hive.hasDataFor(userId)) {
     // Fresh device → pull the account down. The long one, and the one people
     // hit right after installing, so it gets the blocking screen.
-    await _showingRestore(() => sync.forcePull());
+    await _showingRestore(syncOrThrow);
   } else {
-    _reloadStores(ref, userId);
+    // Sync works out the rest: upload if the cloud has nothing, merge record
+    // by record if both sides changed, take the cloud's copy if only it did.
+    await syncOrThrow();
   }
+  await sync.refreshLocalStores(userId);
   await hive.setLocalDataOwner(userId);
+}
+
+/// Accounts whose leftover data this device's user said was not theirs.
+const _declinedAccountsKey = 'declinedAccounts';
+
+/// Find data on this device that [userId] cannot see because it is filed under
+/// another account id, and offer to bring it in.
+///
+/// Mostly this is one person: the app moved to a new backend, everyone signed
+/// up again, and everything they had is filed under an id that no longer
+/// exists. It can also be somebody else's, so it asks, and it never deletes a
+/// copy that might be the only one.
+Future<void> claimDeviceData(WidgetRef ref, String userId) async {
+  final hive = HiveService();
+  final sync = ref.read(syncProvider.notifier);
+
+  // Signing out parks an account's data under the local id. Hand it back to
+  // its owner before deciding anything about it.
+  final owner = hive.getLocalDataOwner();
+  if (owner.isNotEmpty) {
+    await sync.runExclusive(() => hive.adoptUserData(localUserId, owner));
+  }
+
+  final prefs = Hive.isBoxOpen(kLocalPrefsBox)
+      ? Hive.box(kLocalPrefsBox)
+      : null;
+  final declined = {...?(prefs?.get(_declinedAccountsKey) as List?)};
+  for (final other in hive.otherAccountsWithData(userId)) {
+    if (hive.isSafeIn(other, SupabaseService.backend)) {
+      // Somebody switching accounts. Theirs is in their own cloud, so there is
+      // no reason to leave it lying around on this device.
+      await sync.runExclusive(() => hive.clearDataFor(other));
+      continue;
+    }
+    if (declined.contains(other)) continue;
+    final mine = await _askIfMine(hive.recordCounts(other));
+    if (mine == null) continue; // no screen to ask on yet — next launch
+    if (!mine) {
+      declined.add(other);
+      await prefs?.put(_declinedAccountsKey, declined.toList());
+      continue;
+    }
+    await sync.runExclusive(() async {
+      await hive.adoptUserData(other, userId);
+      hive.markLocalMutation();
+    });
+    await sync.refreshLocalStores(userId);
+  }
+}
+
+/// Whether the data found on this device belongs to whoever just signed in.
+/// Null when there was nowhere to ask.
+Future<bool?> _askIfMine(({int expenses, int debts}) found) async {
+  final context = navigatorKey.currentContext;
+  if (context == null) return null;
+  final what = [
+    if (found.expenses > 0)
+      '${found.expenses} ${found.expenses == 1 ? 'expense' : 'expenses'}',
+    if (found.debts > 0)
+      '${found.debts} ${found.debts == 1 ? 'debt' : 'debts'}',
+  ].join(' and ');
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Is this your data?'),
+      content: Text(
+        'This device already has ${what.isEmpty ? 'some data' : what} from '
+        'another sign-in. If you used Lekha here before, it is yours: Lekha '
+        'has moved to a new server, so everyone signs up again.\n\n'
+        'Bring it into this account? If not, it stays on this device and '
+        'nothing is deleted.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Not mine'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: const Text('Bring it in'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Run [work] behind the blocking restore screen.
@@ -221,6 +299,10 @@ void _showReconcileFailed(Object error) {
 /// dashboard checklist rather than hiding in Settings.
 Future<void> _maybeRunFirstRun(String userId) async {
   if (firstRunDone(userId)) return;
+  // Already answered, on another device or under an older account. Asking again
+  // offers to overwrite the answers.
+  final budget = HiveService().getSettings(userId)['currentCycleBudget'];
+  if (budget is num && budget > 0) return markFirstRunDone(userId);
   final context = navigatorKey.currentContext;
   if (context == null) return;
   await showFirstRunSheet(context, userId);
@@ -264,6 +346,9 @@ class MyApp extends ConsumerWidget {
         } else {
           Future.microtask(() async {
             _reloadStores(ref, userId);
+            // Usually finds nothing. It matters when the sign-in that should
+            // have done this failed halfway, or the app was closed on it.
+            await claimDeviceData(ref, userId);
             ref.read(syncProvider.notifier).autoSyncOnStartup();
             await _maybeAskDisplayName(ref, userId);
             await _maybeRunFirstRun(userId);

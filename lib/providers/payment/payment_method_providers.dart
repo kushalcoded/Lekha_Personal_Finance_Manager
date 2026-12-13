@@ -77,7 +77,7 @@ class PaymentMethodsNotifier extends StateNotifier<List<String>> {
     final stored = _hive.getPaymentMethods(_userId);
     if (stored.isEmpty) {
       state = List.of(defaultPaymentMethods);
-      _hive.savePaymentMethods(_userId, state);
+      _hive.seedSetting(_userId, 'paymentMethods', List.of(state));
       return;
     }
     final upgraded = upgradePaymentMethods(stored);

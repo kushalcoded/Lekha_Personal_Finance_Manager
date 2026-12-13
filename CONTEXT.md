@@ -1,5 +1,13 @@
 # Lekha — working context
 
+> **December 2026: new backend, new machine.** The old Supabase account was lost
+> and its project is gone, along with the Android signing key. The app now runs
+> on the project with ref `fakourjihbbpbjrcvuqw` (Mumbai), set up from
+> `supabase/setup.sql`. Both Edge Functions have "Verify JWT with legacy secret"
+> **off** on purpose. Parts of this file describe the previous PC: there is no
+> Android SDK, adb or `gh` here. Android needs a new app id and key, so it will
+> install beside the old app rather than update it.
+
 A handoff for picking this project up cold: where things stand, how work gets
 done on this machine, and what the user has decided. `PROGRESS.md` is the
 feature log; `MEMORY.md` (gitignored) is the long-form project memory; the
@@ -97,7 +105,7 @@ Notes are written as symptoms users recognise. Never print `android/key.properti
 
 **Edge Functions** are not deployed from git. The user pastes the file into the
 Supabase dashboard. Order matters when a function writes a new column: run the
-SQL first. Verify JWT: `gemini-proxy` **on**, `ingest-sms` and `share` **off**.
+SQL first. "Verify JWT with legacy secret" is **off** for both functions.
 
 **The phone over adb** (`$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`)
 - Wireless debugging's port changes whenever the phone sleeps; ask for the

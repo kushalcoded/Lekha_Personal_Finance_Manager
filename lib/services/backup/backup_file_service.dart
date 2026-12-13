@@ -30,18 +30,21 @@ class BackupFileService {
     return file.path;
   }
 
-  Future<String?> pickBackupFile() async {
-    final file = await openFile(
-      acceptedTypeGroups: [
-        const XTypeGroup(label: 'Backup', extensions: ['json']),
-      ],
-    );
-    return file?.path;
-  }
+  Future<XFile?> pickBackupFile() => openFile(
+    acceptedTypeGroups: [
+      const XTypeGroup(
+        label: 'Backup',
+        extensions: ['json'],
+        mimeTypes: ['application/json'],
+        uniformTypeIdentifiers: ['public.json'],
+      ),
+    ],
+  );
 
-  Future<Map<String, dynamic>> readBackupPayload(String path) async {
-    final content = await File(path).readAsString();
-    final decoded = jsonDecode(content);
+  /// Read through the picked file itself, not its path: in a browser there is
+  /// no path to open, which is why importing never worked on the web app.
+  Future<Map<String, dynamic>> readBackupPayload(XFile file) async {
+    final decoded = jsonDecode(utf8.decode(await file.readAsBytes()));
     if (decoded is! Map) {
       throw const FormatException('Backup file is not a JSON object');
     }

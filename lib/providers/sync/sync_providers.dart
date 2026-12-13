@@ -8,6 +8,7 @@ import '../../services/sync/supabase_sync_service.dart';
 import '../auth/auth_provider.dart';
 import '../spread/spread_providers.dart';
 import '../budget/category_budget_providers.dart';
+import '../categories/category_providers.dart';
 import '../sms/sms_providers.dart';
 import '../payment/payment_method_providers.dart';
 import '../people/people_providers.dart';
@@ -139,7 +140,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // Hive's copy has isSyncing false already; the finally in _syncNow is
       // what guarantees it either way.
       state = _hiveService.getSyncState(userId);
-      if (result.downloadCount > 0) await _refreshLocalStores(userId);
+      if (result.downloadCount > 0) await refreshLocalStores(userId);
       return result;
     } catch (e) {
       state = state.copyWith(
@@ -159,16 +160,23 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   /// Does the signed-in account already have a cloud snapshot? Used by the
   /// sign-in reconciler to detect the local-vs-cloud conflict.
+  ///
+  /// Throws when it cannot tell. Answering "no" for a dropped connection sent
+  /// the reconciler down the "nothing there yet, upload mine" path, on top of
+  /// whatever the cloud actually held.
   Future<bool> hasRemote() async {
     final userId = _getUserId();
     if (userId == null || userId.isEmpty) return false;
-    if (!await _connectivityService.isOnline()) return false;
-    try {
-      return await _syncService.remoteExists(userId);
-    } catch (_) {
-      return false;
+    if (!await _connectivityService.isOnline()) {
+      throw Exception('No internet connection');
     }
+    return _syncService.remoteExists(userId);
   }
+
+  /// Run [body] with no sync in progress and none able to start until it is
+  /// done. For moving records between accounts: a pull landing halfway through
+  /// would clear what had just been moved.
+  Future<T> runExclusive<T>(Future<T> Function() body) => _serialize(body);
 
   /// Reconciler action: overwrite the cloud with this device's data.
   Future<void> forcePush() => _serialize(() async {
@@ -191,7 +199,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     try {
       await _syncService.pullSnapshot(userId);
       state = _hiveService.getSyncState(userId);
-      await _refreshLocalStores(userId);
+      await refreshLocalStores(userId);
     } finally {
       state = state.copyWith(isSyncing: false);
     }
@@ -223,10 +231,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
     Future.microtask(() => syncNow());
   }
 
-  /// Refresh local stores after a download pulled a new snapshot in. Covers
-  /// everything the snapshot restores — money entities, settings/budget/cycles,
-  /// and pending SMS — so the UI reflects the synced-in data immediately.
-  Future<void> _refreshLocalStores(String userId) async {
+  /// Re-read everything after stored data was replaced underneath the app: a
+  /// sync download, a restored backup, or records moved between accounts.
+  /// Skipping it is not just a stale screen — the next settings change writes
+  /// the old values still in memory back over the new ones.
+  Future<void> refreshLocalStores(String userId) async {
     await Future.wait([
       _ref.read(expensesProvider.notifier).fetchExpenses(userId),
       _ref.read(receivablesProvider.notifier).fetchReceivables(userId),
@@ -239,6 +248,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // out of it. Without this the screen keeps showing the pre-pull payment
     // methods and default for the rest of the session — the change only
     // surfaced on the next launch, which is what made it look like a save bug.
+    _ref.invalidate(categoriesProvider);
     _ref.invalidate(paymentMethodsProvider);
     _ref.invalidate(defaultPaymentMethodProvider);
     _ref.invalidate(peoplePrefsProvider);

@@ -340,6 +340,7 @@ class SupabaseSyncService {
         detail: detail,
       ),
     );
+    await _hiveService.markSyncedTo(userId, SupabaseService.backend);
   }
 
   static String _stampText(DateTime? at) =>
