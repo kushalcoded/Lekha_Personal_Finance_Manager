@@ -20,7 +20,7 @@ feature log; `MEMORY.md` (gitignored) is the long-form project memory; the
 | | State |
 |---|---|
 | Web (lekhamoney.app) | Live on `main`; every push tests, builds and deploys (GitHub Pages) |
-| Version | **1.6.0+20**: new design, bank emails set up in the app, every amount in the user's currency, "late" only against a date somebody chose |
+| Version | **2.0.0+20**: new design, bank emails set up in the app, every amount in the user's currency, "late" only against a date somebody chose |
 | Android | New id `app.lekhamoney`, so it installs beside the old app. Built by hand from Actions → "Build Android app" (`android.yml`). Nothing released under the new id yet; the latest GitHub release is still the old app, **v1.4.2** |
 | Supabase | The project in `SETUP_AUTH.md`. `supabase/setup.sql` is the whole backend and is safe to run again. Edge Functions are pasted into the dashboard by hand |
 | Devices | The owner uses the web app, on iPhone and desktop |

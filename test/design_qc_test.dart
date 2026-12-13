@@ -67,18 +67,11 @@ const _desktop = Size(1440, 900);
 
 /// Icon font ships with the SDK, not the app — without it every icon paints
 /// as a tofu box.
+/// Needs FLUTTER_ROOT set to where Flutter is installed.
 String? _materialIconsPath() {
-  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
-  final candidates = <String>[
-    '${flutterRoot ?? ''}/bin/cache/artifacts/material_fonts/'
-        'materialicons-regular.otf',
-    'C:/Users/KushalGirdhar/flutter/bin/cache/artifacts/material_fonts/'
-        'materialicons-regular.otf',
-  ];
-  for (final path in candidates) {
-    if (File(path).existsSync()) return path;
-  }
-  return null;
+  final path = '${Platform.environment['FLUTTER_ROOT'] ?? ''}'
+      '/bin/cache/artifacts/material_fonts/materialicons-regular.otf';
+  return File(path).existsSync() ? path : null;
 }
 
 Future<void> _loadFonts() async {
