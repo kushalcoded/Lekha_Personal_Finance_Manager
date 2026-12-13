@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
 import '../../providers/payment/card_providers.dart';
 import '../../providers/ai_providers.dart';
 import '../../providers/auth/auth_provider.dart';
 import '../../providers/budget/category_budget_providers.dart';
+import '../../providers/email/email_providers.dart';
 import '../../providers/sms/sms_providers.dart';
 import '../../providers/sync/sync_providers.dart';
 import '../../providers/update_providers.dart';
@@ -25,8 +25,8 @@ import '../../utils/web_reload/web_reload_stub.dart'
     if (dart.library.js_interop) '../../utils/web_reload/web_reload_web.dart';
 import '../cycle_recap_dialog.dart';
 import '../dashboard/widgets/budget_settings_modal.dart';
+import 'widgets/connect_email_screen.dart';
 import 'widgets/export_modal.dart';
-import 'widgets/iphone_sms_guide_screen.dart';
 import 'widgets/manage_categories_screen.dart';
 import 'widgets/manage_category_budgets_screen.dart';
 import 'widgets/manage_payment_methods_screen.dart';
@@ -35,10 +35,6 @@ import '../../providers/payment/payment_method_providers.dart';
 import '../../widgets/common/top_notice.dart';
 import '../../models/sync/sync_models.dart';
 import '../../widgets/common/sync_feedback.dart';
-
-/// Latest Android APK lives on the GitHub release page.
-const _androidAppUrl =
-    'https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/releases/latest';
 
 /// Settings screen — grouped, compact rows (icon · label · value/chevron/toggle)
 /// over frosted cards, matching the Calm Ledger mockup.
@@ -416,80 +412,39 @@ class SettingsScreen extends ConsumerWidget {
                           stretch: isWide,
                           label: 'Transactions',
                           rows: [
-                            _SettingRow(
-                              icon: Icons.sms_rounded,
-                              title: 'Auto-detect from SMS',
-                              subtitle:
-                                  'Capture bank debits into a review list',
-                              trailing: Switch(
-                                value: settings.smsAutoDetectEnabled,
-                                onChanged: (v) async {
-                                  await settingsNotifier
-                                      .setSmsAutoDetectEnabled(v);
-                                  final sms = ref.read(
-                                    smsCaptureServiceProvider,
-                                  );
-                                  if (v) {
-                                    await sms.requestPermission();
-                                  } else {
-                                    // No detection, no notifications about it.
-                                    await sms.setNotify(false);
-                                  }
-                                },
-                              ),
-                            ),
-                            if (!kIsWeb &&
-                                defaultTargetPlatform == TargetPlatform.android)
+                            if (_readsSms) ...[
                               _SettingRow(
-                                icon: Icons.notifications_active_rounded,
-                                title: 'Notify on detection',
-                                subtitle: 'Add or ignore from the notification',
-                                trailing: Switch(
-                                  value: settings.smsNotifyEnabled,
-                                  onChanged: settings.smsAutoDetectEnabled
-                                      ? (v) => _setSmsNotify(context, ref, v)
-                                      : null,
-                                ),
+                                icon: Icons.manage_search_rounded,
+                                title: 'Detect payments from',
+                                subtitle: settings.smsAutoDetectEnabled
+                                    ? 'Bank SMS on this phone'
+                                    : 'Bank emails',
+                                onTap: () => _chooseDetection(context, ref),
                               ),
-                            if (ref.watch(isAuthenticatedProvider))
-                              _SettingRow(
-                                icon: Icons.phone_iphone_rounded,
-                                title: 'Connect iPhone SMS',
-                                subtitle: _iphoneSmsSubtitle(
-                                  ref.watch(iphoneSmsHealthProvider),
-                                ),
-                                // Silence is the only symptom when iOS turns
-                                // the automation off, so say it here.
-                                subtitleColor:
-                                    _iphoneSmsStale(
-                                      ref.watch(iphoneSmsHealthProvider),
-                                    )
-                                    ? CalmColors.of(context).warning
-                                    : null,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const IphoneSmsGuideScreen(),
+                              if (settings.smsAutoDetectEnabled)
+                                _SettingRow(
+                                  icon: Icons.notifications_active_rounded,
+                                  title: 'Notify on detection',
+                                  subtitle:
+                                      'Add or ignore from the notification',
+                                  trailing: Switch(
+                                    value: settings.smsNotifyEnabled,
+                                    onChanged: (v) =>
+                                        _setSmsNotify(context, ref, v),
                                   ),
                                 ),
-                              ),
-                            if (kIsWeb)
+                            ],
+                            if (ref.watch(isAuthenticatedProvider) &&
+                                !(_readsSms && settings.smsAutoDetectEnabled))
+                              const _BankEmailsRow(),
+                            if (_readsSms && settings.smsAutoDetectEnabled)
                               _SettingRow(
-                                icon: Icons.android_rounded,
-                                title: 'Get the Android app',
-                                subtitle:
-                                    'Native app with automatic SMS detection',
-                                onTap: () => launchUrl(
-                                  Uri.parse(_androidAppUrl),
-                                  mode: LaunchMode.externalApplication,
-                                ),
+                                icon: Icons.bug_report_rounded,
+                                title: 'Try an SMS',
+                                subtitle: 'Paste one to see what Lekha reads',
+                                onTap: () =>
+                                    _showSimulateSmsDialog(context, ref),
                               ),
-                            _SettingRow(
-                              icon: Icons.bug_report_rounded,
-                              title: 'Simulate SMS (test)',
-                              subtitle: 'Paste a bank SMS to test detection',
-                              onTap: () => _showSimulateSmsDialog(context, ref),
-                            ),
                             if (kIsWeb)
                               // Web had no version anywhere, so "is my browser
                               // running the latest build?" was unanswerable —
@@ -1017,33 +972,83 @@ class _SettingsGroup extends StatelessWidget {
   }
 }
 
-/// One compact settings row: leading icon, title (+ optional subtitle), and a
-/// trailing control — a value+chevron (tappable), a switch, or a pill button.
-/// iOS turns Shortcuts automations off without telling anyone, and the only
-/// symptom is that detections quietly stop. Three days of silence from a
-/// previously-working setup is worth flagging on the Settings row itself.
-const _kIphoneSmsStaleAfter = Duration(days: 3);
+/// Only Android lets an app read SMS.
+bool get _readsSms =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-bool _iphoneSmsStale(AsyncValue<DateTime?> health) {
-  final last = health.valueOrNull;
-  if (last == null) return false;
-  return DateTime.now().difference(last) > _kIphoneSmsStaleAfter;
+/// SMS or email, one at a time: with both on, every payment is reported twice.
+Future<void> _chooseDetection(BuildContext context, WidgetRef ref) async {
+  final useSms = await showModalBottomSheet<bool>(
+    context: context,
+    builder: (ctx) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.sms_rounded),
+            title: const Text('Bank SMS on this phone'),
+            subtitle: const Text(
+              'Nothing to set up. Some banks no longer send an SMS for small '
+              'payments, so a few may be missed.',
+            ),
+            onTap: () => Navigator.of(ctx).pop(true),
+          ),
+          ListTile(
+            leading: const Icon(Icons.mark_email_read_rounded),
+            title: const Text('Bank emails'),
+            subtitle: const Text(
+              'Works on every device. Takes 5 minutes to set up on a computer.',
+            ),
+            onTap: () => Navigator.of(ctx).pop(false),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    ),
+  );
+  if (useSms == null || !context.mounted) return;
+  await ref.read(settingsProvider.notifier).setSmsAutoDetectEnabled(useSms);
+  final sms = ref.read(smsCaptureServiceProvider);
+  final email = ref.read(emailConnectionProvider.notifier);
+  final connected = ref.read(emailConnectionProvider).valueOrNull != null;
+  if (useSms) {
+    await sms.requestPermission();
+    if (connected) await email.setPaused(true);
+    return;
+  }
+  await sms.setNotify(false); // No SMS detection, nothing to notify about.
+  if (connected) await email.setPaused(false);
+  if (!context.mounted) return;
+  await Navigator.of(
+    context,
+  ).push(MaterialPageRoute<void>(builder: (_) => const ConnectEmailScreen()));
 }
 
-String _iphoneSmsSubtitle(AsyncValue<DateTime?> health) {
-  final last = health.valueOrNull;
-  if (health.isLoading) return 'Step-by-step Shortcuts setup guide';
-  if (last == null) return 'Step-by-step Shortcuts setup guide';
-  final ago = DateTime.now().difference(last);
-  if (ago > _kIphoneSmsStaleAfter) {
-    // Not getRelativeTime: past seven days it returns a date, and this card
-    // only ever appears after three days of silence — so the sentence that
-    // actually shipped read "No SMS for Aug 12, 2026".
-    final days = ago.inDays;
-    return 'No SMS for $days ${AppFormatters.plural(days, 'day', 'days')} — '
-        'the iPhone automation may have switched itself off';
+/// Bank emails, with how they are doing.
+class _BankEmailsRow extends ConsumerWidget {
+  const _BankEmailsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connection = ref.watch(emailConnectionProvider).valueOrNull;
+    final health = connection == null
+        ? null
+        : emailHealth(connection, DateTime.now());
+    return _SettingRow(
+      icon: Icons.mark_email_read_rounded,
+      title: 'Bank emails',
+      subtitle: connection == null
+          ? 'Find payments in your bank emails by themselves'
+          : emailStatusText(connection, health!),
+      // Going quiet is the only sign that a script has stopped, so say it here.
+      subtitleColor: health == EmailHealth.quiet
+          ? CalmColors.of(context).warning
+          : null,
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const ConnectEmailScreen()),
+      ),
+    );
   }
-  return 'Working · last SMS ${AppFormatters.getRelativeTime(last)}';
 }
 
 /// What the last sync on this device saw and decided. Compared side by side

@@ -42,11 +42,9 @@ Map<String, String> smsDecisions(String raw) {
   }
 }
 
-/// When the transaction actually happened. Android hands us the SMS's own
-/// timestamp, but the iPhone path only knows when the Shortcut POSTed — the
-/// moment iOS got around to running it — so a batch delivered days late all
-/// shared one wrong time. Prefer the date stated inside the message, ignore
-/// implausible answers, and fall back to the delivery time.
+/// When the transaction actually happened. Prefer the date stated inside the
+/// message: a text can be delivered long after the payment. Ignore implausible
+/// answers, and fall back to the delivery time.
 DateTime resolveTransactionTime(Object? stated, {required DateTime fallback}) {
   final text = stated?.toString().trim() ?? '';
   if (text.isEmpty || text.toLowerCase() == 'null') return fallback;
@@ -196,20 +194,19 @@ class SmsCaptureService {
     }
   }
 
-  /// Read the native queue (Android) and the cloud queue (iPhone-forwarded
-  /// SMS) → parse new ones → store. Returns how many new pending transactions
-  /// were added. Already-seen entries are skipped, and both queues keep
-  /// unparsed entries so an offline failure is retried next time.
-  /// Cloud round-trips are throttled: the foreground poll runs every few
-  /// seconds so a native Android SMS appears almost instantly, but that
-  /// cadence must not become three Supabase calls every few seconds — it
-  /// would burn quota and battery for nothing. Local queues stay on the fast
-  /// path; the network side runs at most once a minute, or immediately when
-  /// [force] is set (app resume, manual sync).
+  /// Both halves run off one poll every few seconds, so an SMS appears almost
+  /// instantly. The network half must not become two Supabase calls each time,
+  /// so it runs at most once a minute, or at once when forced.
   static const _cloudInterval = Duration(seconds: 60);
   DateTime? _lastCloudAt;
 
-  Future<int> sync({bool force = false}) async {
+  /// Bring in payments found since last time: from this phone's SMS, and from
+  /// the cloud, where bank emails and other devices' finds arrive. Returns how
+  /// many cards changed. [force] skips the once-a-minute limit (app resume).
+  ///
+  /// [readSms] is off for someone who detects from bank emails instead. The
+  /// cloud half still runs: that is where the email payments are.
+  Future<int> sync({bool force = false, bool readSms = true}) async {
     var added = 0;
     final now = DateTime.now();
     final cloudDue =
@@ -221,7 +218,7 @@ class SmsCaptureService {
     // waiting to see should sit behind two Supabase round trips — which is
     // exactly what happened on resume, when the throttle is skipped and the
     // user is most likely watching the screen.
-    if (!kIsWeb) added += await _syncNativeQueue();
+    if (!kIsWeb && readSms) added += await _syncNativeQueue();
 
     if (cloudDue) {
       _lastCloudAt = now;
@@ -229,10 +226,6 @@ class SmsCaptureService {
       // when this device has none configured.
       added += await _pullDetected();
       await _pushDetected();
-      if (_gemini.isConfigured) {
-        // Fallback drain: rows the server couldn't parse are still 'new'.
-        added += await _syncCloudQueue();
-      }
     }
 
     // Confirm anything the local read guessed at. Deliberately not awaited:
@@ -279,6 +272,9 @@ class SmsCaptureService {
               linkedExpenseId: row['linked_expense_id']?.toString(),
             ),
           );
+          // Counts as news: without it a card added on the phone stayed on
+          // screen here, still offering to be added again.
+          added++;
         }
         continue;
       }
@@ -426,116 +422,6 @@ class SmsCaptureService {
       }
     }
     return added;
-  }
-
-  /// Drain SMS forwarded by an iPhone via the Shortcuts → ingest-sms pipeline
-  /// (see SETUP_IOS_SMS.md). Same parse/dedup as the native queue. Rows are
-  /// only marked done once Gemini has answered for them, so an offline run
-  /// leaves them queued for retry.
-  Future<int> _syncCloudQueue() async {
-    List<dynamic> rows;
-    try {
-      final client = SupabaseService.client;
-      if (client.auth.currentUser == null) return 0;
-      rows = await client
-          .from('ingested_sms')
-          .select('id, body, received_at')
-          .eq('status', 'new')
-          .order('received_at')
-          .limit(25);
-    } catch (_) {
-      return 0; // Supabase unconfigured/offline — retry on the next sync.
-    }
-
-    var added = 0;
-    final done = <String>[];
-    final hive = HiveService();
-    for (final row in rows.whereType<Map>()) {
-      final id = row['id']?.toString() ?? '';
-      final body = row['body']?.toString() ?? '';
-      if (id.isEmpty || body.isEmpty) continue;
-      final hash = 'cloud_$id';
-      final dateTime = parseCloudReceivedAt(row['received_at']);
-      if (await _ingest(hash: hash, body: body, dateTime: dateTime)) added++;
-      // Seen = Gemini responded (kept or filtered) — safe to retire the row.
-      if (hive.isSmsSeen(hash)) done.add(id);
-    }
-
-    if (done.isNotEmpty) {
-      try {
-        await SupabaseService.client
-            .from('ingested_sms')
-            .update({'status': 'done'})
-            .inFilter('id', done);
-      } catch (_) {
-        // Re-marking fails harmlessly: seen-hash dedup skips them next drain.
-      }
-    }
-
-    // Retire processed rows older than 30 days so the table doesn't grow
-    // forever. The recent window stays so lastCloudSmsAt() keeps feeding the
-    // iPhone-guide health card.
-    try {
-      await SupabaseService.client
-          .from('ingested_sms')
-          .delete()
-          .eq('status', 'done')
-          .lt(
-            'received_at',
-            DateTime.now().subtract(const Duration(days: 30)).toIso8601String(),
-          );
-    } catch (_) {
-      // Cleanup is best-effort; rows just wait for the next drain.
-    }
-    return added;
-  }
-
-  /// When the most recent iPhone-forwarded SMS arrived (any status), or null
-  /// if none ever did / Supabase unavailable. Surfaced as a health hint —
-  /// iOS silently disables Shortcuts automations sometimes.
-  Future<DateTime?> lastCloudSmsAt() async {
-    try {
-      final client = SupabaseService.client;
-      if (client.auth.currentUser == null) return null;
-      final rows = await client
-          .from('ingested_sms')
-          .select('received_at')
-          .order('received_at', ascending: false)
-          .limit(1);
-      if (rows.isEmpty) return null;
-      final raw = rows.first['received_at']?.toString() ?? '';
-      return DateTime.tryParse(raw)?.toLocal();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// The per-user token the iPhone Shortcut authenticates with. Returns the
-  /// existing one or creates it. Null when signed out / Supabase unavailable.
-  Future<String?> ensureIngestToken() async {
-    try {
-      final client = SupabaseService.client;
-      final userId = client.auth.currentUser?.id;
-      if (userId == null) return null;
-      final existing = await client
-          .from('ingest_tokens')
-          .select('token')
-          .eq('user_id', userId)
-          .limit(1);
-      if (existing.isNotEmpty) {
-        return existing.first['token'] as String?;
-      }
-      final token =
-          const Uuid().v4().replaceAll('-', '') +
-          const Uuid().v4().replaceAll('-', '');
-      await client.from('ingest_tokens').insert({
-        'token': token,
-        'user_id': userId,
-      });
-      return token;
-    } catch (_) {
-      return null;
-    }
   }
 
   /// Debug/testing: run a pasted SMS body through the full pipeline as if it
@@ -754,14 +640,6 @@ class SmsCaptureService {
     );
   }
 }
-
-/// How long since the iPhone last forwarded an SMS, or null if it never has
-/// / we can't tell. iOS silently disables Shortcuts automations, and the only
-/// symptom is silence — so this is surfaced in Settings rather than buried in
-/// the setup guide.
-final iphoneSmsHealthProvider = FutureProvider<DateTime?>((ref) async {
-  return ref.read(smsCaptureServiceProvider).lastCloudSmsAt();
-});
 
 final smsCaptureServiceProvider = Provider<SmsCaptureService>((ref) {
   return SmsCaptureService(ref.read(geminiServiceProvider), ref);

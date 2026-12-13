@@ -95,6 +95,9 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - .env
+    # Handed to people ready to paste; see ConnectEmailScreen.
+    - tools/gmail-script/Code.gs
+    - tools/gmail-script/appsscript.json
 
   fonts:
     - family: Inter

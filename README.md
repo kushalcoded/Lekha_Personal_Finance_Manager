@@ -27,11 +27,10 @@ syncing **your** data across **your** devices.
   connection.
 - **Salary-cycle budgeting** — separate salary and budget per cycle; a manual
   reset archives the finished cycle into a frozen history snapshot.
-- **SMS auto-detect** — an on-device receiver catches bank/UPI debit texts and an
-  AI pass extracts the amount, so spends land as *pending* cards you confirm,
-  dismiss, or merge (several texts → one expense). On **iPhone**, a Shortcuts
-  automation forwards bank SMS into the same pipeline
-  (see [`SETUP_IOS_SMS.md`](SETUP_IOS_SMS.md)).
+- **Payments find themselves** — from your **bank's emails**, on any device and
+  for any bank in the world, or from **bank SMS** on Android. Each one lands as a
+  *pending* card you confirm, dismiss, or merge. Email setup is in the app under
+  Settings → Bank emails.
 - **Debts done right** — receivables & payables collapsed into a **per-person net
   balance**, with **partial settlements** and gentle, **AI-drafted reminders**
   (English / Hinglish / Hindi) shareable over WhatsApp or SMS.
@@ -109,8 +108,7 @@ flutter run
 AI (SMS parsing, insights, debt reminders) runs through a JWT-verified
 `gemini-proxy` Edge Function, so the Gemini key lives server-side and never
 ships in the app. Backend setup (Google OAuth, sync table, RLS, AI proxy) is
-documented in [`SETUP_AUTH.md`](SETUP_AUTH.md); iPhone SMS capture in
-[`SETUP_IOS_SMS.md`](SETUP_IOS_SMS.md).
+documented in [`SETUP_AUTH.md`](SETUP_AUTH.md).
 
 > `.env` is git-ignored — never commit real keys.
 

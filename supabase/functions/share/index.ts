@@ -2,7 +2,7 @@
 //
 // Deploy with "Verify JWT" DISABLED: guests have no account and no JWT. The
 // share token in the request body is the credential, exactly the way
-// ingest-sms works. Everything is scoped by looking that token up; nothing the
+// ingest-email works. Everything is scoped by looking that token up; nothing the
 // client says about who it is is ever trusted.
 //
 // The owner's app does NOT come through here. It talks to PostgREST directly

@@ -214,7 +214,7 @@ template it starts with, and deploy.
 
 > Functions here are **not** deployed from git. Whatever is in the dashboard is
 > what runs, so after editing the file locally you have to come back and paste
-> it again. Same as `ingest-sms`.
+> it again. Same as `ingest-email`.
 
 ### 2c. Turn Verify JWT OFF
 
@@ -224,7 +224,7 @@ This is the step that is easy to miss and produces a confusing failure: with it
 on, Supabase's gateway rejects every request *before* the function runs, so
 you get a 401 that looks like your token is wrong when the code was never
 reached. Guests have no Supabase account and no JWT — the share token in the
-request body is the credential, exactly as `ingest-sms` works.
+request body is the credential, exactly as `ingest-email` works.
 
 ### 2d. Add the secrets
 

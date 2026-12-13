@@ -643,14 +643,15 @@ class _LocalDataBootstrapState extends ConsumerState<_LocalDataBootstrap>
     return ref.read(sharedInboxProvider.notifier).refresh();
   }
 
-  /// Detect new bank/UPI debits from SMS captured while we were away.
+  /// Payments found while we were away: in this phone's SMS, if that is how
+  /// this account detects them, and in the cloud either way.
   Future<void> _syncSms({bool force = false}) async {
     if (_syncing) return;
-    if (!ref.read(settingsProvider).smsAutoDetectEnabled) return;
+    final readSms = !kIsWeb && ref.read(settingsProvider).smsAutoDetectEnabled;
     _syncing = true;
     try {
       final sms = ref.read(smsCaptureServiceProvider);
-      if (!_smsPermissionAsked) {
+      if (readSms && !_smsPermissionAsked) {
         _smsPermissionAsked = true;
         if (!await sms.hasPermission()) {
           await sms.requestPermission();
@@ -660,7 +661,7 @@ class _LocalDataBootstrapState extends ConsumerState<_LocalDataBootstrap>
         // backup leaves the native side at its default.
         await sms.setNotify(ref.read(settingsProvider).smsNotifyEnabled);
       }
-      final count = await sms.sync(force: force);
+      final count = await sms.sync(force: force, readSms: readSms);
       if (count > 0 && mounted) {
         ref.read(pendingTransactionsProvider.notifier).refresh();
       }

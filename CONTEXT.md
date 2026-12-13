@@ -183,8 +183,9 @@ matches exactly once. `dart format lib test` after.
 - Filter once in `analyticsScopedExpensesProvider`; never filter
   `cycleExpensesProvider` or the expense-list stats.
 
-**Detected payments** — SMS (Android receiver, iPhone via `ingest-sms`) and
-payment screenshots (Gemini vision through `gemini-proxy`) feed one Detected
+**Detected payments** — SMS (Android receiver), bank emails (the user's own Gmail
+script → `ingest-email`, set up in `connect_email_screen.dart`) and payment
+screenshots (Gemini vision through `gemini-proxy`) feed one Detected
 list. Screenshot rows are `shot_…` ids and never `provisional`.
 `PendingTransaction.merchant` shows on cards only and is cleared on add/dismiss.
 

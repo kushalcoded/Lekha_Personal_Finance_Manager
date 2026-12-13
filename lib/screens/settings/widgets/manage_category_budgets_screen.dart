@@ -71,6 +71,13 @@ class ManageCategoryBudgetsScreen extends ConsumerWidget {
     final controller = TextEditingController(
       text: current > 0 ? current.toStringAsFixed(0) : '',
     );
+    // Empty means no limit. Anything unreadable keeps the dialog open: it used
+    // to count as zero and quietly remove the limit.
+    void save(BuildContext dialogContext, String text) {
+      final value = text.trim().isEmpty ? 0.0 : parseAmountExpression(text);
+      if (value != null) Navigator.of(dialogContext).pop(value);
+    }
+
     final amount = await showDialog<double>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -83,9 +90,7 @@ class ManageCategoryBudgetsScreen extends ConsumerWidget {
             prefixText: '₹ ',
             hintText: 'Leave empty for no limit',
           ),
-          onSubmitted: (value) => Navigator.of(
-            dialogContext,
-          ).pop(parseAmountExpression(value.trim()) ?? 0),
+          onSubmitted: (value) => save(dialogContext, value),
         ),
         actions: [
           TextButton(
@@ -94,13 +99,11 @@ class ManageCategoryBudgetsScreen extends ConsumerWidget {
           ),
           if (current > 0)
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(0),
+              onPressed: () => Navigator.of(dialogContext).pop(0.0),
               child: const Text('Remove'),
             ),
           FilledButton(
-            onPressed: () => Navigator.of(
-              dialogContext,
-            ).pop(parseAmountExpression(controller.text.trim()) ?? 0),
+            onPressed: () => save(dialogContext, controller.text),
             child: const Text('Save'),
           ),
         ],

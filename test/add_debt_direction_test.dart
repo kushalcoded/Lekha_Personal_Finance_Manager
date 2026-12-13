@@ -26,9 +26,8 @@ void main() {
     expect(draft(DebtDirection.youPaid, '450+120')?.amount, 570);
     expect(draft(DebtDirection.youPaid, '450 120')?.amount, 570);
     expect(draft(DebtDirection.youPaid, ' 500 ')?.amount, 500);
-    // Comma is a separator here, not a thousands mark — parseAmountExpression
-    // says so, and the live total hint is what makes it visible.
-    expect(draft(DebtDirection.youPaid, '1,200')?.amount, 201);
+    // Thousands, not 1 + 200: a debt typed as 1,200 was once saved as 201.
+    expect(draft(DebtDirection.youPaid, '1,200')?.amount, 1200);
   });
 
   test('nothing is saved until the amount is a positive number', () {
