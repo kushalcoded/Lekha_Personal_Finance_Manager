@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../theme/app_theme.dart';
 import '../../../models/payable/payable_model.dart';
 import '../../../models/receivable/receivable_model.dart';
 import '../../../providers/auth/auth_provider.dart';
@@ -316,7 +317,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                       direction: _direction,
                     ),
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: cs.primary,
+                      color: AppTheme.accentText,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

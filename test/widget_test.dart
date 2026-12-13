@@ -83,7 +83,7 @@ void main() {
       MaterialApp(home: CycleHistoryDetailScreen(snapshot: snapshot)),
     );
 
-    expect(find.text('Cycle Details'), findsOneWidget);
+    expect(find.text('Past cycle'), findsOneWidget);
     expect(find.text('Category Breakdown'), findsOneWidget);
     expect(find.text('Cycle Expenses'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);

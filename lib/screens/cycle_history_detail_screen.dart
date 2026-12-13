@@ -19,7 +19,7 @@ class CycleHistoryDetailScreen extends StatelessWidget {
       ..sort((a, b) => b.date.compareTo(a.date));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Cycle Details')),
+      appBar: AppBar(title: const Text('Past cycle')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

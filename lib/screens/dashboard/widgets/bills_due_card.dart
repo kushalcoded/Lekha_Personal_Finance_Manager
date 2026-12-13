@@ -10,8 +10,7 @@ import '../../../providers/storage/storage_providers.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/amount_expression.dart';
 import '../../../utils/formatters/formatters.dart';
-import '../../../widgets/common/form_bits.dart';
-import '../../../widgets/common/glass.dart';
+import '../../../widgets/common/blocks.dart';
 import '../../../widgets/common/top_notice.dart';
 import '../../../widgets/responsive/responsive_sheet.dart';
 import '../../expenses/providers/recurring_expenses_providers.dart';
@@ -46,10 +45,9 @@ class BillsDueCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FieldLabel('Due now'),
-          const SizedBox(height: 10),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+          const SectionTitle('Bills due'),
+          Material(
+            color: Colors.transparent,
             child: Column(
               children: [
                 for (final template in sorted)
@@ -133,21 +131,12 @@ class _BillRow extends ConsumerWidget {
     final last = _lastAmount(ref);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: style.color.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              isInvestment ? Icons.trending_up_rounded : style.icon,
-              size: 18,
-              color: isInvestment ? calm.positive : style.color,
-            ),
+          RoundBadge(
+            icon: isInvestment ? Icons.trending_up_rounded : style.icon,
+            color: isInvestment ? calm.positive : style.color,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -158,11 +147,8 @@ class _BillRow extends ConsumerWidget {
                   _title(template),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 2),
                 Text(
                   [
                     if (late)

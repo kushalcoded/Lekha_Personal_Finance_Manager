@@ -34,10 +34,10 @@ extension CategoryKindX on CategoryKind {
   /// says nothing.
   String? get tag => switch (this) {
     CategoryKind.everyday => null,
-    CategoryKind.committed => 'BILL',
-    CategoryKind.investment => 'INVESTED',
-    CategoryKind.transfer => 'TRANSFER',
-    CategoryKind.income => 'INCOME',
+    CategoryKind.committed => 'bill',
+    CategoryKind.investment => 'invested',
+    CategoryKind.transfer => 'transfer',
+    CategoryKind.income => 'income',
   };
 }
 

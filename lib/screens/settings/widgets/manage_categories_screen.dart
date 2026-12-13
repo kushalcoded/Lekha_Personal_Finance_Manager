@@ -21,7 +21,7 @@ class ManageCategoriesScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('Manage Categories'), elevation: 0),
+      appBar: AppBar(title: const Text('Categories'), elevation: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context, ref),
         icon: const Icon(Icons.add_rounded),

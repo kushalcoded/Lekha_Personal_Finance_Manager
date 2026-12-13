@@ -57,7 +57,7 @@ class _ExpenseRowState extends ConsumerState<ExpenseRow> {
         ? 'Refund'
         : kind == CategoryKind.committed
         ? null
-        : kind.tag?.toLowerCase();
+        : kind.tag;
     final title = expense.description?.trim() ?? '';
     final details = [
       if (title.isNotEmpty) expense.category,

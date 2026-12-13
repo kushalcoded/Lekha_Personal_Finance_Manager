@@ -55,7 +55,7 @@ class ChoicePill extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final accent = selectedColor ?? cs.primary;
     final selectedText = selectedColor == null
-        ? cs.primary
+        ? AppTheme.accentText
         : Color.lerp(selectedColor, Colors.white, 0.35)!;
     final fg = selected ? selectedText : cs.onSurfaceVariant;
     return InkWell(

@@ -455,7 +455,7 @@ class _PersonChip extends StatelessWidget {
             name,
             style: TextStyle(
               fontSize: 14,
-              color: cs.primary,
+              color: AppTheme.accentText,
               fontWeight: FontWeight.w600,
             ),
           ),

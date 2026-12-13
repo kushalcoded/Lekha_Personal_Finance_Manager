@@ -194,6 +194,20 @@ class AppTheme {
           ),
         ),
       ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: accent,
+        foregroundColor: ground,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: StadiumBorder(),
+        extendedTextStyle: TextStyle(
+          fontFamily: font,
+          fontSize: 16.5,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
       iconButtonTheme: const IconButtonThemeData(
         style: ButtonStyle(foregroundColor: WidgetStatePropertyAll(text)),
       ),

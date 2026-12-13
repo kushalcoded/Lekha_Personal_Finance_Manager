@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants/category_styles.dart';
 import '../../../models/expense/expense_model.dart';
 import '../../../providers/spread/spread_providers.dart';
 import '../../../utils/formatters/formatters.dart';
+import '../../../widgets/common/blocks.dart';
 import '../utils/expense_helpers.dart';
 import 'refund_sheet.dart';
 
@@ -89,25 +89,26 @@ class ExpenseDetailsContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final style = CategoryStyles.of(expense.category);
     final spreadMonths = ref.watch(spreadExpensesProvider)[expense.id] ?? 1;
-    final paymentMethod = formatPaymentMethod(expense);
-    final notes = formatNotes(expense.description);
+    final note = expense.description?.trim() ?? '';
+    final method = expensePaymentMethod(expense);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              CategoryBadge(expense.category),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Expense Details',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  expense.category,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge,
                 ),
               ),
               if (!inline)
@@ -118,67 +119,24 @@ class ExpenseDetailsContent extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: colorScheme.surfaceContainerHighest.withValues(
-                alpha: 0.32,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: colorScheme.outline.withValues(alpha: 0.16),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: style.tint,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(style.icon, color: style.color, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        expense.category,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: style.color,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppFormatters.formatCurrency(expense.amount),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppFormatters.formatCurrency(expense.amount.abs()),
+              style: theme.textTheme.displaySmall?.copyWith(height: 1.2),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
+          if (expense.amount < 0)
+            const _DetailRow(label: 'Kind', value: 'Refund'),
+          if (note.isNotEmpty) _DetailRow(label: 'Note', value: note),
           _DetailRow(
             label: 'Date',
-            value: AppFormatters.formatDate(
-              expense.date,
-              format: 'MMM dd, yyyy',
-            ),
+            value: AppFormatters.formatDay(expense.date),
           ),
-          _DetailRow(label: 'Notes', value: notes),
-          _DetailRow(label: 'Payment method', value: paymentMethod),
+          if (method != null) _DetailRow(label: 'Paid with', value: method),
           // Only when it applies: it explains why Insights and Home can show
           // different amounts for the month this was paid.
           if (spreadMonths > 1)
@@ -187,15 +145,10 @@ class ExpenseDetailsContent extends ConsumerWidget {
               value: '$spreadMonths months (in Insights)',
             ),
           _DetailRow(
-            label: 'Created',
-            value: AppFormatters.formatDateTime(expense.createdAt),
+            label: 'Added',
+            value: AppFormatters.formatDay(expense.createdAt),
           ),
-          if (expense.updatedAt != null)
-            _DetailRow(
-              label: 'Updated',
-              value: AppFormatters.formatDateTime(expense.updatedAt!),
-            ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
           Row(
             children: [
               TextButton(
@@ -219,12 +172,12 @@ class ExpenseDetailsContent extends ConsumerWidget {
                 ),
               ],
               const Spacer(),
-              ElevatedButton(
+              FilledButton(
                 onPressed: () {
                   if (!inline) Navigator.of(context).pop();
                   onEdit();
                 },
-                child: const Text('Edit Expense'),
+                child: const Text('Edit'),
               ),
             ],
           ),
@@ -251,10 +204,10 @@ class _DetailRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 110,
+            width: 96,
             child: Text(
               label,
-              style: theme.textTheme.labelSmall?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),

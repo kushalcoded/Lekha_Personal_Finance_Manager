@@ -834,7 +834,7 @@ Future<void> _showSimulateSmsDialog(BuildContext context, WidgetRef ref) async {
   final body = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Simulate SMS'),
+      title: const Text('Try an SMS'),
       content: TextField(
         controller: controller,
         minLines: 3,

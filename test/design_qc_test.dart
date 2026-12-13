@@ -43,6 +43,10 @@ import 'package:personal_expanse_tracker/screens/onboarding/first_run_sheet.dart
 import 'package:personal_expanse_tracker/screens/onboarding/restoring_screen.dart';
 import 'package:personal_expanse_tracker/screens/settings/widgets/connect_email_screen.dart';
 import 'package:personal_expanse_tracker/screens/settings/widgets/manage_category_budgets_screen.dart';
+import 'package:personal_expanse_tracker/screens/expenses/recurring_screen.dart';
+import 'package:personal_expanse_tracker/screens/history_screen.dart';
+import 'package:personal_expanse_tracker/screens/settings/widgets/manage_payment_methods_screen.dart';
+import 'package:personal_expanse_tracker/screens/settings/widgets/manage_categories_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:personal_expanse_tracker/services/storage/hive_service.dart';
 import 'package:personal_expanse_tracker/services/supabase/supabase_service.dart';
@@ -600,6 +604,35 @@ void main() {
     );
     await t.runAsync(() => _setupFlags(true));
   });
+  testWidgets(
+    'expense details',
+    (t) => shoot(
+      t,
+      'mobile_expense_details',
+      const ExpensesScreen(),
+      act: (t) async {
+        await t.tap(find.text('Swiggy'));
+        await t.pump(const Duration(seconds: 1));
+      },
+    ),
+  );
+  testWidgets(
+    'recurring',
+    (t) => shoot(t, 'mobile_recurring', const RecurringScreen()),
+  );
+  testWidgets(
+    'past cycles',
+    (t) => shoot(t, 'mobile_history', const HistoryScreen()),
+  );
+  testWidgets(
+    'payment methods',
+    (t) =>
+        shoot(t, 'mobile_payment_methods', const ManagePaymentMethodsScreen()),
+  );
+  testWidgets(
+    'categories',
+    (t) => shoot(t, 'mobile_categories', const ManageCategoriesScreen()),
+  );
   testWidgets(
     'category budgets',
     (t) => shoot(
