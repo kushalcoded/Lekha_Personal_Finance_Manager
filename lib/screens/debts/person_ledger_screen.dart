@@ -14,6 +14,7 @@ import '../../providers/share/share_providers.dart';
 import '../../providers/storage/storage_providers.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatters/formatters.dart';
+import '../../widgets/common/blocks.dart';
 import '../../widgets/common/form_bits.dart';
 import '../../widgets/common/glass.dart';
 import '../payables/widgets/payable_settlement_modal.dart';
@@ -33,7 +34,6 @@ class PersonLedgerScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final calm = CalmColors.of(context);
     final inbox = ref.watch(sharedInboxProvider);
     final waiting = inbox.forPerson(person);
     final resets = inbox.resetsForPerson(person);
@@ -55,7 +55,6 @@ class PersonLedgerScreen extends ConsumerWidget {
     }
 
     final net = balance.net;
-    final netColor = net >= 0 ? calm.positive : cs.error;
     final open = balance.items.where((i) => !i.settled).toList();
     // Through nowProvider, not DateTime.now(): this is the one number on the
     // screen that changes on its own overnight, which re-shot the golden every
@@ -76,18 +75,7 @@ class PersonLedgerScreen extends ConsumerWidget {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircleAvatar(
-              radius: 14,
-              backgroundColor: AppTheme.surface2,
-              child: Text(
-                person.isEmpty ? '?' : person[0].toUpperCase(),
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurface,
-                ),
-              ),
-            ),
+            InitialBadge(person, size: 32),
             const SizedBox(width: 10),
             Text(person),
           ],
@@ -137,46 +125,21 @@ class PersonLedgerScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ],
-          GlassCard(
-            padding: const EdgeInsets.all(16),
-            color: netColor.withValues(alpha: 0.08),
-            border: Border.all(color: netColor.withValues(alpha: 0.30)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FieldLabel(net >= 0 ? 'Owes you' : 'You owe'),
-                const SizedBox(height: 6),
-                Text(
-                  AppFormatters.formatCurrency(net.abs()),
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                    color: netColor,
-                  ),
-                ),
-                if (open.isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    '${open.length} ${open.length == 1 ? 'item' : 'items'}'
-                    ' · oldest $oldestDays ${oldestDays == 1 ? 'day' : 'days'}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-                if (balance.owedToYou > 0 && balance.youOwe > 0) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'Net of ${AppFormatters.formatCurrency(balance.owedToYou)} owed to you '
-                    'and ${AppFormatters.formatCurrency(balance.youOwe)} you owe',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          HeroBlock(
+            label: net >= 0 ? '$person owes you' : 'You owe $person',
+            value: AppFormatters.formatCurrency(net.abs()),
+            alert: net < 0,
+            caption: [
+              if (balance.owedToYou > 0 && balance.youOwe > 0)
+                '${AppFormatters.formatCurrency(balance.owedToYou)} to you, '
+                    '${AppFormatters.formatCurrency(balance.youOwe)} to them',
+              if (open.isNotEmpty)
+                '${open.length} '
+                    '${AppFormatters.plural(open.length, 'item', 'items')}, '
+                    'the oldest from '
+                    '${oldestDays <= 0 ? 'today' : '$oldestDays '
+                              '${AppFormatters.plural(oldestDays, 'day', 'days')} ago'}',
+            ].join('\n'),
           ),
           const SizedBox(height: 14),
           // Mockup: iconless buttons — paired on desktop, stacked on phone.
@@ -220,8 +183,10 @@ class PersonLedgerScreen extends ConsumerWidget {
             ],
           ],
           const SizedBox(height: 18),
-          FieldLabel(isWide ? 'Ledger' : 'Ledger · swipe to settle'),
-          const SizedBox(height: 10),
+          SectionTitle(
+            'Between you',
+            trailing: isWide ? null : 'Swipe to settle',
+          ),
           SlidableAutoCloseBehavior(
             child: Column(
               children: balance.items
@@ -667,7 +632,7 @@ class _LedgerRowState extends State<_LedgerRow> {
     final calm = CalmColors.of(context);
     final item = widget.item;
     final color = item.isReceivable ? calm.positive : cs.error;
-    final when = DateFormat('MMM d').format(item.date);
+    final when = DateFormat('d MMM').format(item.date);
     // Desktop has no swipe — the settle check appears on hover instead.
     final wide = MediaQuery.sizeOf(context).width >= 900;
 
@@ -719,13 +684,14 @@ class _LedgerRowState extends State<_LedgerRow> {
                         Text(
                           item.settled
                               ? 'Settled $when'
-                              : item.isOverdue
-                              ? '$when · overdue'
-                              : when,
+                              : item.late == null
+                              ? when
+                              : '$when · ${item.late} '
+                                    '${AppFormatters.plural(item.late!, 'day', 'days')} late',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: item.isOverdue && !item.settled
-                                ? cs.error
-                                : cs.onSurfaceVariant,
+                            color: item.late == null
+                                ? cs.onSurfaceVariant
+                                : calm.warning,
                             fontSize: 13.5,
                           ),
                         ),

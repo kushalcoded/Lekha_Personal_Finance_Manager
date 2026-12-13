@@ -8,7 +8,7 @@ import '../../providers/storage/storage_providers.dart'
     show totalPayablesProvider, totalReceivablesProvider;
 import '../../theme/app_theme.dart';
 import '../../utils/formatters/formatters.dart';
-import '../../widgets/common/form_bits.dart';
+import '../../widgets/common/blocks.dart';
 import '../../widgets/common/glass.dart';
 import '../../providers/payment/card_providers.dart';
 import 'person_ledger_screen.dart';
@@ -43,7 +43,6 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
-    final calm = CalmColors.of(context);
     final userId = ref.watch(currentUserIdProvider) ?? '';
     final people = ref.watch(peopleBalancesProvider);
     final groups = ref.watch(sharedInboxProvider).groups;
@@ -60,174 +59,79 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
         isWide ? 24 : 16 + kNavBottomInset,
       ),
       children: [
-        Text(
-          'Debts',
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
-          ),
+        SizedBox(
+          height: 44,
+          child: Text('Debts', style: theme.textTheme.headlineMedium),
         ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _TotalBanner(
-                label: 'Owed to you',
-                value: owed,
-                color: calm.positive,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _TotalBanner(
-                label: 'You owe',
-                value: owe,
-                color: cs.error,
-              ),
-            ),
-          ],
+        const SizedBox(height: 4),
+        _Net(owed: owed, owe: owe),
+        const SizedBox(height: 12),
+        FilledButton(
+          onPressed: () => showAddDebtSheet(context),
+          child: const Text('Add a debt'),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         if (people.isEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 48, 0, 24),
-            child: Center(
-              child: Text(
-                'No open debts.\nSplit a bill, or add one below.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  height: 1.5,
-                ),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
+              'Nobody owes anybody. Split an expense or add a debt, and it '
+              'shows up here.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: cs.onSurfaceVariant,
               ),
             ),
           )
         else ...[
-          const FieldLabel('People'),
-          const SizedBox(height: 10),
-          ...people.map(
-            (p) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _PersonRow(balance: p, onTap: () => _openPerson(p.name)),
+          const SectionTitle('People'),
+          for (final person in people)
+            _PersonRow(
+              balance: person,
+              selected: isWide && _selectedPerson == person.name,
+              onTap: () => _openPerson(person.name),
             ),
-          ),
         ],
-        if (groups.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          const FieldLabel('Groups'),
-          const SizedBox(height: 10),
-          ...groups.map(
-            (g) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _GroupRow(
-                group: g,
-                waiting: ref.watch(sharedInboxProvider).forSpace(g.id).length,
-                onTap: () => showGroupSheet(context, g),
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => showNewGroupSheet(context),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-            ),
-            child: Center(
-              child: Text(
-                '+ New group',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                  color: cs.primary,
-                ),
-              ),
-            ),
-          ),
+        const SizedBox(height: 16),
+        SectionTitle(
+          'Groups',
+          action: 'New group',
+          onAction: () => showNewGroupSheet(context),
         ),
+        if (groups.isEmpty)
+          const _Hint('For a trip or a flat: everyone opens the same link.')
+        else
+          for (final group in groups)
+            _GroupRow(
+              group: group,
+              waiting: ref.watch(sharedInboxProvider).forSpace(group.id).length,
+              onTap: () => showGroupSheet(context, group),
+            ),
         // Cards sit with the rest of what you owe rather than in Expenses: a
         // bill has a balance and a due date, which is what this tab is about.
-        // The section shows even when empty — a feature that only appears once
-        // it is already set up is a feature nobody finds.
-        const SizedBox(height: 20),
-        const FieldLabel('Cards'),
-        const SizedBox(height: 10),
-        if (cards.isEmpty)
-          InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const ManagePaymentMethodsScreen(),
-              ),
-            ),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-              ),
-              child: Center(
-                child: Text(
-                  '+ Add a credit card',
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: cs.primary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        if (cards.isNotEmpty) ...[
-          ...cards.map(
-            (card) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _CardRow(
-                card: card,
-                outstanding: ref.watch(cardOutstandingProvider(card.method)),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => CardLedgerScreen(card: card),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-        const SizedBox(height: 10),
-        // Outside the empty check on purpose: this is the only add-a-debt
-        // entry point, and it used to live inside the `else`, so settling your
-        // last debt left no way to record another one. A FAB isn't the answer
-        // either — it would land on the bottom bar's centre button, and two
-        // violet circles doing different things read as a bug.
-        InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => showAddDebtSheet(context),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-            ),
-            child: Center(
-              child: Text(
-                '+ Add a debt',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                  color: cs.primary,
-                ),
-              ),
+        // The section shows even when empty, or nobody would find it.
+        const SizedBox(height: 16),
+        SectionTitle(
+          'Credit cards',
+          action: 'Add a card',
+          onAction: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ManagePaymentMethodsScreen(),
             ),
           ),
         ),
+        if (cards.isEmpty)
+          const _Hint('See what is due on a card, and when.')
+        else
+          for (final card in cards)
+            _CardRow(
+              card: card,
+              outstanding: ref.watch(cardOutstandingProvider(card.method)),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CardLedgerScreen(card: card),
+                ),
+              ),
+            ),
       ],
     );
 
@@ -248,7 +152,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                               padding: const EdgeInsets.all(24),
                               child: Center(
                                 child: Text(
-                                  'Select a person to see your ledger',
+                                  'Choose someone to see what is between you',
                                   style: theme.textTheme.bodyMedium?.copyWith(
                                     color: cs.onSurfaceVariant,
                                   ),
@@ -276,156 +180,192 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
   }
 }
 
-class _TotalBanner extends StatelessWidget {
-  final String label;
-  final double value;
-  final Color color;
+/// Both sides in one number: what would change hands if everyone settled up.
+class _Net extends StatelessWidget {
+  final double owed;
+  final double owe;
 
-  const _TotalBanner({
-    required this.label,
-    required this.value,
-    required this.color,
+  const _Net({required this.owed, required this.owe});
+
+  @override
+  Widget build(BuildContext context) {
+    final net = owed - owe;
+    final money = AppFormatters.formatCurrency;
+    return HeroBlock(
+      label: net.abs() < 0.01
+          ? 'All square'
+          : net > 0
+          ? 'People owe you'
+          : 'You owe',
+      value: money(net.abs()),
+      alert: net < -0.01,
+      caption: owed > 0 && owe > 0
+          ? '${money(owed)} coming to you, ${money(owe)} to pay'
+          : null,
+    );
+  }
+}
+
+class _Hint extends StatelessWidget {
+  final String text;
+
+  const _Hint(this.text);
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    ),
+  );
+}
+
+/// The shape every row on this screen shares.
+class _DebtRow extends StatelessWidget {
+  final Widget badge;
+  final String title;
+  final String? subtitle;
+  final Color? subtitleColor;
+  final Widget trailing;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _DebtRow({
+    required this.badge,
+    required this.title,
+    this.subtitle,
+    this.subtitleColor,
+    required this.trailing,
+    this.selected = false,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GlassCard(
-      padding: const EdgeInsets.all(14),
-      color: color.withValues(alpha: 0.08),
-      border: Border.all(color: color.withValues(alpha: 0.30)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 13,
-            ),
+    return Material(
+      color: selected ? AppTheme.surface : Colors.transparent,
+      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              badge,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color:
+                              subtitleColor ??
+                              theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              trailing,
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            AppFormatters.formatCurrency(value),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: color,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// An amount with a word under it for which way it goes.
+class _Amount extends StatelessWidget {
+  final double amount;
+  final String word;
+  final Color? color;
+
+  const _Amount(this.amount, this.word, {this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          AppFormatters.formatCurrency(amount),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+        Text(
+          word,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
 
 class _PersonRow extends StatelessWidget {
   final PersonBalance balance;
+  final bool selected;
   final VoidCallback onTap;
 
-  const _PersonRow({required this.balance, required this.onTap});
+  const _PersonRow({
+    required this.balance,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final calm = CalmColors.of(context);
     final net = balance.net;
     final settled = net.abs() < 0.01;
-    final color = settled
-        ? cs.onSurfaceVariant
-        : (net > 0 ? calm.positive : cs.error);
-    final initial = balance.name.trim().isEmpty
-        ? '?'
-        : balance.name.trim()[0].toUpperCase();
-
-    final subtitle = [
-      '${balance.openCount} ${balance.openCount == 1 ? 'item' : 'items'}',
-      if (balance.hasOverdue) 'overdue',
-    ].join(' · ');
-
-    return GlassCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: cs.surfaceContainerHighest.withValues(alpha: 0.6),
-            ),
-            child: Center(
-              child: Text(
-                initial,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  balance.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: balance.hasOverdue ? cs.error : cs.onSurfaceVariant,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                settled
-                    ? AppFormatters.formatCurrency(0)
-                    : AppFormatters.formatCurrency(net.abs()),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: color,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                settled ? 'settled' : (net > 0 ? 'owes you' : 'you owe'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        ],
+    final late = balance.late;
+    return _DebtRow(
+      badge: InitialBadge(balance.name),
+      title: balance.name,
+      subtitle: late == null
+          ? '${balance.openCount} '
+                '${AppFormatters.plural(balance.openCount, 'item', 'items')}'
+          : '$late ${AppFormatters.plural(late, 'day', 'days')} late',
+      subtitleColor: late == null ? null : calm.warning,
+      selected: selected,
+      trailing: _Amount(
+        net.abs(),
+        settled
+            ? 'even'
+            : net > 0
+            ? 'owes you'
+            : 'you owe',
+        color: settled
+            ? cs.onSurfaceVariant
+            : net > 0
+            ? calm.positive
+            : cs.error,
       ),
+      onTap: onTap,
     );
   }
 }
 
-/// A group in the people list. Its balances live on the shared page, so this
-/// only says how many people are in it and whether anything is waiting.
-/// A card's running balance. No person, no avatar — a card is a thing, so it
-/// gets the card glyph and the issuer's own name.
 class _CardRow extends StatelessWidget {
   final CardConfig card;
   final double outstanding;
@@ -439,83 +379,30 @@ class _CardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final calm = CalmColors.of(context);
+    final cs = Theme.of(context).colorScheme;
     final settled = outstanding.abs() < 0.01;
     final inCredit = outstanding < -0.005;
-
-    return GlassCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: cs.onSurfaceVariant.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Icon(
-              Icons.credit_card_outlined,
-              size: 19,
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  card.method,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  _due(context),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                    fontSize: 13.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                AppFormatters.formatCurrency(outstanding.abs()),
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: settled
-                      ? cs.onSurfaceVariant
-                      : inCredit
-                      ? calm.positive
-                      : cs.error,
-                ),
-              ),
-              Text(
-                settled
-                    ? 'nothing owed'
-                    : inCredit
-                    ? 'in credit'
-                    : 'outstanding',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        ],
+    return _DebtRow(
+      badge: RoundBadge(
+        icon: Icons.credit_card_rounded,
+        color: cs.onSurfaceVariant,
       ),
+      title: card.method,
+      subtitle: _due(context),
+      trailing: _Amount(
+        outstanding.abs(),
+        settled
+            ? 'nothing owed'
+            : inCredit
+            ? 'in credit'
+            : 'to pay',
+        color: settled
+            ? cs.onSurfaceVariant
+            : inCredit
+            ? CalmColors.of(context).positive
+            : null,
+      ),
+      onTap: onTap,
     );
   }
 
@@ -533,6 +420,8 @@ class _CardRow extends StatelessWidget {
   }
 }
 
+/// A group's balances live on its shared page, so this only says how many
+/// people are in it and whether anything is waiting.
 class _GroupRow extends StatelessWidget {
   final SharedGroup group;
   final int waiting;
@@ -546,53 +435,17 @@ class _GroupRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    return GlassCard(
-      padding: const EdgeInsets.all(14),
+    final cs = Theme.of(context).colorScheme;
+    final people = group.members.length;
+    return _DebtRow(
+      badge: RoundBadge(icon: Icons.group_rounded, color: cs.onSurfaceVariant),
+      title: group.title,
+      subtitle: waiting > 0
+          ? '$waiting waiting for you'
+          : '$people ${AppFormatters.plural(people, 'person', 'people')}',
+      subtitleColor: waiting > 0 ? CalmColors.of(context).warning : null,
+      trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
       onTap: onTap,
-      child: Row(
-        children: [
-          Icon(Icons.group_rounded, size: 18, color: cs.onSurfaceVariant),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  group.title,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  '${group.members.length} '
-                  '${group.members.length == 1 ? 'person' : 'people'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: cs.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (waiting > 0)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: cs.primary.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                '$waiting waiting',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: cs.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

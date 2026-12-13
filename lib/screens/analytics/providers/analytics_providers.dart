@@ -26,14 +26,14 @@ enum AnalyticsScope {
   String get label => switch (this) {
     AnalyticsScope.cycle => 'This cycle',
     AnalyticsScope.days30 => 'Last 30 days',
-    AnalyticsScope.months12 => '12M',
+    AnalyticsScope.months12 => 'Last 12 months',
   };
 
   /// Narrow screens can't fit the full labels side by side.
   String get shortLabel => switch (this) {
     AnalyticsScope.cycle => 'Cycle',
     AnalyticsScope.days30 => '30 days',
-    AnalyticsScope.months12 => '12M',
+    AnalyticsScope.months12 => 'Year',
   };
 }
 

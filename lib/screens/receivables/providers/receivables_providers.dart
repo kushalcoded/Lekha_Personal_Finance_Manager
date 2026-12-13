@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../models/debt/due_date.dart';
 import '../../../models/receivable/receivable_model.dart';
 import '../../../providers/storage/storage_providers.dart';
 
@@ -49,15 +50,12 @@ ReceivableStatus receivableStatus(Receivable receivable) {
     return ReceivableStatus.paid;
   }
 
-  final today = DateTime.now();
-  final dueDate = DateTime(
-    receivable.dueDate.year,
-    receivable.dueDate.month,
-    receivable.dueDate.day,
-  );
-  final todayOnly = DateTime(today.year, today.month, today.day);
-
-  if (dueDate.isBefore(todayOnly)) {
+  if (daysLate(
+        due: receivable.dueDate,
+        created: receivable.createdAt,
+        sourceExpenseId: receivable.sourceExpenseId,
+      ) !=
+      null) {
     return ReceivableStatus.overdue;
   }
   return ReceivableStatus.pending;

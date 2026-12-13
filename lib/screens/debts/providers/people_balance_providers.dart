@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../models/debt/due_date.dart';
 import '../../../models/payable/payable_model.dart';
 import '../../../models/receivable/receivable_model.dart';
 import '../../../providers/storage/storage_providers.dart';
@@ -34,7 +35,15 @@ class PersonLedgerItem {
     this.payable,
   });
 
-  bool get isOverdue => !settled && dueDate.isBefore(DateTime.now());
+  /// Null when it is settled, not yet due, or nobody ever set a date.
+  int? get late => settled
+      ? null
+      : daysLate(
+          due: dueDate,
+          created: receivable?.createdAt ?? payable?.createdAt ?? date,
+          sourceExpenseId:
+              receivable?.sourceExpenseId ?? payable?.sourceExpenseId,
+        );
 }
 
 /// Everything you and one person owe each other, netted.
@@ -53,7 +62,15 @@ class PersonBalance {
 
   /// Positive = they owe you, negative = you owe them.
   double get net => owedToYou - youOwe;
-  bool get hasOverdue => items.any((i) => i.isOverdue);
+
+  /// The longest anything here has been late.
+  int? get late => items
+      .map((i) => i.late)
+      .nonNulls
+      .fold<int?>(
+        null,
+        (most, days) => most == null || days > most ? days : most,
+      );
   int get openCount => items.where((i) => !i.settled).length;
 }
 

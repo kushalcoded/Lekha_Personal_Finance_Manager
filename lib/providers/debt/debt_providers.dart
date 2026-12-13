@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/debt/due_date.dart';
 import '../../models/debt/person_balance.dart';
 import '../../providers/budget/budget_providers.dart';
 import '../../utils/formatters/formatters.dart';
@@ -61,22 +62,21 @@ final overduePayablesCountProvider = Provider.family<int, String>((
   ref,
   userId,
 ) {
-  final payables = ref
+  return ref
       .watch(payablesProvider)
       .payables
-      .where((item) => item.userId == userId)
-      .toList();
-  final today = DateTime.now();
-  final todayOnly = DateTime(today.year, today.month, today.day);
-  return payables.where((payable) {
-    if (payable.remainingAmount <= 0) return false;
-    final due = DateTime(
-      payable.dueDate.year,
-      payable.dueDate.month,
-      payable.dueDate.day,
-    );
-    return due.isBefore(todayOnly);
-  }).length;
+      .where(
+        (p) =>
+            p.userId == userId &&
+            p.remainingAmount > 0 &&
+            daysLate(
+                  due: p.dueDate,
+                  created: p.createdAt,
+                  sourceExpenseId: p.sourceExpenseId,
+                ) !=
+                null,
+      )
+      .length;
 });
 
 final overdueDebtCountProvider = Provider.family<int, String>((ref, userId) {

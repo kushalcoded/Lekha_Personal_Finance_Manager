@@ -139,6 +139,40 @@ class CategoryBadge extends StatelessWidget {
   }
 }
 
+/// A person, by the first letter of their name.
+class InitialBadge extends StatelessWidget {
+  final String name;
+  final double size;
+
+  const InitialBadge(this.name, {super.key, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = name.trim();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppTheme.surface2,
+      ),
+      child: ExcludeSemantics(
+        child: Text(
+          // By character, not code unit: half an emoji is a crash.
+          trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase(),
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontSize: size * 0.4,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.text,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class RoundBadge extends StatelessWidget {
   final IconData icon;
   final Color color;

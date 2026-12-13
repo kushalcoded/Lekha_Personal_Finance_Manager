@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../models/debt/due_date.dart';
 import '../../../models/debt/person_balance.dart';
 import '../../../providers/debt/debt_providers.dart';
 import '../../../providers/storage/storage_providers.dart';
@@ -46,18 +47,15 @@ final debtOverdueStatsProvider = Provider.family<DebtOverdueStats, String>((
       .where((item) => item.userId == userId && item.remainingAmount > 0)
       .toList();
 
-  final today = DateTime.now();
-  final todayOnly = DateTime(today.year, today.month, today.day);
-
   double receivableTotal = 0.0;
   int receivableCount = 0;
   for (final receivable in receivables) {
-    final due = DateTime(
-      receivable.dueDate.year,
-      receivable.dueDate.month,
-      receivable.dueDate.day,
-    );
-    if (due.isBefore(todayOnly)) {
+    if (daysLate(
+          due: receivable.dueDate,
+          created: receivable.createdAt,
+          sourceExpenseId: receivable.sourceExpenseId,
+        ) !=
+        null) {
       receivableTotal += receivable.amount;
       receivableCount += 1;
     }
@@ -66,12 +64,12 @@ final debtOverdueStatsProvider = Provider.family<DebtOverdueStats, String>((
   double payableTotal = 0.0;
   int payableCount = 0;
   for (final payable in payables) {
-    final due = DateTime(
-      payable.dueDate.year,
-      payable.dueDate.month,
-      payable.dueDate.day,
-    );
-    if (due.isBefore(todayOnly)) {
+    if (daysLate(
+          due: payable.dueDate,
+          created: payable.createdAt,
+          sourceExpenseId: payable.sourceExpenseId,
+        ) !=
+        null) {
       payableTotal += payable.remainingAmount;
       payableCount += 1;
     }
