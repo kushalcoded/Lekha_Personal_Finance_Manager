@@ -182,7 +182,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   /// latest snapshot up (so this account's data is safe in its own cloud before
   /// any account switch), then re-key the data back to the local id so it stays
   /// visible in local mode, tagging which account it belongs to.
-  Future<void> logout() async {
+  ///
+  /// False when the account is still signed in afterwards.
+  Future<bool> logout() async {
     final userId = state.userId;
     state = state.copyWith(isLoading: true);
     try {
@@ -198,8 +200,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
       await _authService.logout();
       state = const AuthState(resolved: true);
+      return true;
     } catch (e) {
+      // Signing out happens on this device first and only then tells the
+      // server, so a failure with nobody signed in is one nobody needs to see.
+      if (!state.isAuthenticated) {
+        state = const AuthState(resolved: true);
+        return true;
+      }
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      return false;
     }
   }
 

@@ -71,11 +71,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // If shown as a pushed route, close once a session is live (as the home
-    // gate there's nothing to pop; the auth listener swaps the screen).
-    ref.listen(isAuthenticatedProvider, (prev, next) {
-      if (next && mounted) Navigator.of(context).maybePop(true);
-    });
     final isWide = MediaQuery.sizeOf(context).width >= kWideBreakpoint;
 
     return Scaffold(

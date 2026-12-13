@@ -130,12 +130,7 @@ class SettingsScreen extends ConsumerWidget {
                               icon: Icons.person_rounded,
                               title: 'Signed in',
                               subtitle: ref.watch(currentUserEmailProvider),
-                              trailing: _PillButton(
-                                label: 'Sign out',
-                                onTap: () => ref
-                                    .read(authStateProvider.notifier)
-                                    .logout(),
-                              ),
+                              trailing: const _SignOutButton(),
                             ),
                             _SettingRow(
                               icon: Icons.badge_rounded,
@@ -1187,9 +1182,29 @@ class _SettingRow extends StatelessWidget {
 }
 
 /// Small bordered violet pill button (Reset / Restore).
+/// Signing out first saves the latest changes to the account, which takes a
+/// moment on a slow connection, so it says so and cannot be pressed twice.
+class _SignOutButton extends ConsumerWidget {
+  const _SignOutButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final busy = ref.watch(authStateProvider.select((s) => s.isLoading));
+    return _PillButton(
+      label: busy ? 'Signing out…' : 'Sign out',
+      onTap: busy
+          ? null
+          : () async {
+              final done = await ref.read(authStateProvider.notifier).logout();
+              if (!done) showNotice("Couldn't sign you out. Try again.");
+            },
+    );
+  }
+}
+
 class _PillButton extends StatelessWidget {
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _PillButton({required this.label, required this.onTap});
 

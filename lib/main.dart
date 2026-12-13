@@ -371,6 +371,9 @@ class MyApp extends ConsumerWidget {
           });
         }
       } else if (!next.isAuthenticated && was) {
+        // Whatever was open (Settings, for one) sits on top of the sign-in
+        // page and would hide it, so signing out looked like it did nothing.
+        navigatorKey.currentState?.popUntil((route) => route.isFirst);
         Future.microtask(() => _reloadStores(ref, localUserId));
       }
     });
