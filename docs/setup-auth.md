@@ -1,6 +1,6 @@
 # Auth setup (Supabase + Google)
 
-> **Starting a new project?** Run [`supabase/setup.sql`](supabase/setup.sql)
+> **Starting a new project?** Run [`supabase/setup.sql`](../supabase/setup.sql)
 > once in the SQL editor. It creates every table, policy and function the app
 > needs and replaces the SQL blocks further down, which are kept for their
 > explanations. Check the project is empty first: one Supabase account can hold

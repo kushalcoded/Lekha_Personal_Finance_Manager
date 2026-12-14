@@ -33,7 +33,7 @@ app bundle and is public, so an `anon` grant is a grant to the internet.
 
 ## 1. Create the tables (SQL Editor)
 
-> Use [`supabase/setup.sql`](supabase/setup.sql) instead of the block below. It
+> Use [`supabase/setup.sql`](../supabase/setup.sql) instead of the block below. It
 > is stricter in two ways that matter: rows can only be attached to a space and
 > person you own, and the app cannot read PIN hashes. The `revoke select` at the
 > end of this block does nothing while a table-wide grant exists.

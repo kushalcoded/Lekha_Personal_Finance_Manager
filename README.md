@@ -1,137 +1,115 @@
-# Lekha — money & debt tracker
+<div align="center">
 
-**Lekha** (लेखा — "ledger") is a personal finance app for **Android and the
-web** (installable on iPhone as a PWA). It auto-captures spends from your bank
-SMS, tracks who owes whom, splits bills, and keeps every device in sync
-through one account — all wrapped in a calm, dark, single-purpose interface.
+<img src="assets/icon/app_icon.png" width="88" alt="Lekha app icon">
 
-> One sign-in (Google or email), every device in sync.
+# Lekha
 
-**▶ Try it now:** https://lekhamoney.app/
+**Know what's left to spend.**
+A money and debt tracker for the web, iPhone and Android.
 
-<!-- Add screenshots here: docs/screenshots/*.png -->
+[![Deploy](https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/actions/workflows/deploy-web.yml)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-027DFD?logo=flutter&logoColor=white)](https://flutter.dev)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5CC995)](LICENSE)
 
----
+[**Open the app**](https://lekhamoney.app/) · [Features](#features) · [Run it yourself](#run-it-yourself)
 
-## Why
+</div>
 
-Most expense apps make data entry a chore and treat your transactions as their
-product. Lekha does the tedious data entry **for** you (bank/UPI SMS → parsed
-expense) and your account exists for exactly one reason: backing up and
-syncing **your** data across **your** devices.
+![Lekha's front page](docs/screenshots/front-page.png)
+
+Lekha (लेखा, "ledger") tracks what you spend, what is left until payday, and who
+owes whom. Payments arrive on their own from your bank's alerts, so there is
+little to type, and everything works offline.
+
+| Home | To review | Insights |
+|:---:|:---:|:---:|
+| ![What is left to spend](docs/screenshots/home.png) | ![Payments waiting for a category](docs/screenshots/review.png) | ![Where the money went](docs/screenshots/insights.png) |
+
+<sub>Sample data.</sub>
 
 ## Features
 
-- **Always in sync** — your account mirrors everything across devices; reads
-  and writes hit on-device storage, so the UI stays instant even on a flaky
-  connection.
-- **Salary-cycle budgeting** — separate salary and budget per cycle; a manual
-  reset archives the finished cycle into a frozen history snapshot.
-- **Payments find themselves** — from your **bank's emails**, on any device and
-  for any bank in the world, or from **bank SMS** on Android. Each one lands as a
-  *pending* card you confirm, dismiss, or merge. Email setup is in the app under
-  Settings → Bank emails.
-- **Debts done right** — receivables & payables collapsed into a **per-person net
-  balance**, with **partial settlements** and gentle, **AI-drafted reminders**
-  (English / Hinglish / Hindi) shareable over WhatsApp or SMS.
-- **Bill splitting** — split an expense across people; each share aggregates into
-  that person's running balance (grouped, not duplicated).
-- **Analytics** — spending charts plus optional AI insight cards.
-- **Voice & widget quick-add** — add an expense by speaking, or from a
-  home-screen widget.
-- **Backup** — export/import the entire app state as a single JSON file.
-- **Cross-device sync** — Supabase email + Google sign-in; the whole account
-  syncs as one snapshot, pushed ~10s after every edit. Sign-out keeps your
-  data on the device.
-
-## Tech stack
-
-Flutter · Riverpod · Hive · fl_chart · Supabase (auth + Postgres) ·
-Google Gemini API · speech_to_text · home_widget · Kotlin (SMS receiver)
-
-## Architecture highlights
-
-- **Cloud-synced with a local cache** — the app reads and writes on-device
-  Hive storage for an instant UI; the account snapshot keeps devices mirrored.
-- **Snapshot sync** — the whole account travels as one JSON snapshot per user
-  (simple, lossless, last-write-wins) instead of brittle per-table sync.
-- **Native SMS bridge** — a Kotlin `BroadcastReceiver` queues incoming SMS;
-  Dart drains the queue over a `MethodChannel` and parses debits AI-first, with
-  amount+time de-duplication.
-- **Typed Hive storage** with backwards-compatible migrations.
+- **Payments find their own way in.** Connect Gmail, and Lekha reads your bank's
+  payment alerts, from any bank and in any currency. You confirm each one with a
+  tap. On Android it can read bank SMS instead.
+- **Budgets that follow your salary.** A cycle starts when you are paid, not on
+  the 1st, and past cycles are kept as they were.
+- **One balance per person.** Split a bill, settle part of it, and share a page
+  that friends can open without an account.
+- **Answers about your own money.** Charts, short summaries, and a chat you can
+  ask in plain words.
+- **52 currencies**, recurring bills, credit cards, voice entry, and export to
+  CSV, PDF or a full backup file.
+- **Offline first.** Everything is read and written on the device, then synced.
 
 ## Install
 
-### Web / iPhone (PWA)
+| | |
+|---|---|
+| **iPhone** | Open [lekhamoney.app](https://lekhamoney.app/) in Safari, then **Share → Add to Home Screen** |
+| **Computer** | Open [lekhamoney.app](https://lekhamoney.app/) in any browser |
+| **Android** | Use the web app for now. A new Android app is being prepared; the ones under Releases no longer connect |
 
-Open **https://lekhamoney.app/** — on
-iPhone, use Safari → Share → **Add to Home Screen** for a full-screen app.
-Sign in on iOS so your data is backed by cloud sync (Safari can evict local
-browser storage for long-unused sites).
+## How it is built
 
-### Android
-
-A new Android app is on its way. The one on the releases page talks to a server
-that no longer exists, so use the web app for now.
-
-## Getting started (build from source)
-
-### Prerequisites
-- Flutter SDK (Dart 3.x)
-- An Android device or emulator
-
-### Run
-```bash
-git clone https://github.com/kushalcoded/Lekha_Personal_Finance_Manager.git
-cd Lekha_Personal_Finance_Manager
-cp .env.example .env      # add your Supabase keys (required for sign-in)
-flutter pub get
-flutter run
-```
-
-### Configuration (`.env`)
-
-| Key | Enables |
-|-----|---------|
-| `SUPABASE_URL` / `SUPABASE_ANON_KEY` | auth, cross-device sync, AI features |
-
-AI (SMS parsing, insights, debt reminders) runs through a JWT-verified
-`gemini-proxy` Edge Function, so the Gemini key lives server-side and never
-ships in the app. Backend setup (Google OAuth, sync table, RLS, AI proxy) is
-documented in [`SETUP_AUTH.md`](SETUP_AUTH.md).
-
-> `.env` is git-ignored — never commit real keys.
-
-## Project layout
+| Part | What it uses |
+|---|---|
+| App | Flutter, Riverpod |
+| On the device | Hive |
+| Server | Supabase: sign-in, Postgres with row-level security, Edge Functions |
+| AI | Google Gemini, behind an Edge Function so the key never ships in the app |
+| Delivery | GitHub Actions and GitHub Pages; every push to `main` is tested, then deployed |
 
 ```
 lib/
-  models/        Hive + domain models
-  providers/     Riverpod state (auth, storage, sms, sync, ai)
-  screens/       feature UIs (expenses, debts, analytics, settings, auth …)
-  services/      storage (Hive), sync (Supabase), gemini, auth
-  widgets/       shared UI (glass cards, form bits)
-android/app/src/main/kotlin/…  SMS receiver + home-widget provider
+  models/       what is stored
+  providers/    state: sign-in, storage, sync, detected payments, AI
+  screens/      one folder per screen
+  services/     storage, sync, sign-in, export
+  widgets/      pieces shared between screens
+android/        SMS receiver and home-screen widget (Kotlin)
+supabase/       database setup, Edge Functions, emails
+web/s/          the page friends open from a shared link
+test/           logic tests, and pictures of every main screen
 ```
 
-## Scope & limitations
+## Run it yourself
 
-- **Dark-only** — by design.
-- Cloud sync is **whole-snapshot last-write-wins**: ideal for one person across
-  a couple of devices used one at a time.
+You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) and a
+free [Supabase](https://supabase.com) project.
 
-## Roadmap
+```bash
+git clone https://github.com/kushalcoded/Lekha_Personal_Finance_Manager.git
+cd Lekha_Personal_Finance_Manager
+cp .env.example .env    # then add your Supabase address and public key
+flutter pub get
+flutter run -d chrome
+```
 
-- [ ] Broader widget/provider test coverage
-- [ ] Screenshots + a short demo GIF
-- [ ] Per-record sync merge (only if concurrent multi-device editing needs it)
+Run [`supabase/setup.sql`](supabase/setup.sql) in your project to create the
+tables. The rest is in the guides:
+
+- [Sign-in, sync and AI](docs/setup-auth.md)
+- [Shared pages](docs/setup-sharing.md)
+- [Database backups](docs/setup-backups.md)
+
+### Tests
+
+```bash
+flutter analyze
+flutter test --exclude-tags design
+```
 
 ## Contributing
 
-Issues and PRs welcome. Please run `flutter analyze` and `flutter test` before
-opening a PR, and keep changes focused. For larger features, open an issue to
-discuss first.
+Issues and pull requests are welcome. Please run both commands above first, and
+open an issue before starting anything large.
+
+## Credits
+
+Made by [Kushal Girdhar](https://github.com/kushalcoded), with assistance from
+Claude, Anthropic's AI model.
 
 ## License
 
-[MIT](LICENSE) © 2026 Kushal Girdhar
+[MIT](LICENSE)

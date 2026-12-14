@@ -10,7 +10,7 @@ refuses to run in a public one.
 
 1. On GitHub, make a new repository called `lekha-backups`. Choose **Private**.
 2. Add a file called `.github/workflows/backup.yml` and paste in everything from
-   [`tools/db-backup/backup.yml`](tools/db-backup/backup.yml).
+   [`tools/db-backup/backup.yml`](../tools/db-backup/backup.yml).
 3. In Supabase, press **Connect** at the top, then **Direct**, then **Session
    pooler**, and copy the connection string. It starts with `postgresql://`. Put
    your database password in place of `[YOUR-DATABASE-PASSWORD]`, brackets
@@ -32,7 +32,7 @@ the new project's own Session pooler address:
 pg_restore --no-owner --data-only --dbname "postgresql://..." lekha.dump
 ```
 
-Run [`supabase/setup.sql`](supabase/setup.sql) there first. It makes the tables;
+Run [`supabase/setup.sql`](../supabase/setup.sql) there first. It makes the tables;
 the copy fills them.
 
 GitHub turns scheduled workflows off after 60 days without a commit in the

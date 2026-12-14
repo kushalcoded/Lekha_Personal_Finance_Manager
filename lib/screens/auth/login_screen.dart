@@ -34,7 +34,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// Codes need a real email sender: Supabase's own only reaches the project's
-  /// team. Offered once one is set up (see SETUP_AUTH.md).
+  /// team. Offered once one is set up (see docs/setup-auth.md).
   static bool get _emailWorks => dotenv.env['EMAIL_SIGN_IN'] == 'true';
 
   /// The code being waited for, on this device only. A phone often drops the

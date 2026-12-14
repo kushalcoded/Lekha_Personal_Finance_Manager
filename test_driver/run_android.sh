@@ -20,7 +20,7 @@ adb="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"
 "$adb" -s "$device" shell pm clear app.lekhamoney >/dev/null 2>&1 || true
 
 # Norton's SSL scanning stops Gradle downloading the debug engine; a verified
-# local copy lives here (see CONTEXT.md).
+# local copy lives here.
 mirror="$(cygpath -m "$USERPROFILE")/flutter_mirror"
 [ -d "$mirror" ] && export FLUTTER_STORAGE_BASE_URL="file:///$mirror"
 

@@ -1,7 +1,7 @@
 # A full copy of the Lekha database, every Sunday, kept for 90 days.
 #
 # This belongs in a PRIVATE repository, never in Lekha's own: that one is
-# public, and so is everything its workflows save. See SETUP_BACKUPS.md.
+# public, and so is everything its workflows save. See docs/setup-backups.md.
 name: Back up Lekha
 
 on:

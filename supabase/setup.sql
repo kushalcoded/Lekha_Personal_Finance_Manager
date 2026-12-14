@@ -4,7 +4,7 @@
 -- before it is recreated. The editor runs the whole file as one transaction,
 -- so either all of it lands or none of it does.
 --
--- This replaces the SQL scattered through SETUP_AUTH.md, SETUP_SHARE.md and
+-- This replaces the SQL scattered through docs/setup-auth.md, docs/setup-sharing.md and
 -- app_errors.sql. Two things are stricter here than they were there:
 --
 --   * A share row must belong to the same owner as the space and person it

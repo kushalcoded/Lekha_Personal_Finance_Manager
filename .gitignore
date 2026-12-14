@@ -56,5 +56,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Project notes for Claude, deliberately local-only
+# Working notes, kept on this computer only
 MEMORY.md
+CONTEXT.md
+PROGRESS.md

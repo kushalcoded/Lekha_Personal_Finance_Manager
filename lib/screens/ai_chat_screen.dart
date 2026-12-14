@@ -108,7 +108,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   padding: const EdgeInsets.all(16),
                   child: _AiBanner(
                     text:
-                        'AI is unavailable. Sign in and make sure the gemini-proxy function is deployed (see SETUP_AUTH.md).',
+                        'AI is unavailable. Sign in and make sure the gemini-proxy function is deployed (see docs/setup-auth.md).',
                   ),
                 ),
               if (chat.error != null)

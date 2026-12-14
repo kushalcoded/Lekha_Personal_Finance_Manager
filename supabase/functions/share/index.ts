@@ -268,7 +268,7 @@ function simplify(
 /** What the page renders.
  *
  * Pairwise: no arithmetic happens here at all. The owner's app computes the
- * balance and this only echoes it — see owner_net's comment in SETUP_SHARE.md.
+ * balance and this only echoes it — see owner_net's comment in docs/setup-sharing.md.
  * Pending rows come back with their status so the page can keep them out of
  * the headline and say why.
  *
