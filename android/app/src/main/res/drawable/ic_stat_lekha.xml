@@ -1,5 +1,5 @@
-<!-- Status-bar icon for detection notifications. Android masks it to a
-     silhouette, so this is a solid receipt shape with no interior detail. -->
+<!-- Status-bar icon for every notification. Android uses only its shape, in
+     white. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,5 +7,8 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M5,2 H19 V20 L16,22 L13,20 L10,22 L7,20 L5,22 Z" />
+        android:pathData="M1,4.4h22v1.7H1z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M22.75,4.98L17.57,4.98L17.57,7.86Q19.25,8.37 20.25,9.82Q21.24,11.28 21.24,13.6Q21.24,15.93 20.06,17.58Q18.89,19.23 16.31,19.23Q14.72,19.23 13.82,18.39L14.1,18Q14.52,18.31 15.08,18.31Q16.17,18.31 16.69,17.3Q17.21,16.29 17.21,13.74Q17.21,8.17 15.44,8.17Q13.82,8.17 13.82,13.46L13.82,15.26L10.18,15.26L10.18,13.46Q10.18,8.17 8.56,8.17Q6.79,8.17 6.79,13.74Q6.79,16.29 7.31,17.3Q7.83,18.31 8.92,18.31Q9.48,18.31 9.9,18L10.18,18.39Q9.28,19.23 7.69,19.23Q5.11,19.23 3.94,17.58Q2.76,15.93 2.76,13.34Q2.76,10.75 4.27,9.18Q5.78,7.61 8.32,7.61Q10.85,7.61 12,9.52Q12.64,8.45 13.74,7.98L13.74,4.98L1.25,4.98L1.25,4.42L22.75,4.42L22.75,4.98Z" />
 </vector>
