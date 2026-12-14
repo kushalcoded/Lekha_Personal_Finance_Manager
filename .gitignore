@@ -60,3 +60,4 @@ app.*.map.json
 MEMORY.md
 CONTEXT.md
 PROGRESS.md
+.claude/
