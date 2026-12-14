@@ -17,11 +17,12 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Refuse to run anywhere public
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Asked without signing in, GitHub admits only to public ones.
-          if curl --silent --fail --output /dev/null \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY"; then
-            echo "::error::Make this repository private first."
+          # Only a clear "true" counts: no answer is not the same as private.
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "::error::Could not confirm this repository is private."
             exit 1
           fi
 
@@ -30,13 +31,39 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
           [ -n "$DATABASE_URL" ] || { echo "::error::Add the DATABASE_URL secret."; exit 1; }
+          # Checked here because pg_dump's own error would print part of it.
+          if ! printf %s "$DATABASE_URL" |
+            grep -Eq '^postgres(ql)?://[^:@/]+:[A-Za-z0-9_.~%-]+@[a-z0-9.-]+:[0-9]+/[a-z]+$'; then
+            echo "::error::DATABASE_URL is not a full address, or its password has symbols. Use letters and numbers only."
+            exit 1
+          fi
           docker run --rm -e DATABASE_URL -v "$PWD:/out" postgres:17 \
             sh -c 'pg_dump "$DATABASE_URL" --format=custom --no-owner \
               --schema=public --schema=auth --file=/out/lekha.dump'
-          # An empty or cut-off copy has to fail loudly, not sit there looking
-          # like a backup.
-          docker run --rm -v "$PWD:/out" postgres:17 pg_restore --list /out/lekha.dump \
-            | grep -q "TABLE DATA public user_backups"
+
+      # A copy nobody has restored is only a hope. Every run loads it into a
+      # throwaway database, and fails if it will not load or holds no accounts.
+      - name: Restore it, to prove it works
+        run: |
+          docker run -d --name check -e POSTGRES_PASSWORD=throwaway \
+            -v "$PWD:/in" postgres:17 >/dev/null
+          for i in $(seq 30); do
+            docker exec check pg_isready -h localhost -U postgres -q && break
+            sleep 1
+          done
+          # The access rules name these, and they come with Supabase.
+          docker exec check psql -U postgres -q -v ON_ERROR_STOP=1 \
+            -c 'drop schema public; create schema extensions;' \
+            -c 'create extension pgcrypto schema extensions;' \
+            -c 'create extension "uuid-ossp" schema extensions;' \
+            -c 'create role anon; create role authenticated; create role service_role;'
+          docker exec check pg_restore -U postgres -d postgres \
+            --no-owner --no-privileges --exit-on-error /in/lekha.dump
+          count() { docker exec check psql -U postgres -Atc "select count(*) from $1"; }
+          people=$(count auth.users)
+          saved=$(count public.user_backups)
+          echo "Restored: $people accounts, $saved saved copies of the app's data."
+          [ "$people" -gt 0 ] && [ "$saved" -gt 0 ]
 
       - uses: actions/upload-artifact@v4
         with:
