@@ -48,7 +48,7 @@ little to type, and everything works offline.
 |---|---|
 | **iPhone** | Open [lekhamoney.app](https://lekhamoney.app/) in Safari, then **Share → Add to Home Screen** |
 | **Computer** | Open [lekhamoney.app](https://lekhamoney.app/) in any browser |
-| **Android** | Use the web app for now. A new Android app is being prepared; the ones under Releases no longer connect |
+| **Android** | Download the `.apk` from the [latest release](https://github.com/kushalcoded/Lekha_Personal_Finance_Manager/releases/latest) and open it. Versions before 2.2.0 no longer connect |
 
 ## How it is built
 

@@ -154,12 +154,19 @@ class _Header extends StatelessWidget {
           IconButton(
             tooltip: 'Ask about your money',
             icon: const Icon(AppIcons.messageCircleMore),
+            // The last one lines up with the cards below it.
+            alignment: isWide ? Alignment.centerRight : Alignment.center,
+            padding: isWide
+                ? const EdgeInsets.symmetric(vertical: 8)
+                : const EdgeInsets.all(8),
             onPressed: () => open(const AiChatScreen()),
           ),
           if (!isWide)
             IconButton(
               tooltip: 'Settings',
               icon: const Icon(AppIcons.settings),
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.symmetric(vertical: 8),
               onPressed: () => open(const SettingsScreen()),
             ),
         ],

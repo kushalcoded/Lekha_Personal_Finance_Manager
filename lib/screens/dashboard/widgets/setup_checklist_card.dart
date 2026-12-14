@@ -173,6 +173,7 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
+                style: flushTextButton,
                 onPressed: () async {
                   await _setFlag(_dismissedKey);
                   if (mounted) setState(() {});
