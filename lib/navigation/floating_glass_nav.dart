@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../core/constants/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../../core/navigation/navigation_models.dart';
 import '../../core/navigation/navigation_provider.dart';
@@ -177,7 +178,7 @@ class _CompactRail extends ConsumerWidget {
                 tooltip: 'Expand sidebar',
                 iconSize: 20,
                 icon: Icon(
-                  Icons.keyboard_double_arrow_right_rounded,
+                  AppIcons.chevronsRight,
                   color: colorScheme.onSurfaceVariant,
                 ),
                 onPressed: onExpand,
@@ -208,7 +209,7 @@ class _CompactRail extends ConsumerWidget {
             IconButton(
               tooltip: 'Settings',
               icon: Icon(
-                Icons.settings_rounded,
+                AppIcons.settings,
                 color: colorScheme.onSurfaceVariant,
               ),
               onPressed: () => Navigator.of(context).push(
@@ -279,7 +280,7 @@ class _LabeledSidebar extends ConsumerWidget {
                     ),
                     iconSize: 18,
                     icon: Icon(
-                      Icons.keyboard_double_arrow_left_rounded,
+                      AppIcons.chevronsLeft,
                       color: cs.onSurfaceVariant,
                     ),
                     onPressed: onCollapse,
@@ -378,7 +379,7 @@ class _LabeledSidebar extends ConsumerWidget {
                       ),
                     ),
                     Icon(
-                      Icons.settings_outlined,
+                      AppIcons.settings,
                       size: 16,
                       color: cs.onSurfaceVariant,
                     ),
@@ -542,7 +543,7 @@ class _AddButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Icon(
-            Icons.add_rounded,
+            AppIcons.plus,
             color: colorScheme.onPrimary,
             size: size * 0.47,
           ),

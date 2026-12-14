@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/constants/category_styles.dart';
 import '../../theme/app_theme.dart';
 
@@ -41,7 +42,7 @@ class HeroBlock extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+          padding: AppTheme.blockPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -203,6 +204,43 @@ class RoundBadge extends StatelessWidget {
   );
 }
 
+/// A row's highlight reaches a little past the row itself, so what is in the
+/// row can stay lined up with the headings above it.
+class RowHighlight extends StatelessWidget {
+  final bool selected;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const RowHighlight({
+    super.key,
+    this.selected = false,
+    this.onTap,
+    required this.child,
+  });
+
+  static const double _reach = 8;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Positioned(
+        left: -_reach,
+        right: -_reach,
+        top: 0,
+        bottom: 0,
+        child: Material(
+          color: selected ? AppTheme.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(onTap: onTap),
+        ),
+      ),
+      child,
+    ],
+  );
+}
+
 /// A block that opens something: icon, two lines, and where it leads.
 class LinkBlock extends StatelessWidget {
   final IconData icon;
@@ -231,7 +269,10 @@ class LinkBlock extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.iconInset,
+            vertical: 12,
+          ),
           child: Row(
             children: [
               RoundBadge(icon: icon, color: color),
@@ -250,7 +291,7 @@ class LinkBlock extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: muted),
+              Icon(AppIcons.chevronRight, color: muted),
             ],
           ),
         ),

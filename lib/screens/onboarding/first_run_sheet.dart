@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../providers/payment/payment_method_providers.dart';
 import '../../services/storage/hive_service.dart' show kLocalPrefsBox;
@@ -187,7 +188,7 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
             onTap: () => pickSalaryDay(context, ref),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: AppTheme.surface2,
                 borderRadius: BorderRadius.circular(12),
@@ -206,11 +207,7 @@ class _FirstRunFormState extends ConsumerState<FirstRunForm> {
                       ),
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: cs.outline,
-                  ),
+                  Icon(AppIcons.chevronRight, size: 18, color: cs.outline),
                 ],
               ),
             ),
@@ -294,7 +291,17 @@ class _AmountField extends StatelessWidget {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       decoration: InputDecoration(
-        prefixText: '${AppFormatters.symbol} ',
+        // Not prefixText: that hides until the field is used, and leaves a gap.
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 16, right: 6),
+          child: Text(
+            AppFormatters.symbol,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(),
         hintText: hint,
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,

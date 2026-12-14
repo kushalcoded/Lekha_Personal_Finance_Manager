@@ -1,3 +1,4 @@
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -245,11 +246,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.calendar_view_month_rounded,
-              size: 18,
-              color: cs.primary,
-            ),
+            Icon(AppIcons.calendarDays, size: 18, color: cs.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -277,7 +274,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
               ),
             ),
             Icon(
-              active ? Icons.edit_rounded : Icons.chevron_right_rounded,
+              active ? AppIcons.pencil : AppIcons.chevronRight,
               size: 18,
               color: cs.onSurfaceVariant,
             ),
@@ -322,7 +319,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
         ),
         child: Row(
           children: [
-            Icon(Icons.call_split_rounded, size: 18, color: cs.primary),
+            Icon(AppIcons.split, size: 18, color: cs.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -357,7 +354,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
         ),
         child: Row(
           children: [
-            Icon(Icons.call_split_rounded, size: 18, color: cs.primary),
+            Icon(AppIcons.split, size: 18, color: cs.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -389,7 +386,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
               ),
             ),
             Icon(
-              active ? Icons.edit_rounded : Icons.chevron_right_rounded,
+              active ? AppIcons.pencil : AppIcons.chevronRight,
               size: 18,
               color: cs.onSurfaceVariant,
             ),
@@ -575,7 +572,7 @@ class _EditExpenseFormState extends ConsumerState<EditExpenseForm> {
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(AppIcons.x),
                         tooltip: 'Close',
                       ),
                     ],

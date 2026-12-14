@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../models/category/category_kinds.dart';
 import '../../models/category/expense_category.dart';
 import '../../providers/cycle/cycle_providers.dart';
@@ -322,7 +323,7 @@ List<SmartFinancialInsight> _buildInsights({
       const SmartFinancialInsight(
         title: 'Set a monthly budget',
         message: 'Add a budget to unlock spending risk and savings estimates.',
-        icon: Icons.flag_rounded,
+        icon: AppIcons.target,
         severity: InsightSeverity.info,
       ),
     );
@@ -334,7 +335,7 @@ List<SmartFinancialInsight> _buildInsights({
       const SmartFinancialInsight(
         title: "You're likely to exceed your budget",
         message: 'Projected spending is above your monthly budget.',
-        icon: Icons.warning_amber_rounded,
+        icon: AppIcons.triangleAlert,
         severity: InsightSeverity.danger,
       ),
     );
@@ -343,7 +344,7 @@ List<SmartFinancialInsight> _buildInsights({
       const SmartFinancialInsight(
         title: 'Spending is healthy this month',
         message: 'Your current pace is tracking within budget.',
-        icon: Icons.check_circle_rounded,
+        icon: AppIcons.circleCheck,
         severity: InsightSeverity.healthy,
       ),
     );
@@ -352,7 +353,7 @@ List<SmartFinancialInsight> _buildInsights({
       const SmartFinancialInsight(
         title: 'Spending needs attention',
         message: 'Your current pace is close to the monthly limit.',
-        icon: Icons.trending_up_rounded,
+        icon: AppIcons.trendingUp,
         severity: InsightSeverity.warning,
       ),
     );
@@ -363,7 +364,7 @@ List<SmartFinancialInsight> _buildInsights({
       SmartFinancialInsight(
         title: '$highestCategory is your top category',
         message: 'This category is driving the most spend this month.',
-        icon: Icons.category_rounded,
+        icon: AppIcons.shapes,
         severity: InsightSeverity.info,
       ),
     );
@@ -374,7 +375,7 @@ List<SmartFinancialInsight> _buildInsights({
       const SmartFinancialInsight(
         title: 'Weekly spend is running hot',
         message: 'You spent more this week than your budget pace allows.',
-        icon: Icons.local_fire_department_rounded,
+        icon: AppIcons.flame,
         severity: InsightSeverity.warning,
       ),
     );

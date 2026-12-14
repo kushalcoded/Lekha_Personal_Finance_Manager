@@ -1,3 +1,4 @@
+import '../../core/constants/app_icons.dart';
 import '../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -83,7 +84,7 @@ class PersonLedgerScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Share this page',
-            icon: const Icon(Icons.link_rounded),
+            icon: const Icon(AppIcons.link),
             onPressed: () => _shareLedger(context, ref),
           ),
         ],
@@ -172,7 +173,7 @@ class PersonLedgerScreen extends ConsumerWidget {
               ),
             ),
             if (net > 0) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
@@ -597,14 +598,14 @@ class _ReminderPreviewDialogState extends State<_ReminderPreviewDialog> {
               foregroundColor: cs.onSurface,
               side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
             ),
-            icon: const Icon(Icons.refresh_rounded, size: 18),
+            icon: const Icon(AppIcons.refreshCw, size: 18),
             label: const Text('Regenerate'),
           ),
         FilledButton.icon(
           onPressed: _loading
               ? null
               : () => Navigator.of(context).pop(_controller.text),
-          icon: const Icon(Icons.share_rounded, size: 18),
+          icon: const Icon(AppIcons.share2, size: 18),
           label: const Text('Share'),
         ),
       ],
@@ -648,7 +649,7 @@ class _LedgerRowState extends State<_LedgerRow> {
               onPressed: (_) => widget.onSettle(),
               backgroundColor: calm.positive,
               foregroundColor: Colors.white,
-              icon: Icons.check_rounded,
+              icon: AppIcons.check,
               label: item.isReceivable ? 'Received' : 'Settle',
               borderRadius: BorderRadius.circular(16),
             ),
@@ -658,7 +659,10 @@ class _LedgerRowState extends State<_LedgerRow> {
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
           child: GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.blockInset,
+              vertical: 12,
+            ),
             child: Opacity(
               opacity: item.settled ? 0.45 : 1,
               child: Row(
@@ -715,7 +719,7 @@ class _LedgerRowState extends State<_LedgerRow> {
                       onPressed: widget.onSettle,
                       tooltip: item.isReceivable ? 'Mark received' : 'Settle',
                       icon: Icon(
-                        Icons.check_circle_outline_rounded,
+                        AppIcons.circleCheck,
                         size: 19,
                         color: cs.onSurfaceVariant,
                       ),
@@ -803,13 +807,13 @@ class _ShareLinkDialog extends StatelessWidget {
             foregroundColor: cs.onSurface,
             side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
           ),
-          icon: const Icon(Icons.copy_rounded, size: 18),
+          icon: const Icon(AppIcons.copy, size: 18),
           label: const Text('Copy'),
         ),
         FilledButton.icon(
           onPressed: () =>
               SharePlus.instance.share(ShareParams(text: _message)),
-          icon: const Icon(Icons.share_rounded, size: 18),
+          icon: const Icon(AppIcons.share2, size: 18),
           label: const Text('Share'),
         ),
       ],

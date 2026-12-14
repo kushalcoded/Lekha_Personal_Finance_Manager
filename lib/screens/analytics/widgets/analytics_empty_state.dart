@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
+
 class AnalyticsEmptyState extends StatelessWidget {
   final String title;
   final String message;
@@ -9,7 +11,7 @@ class AnalyticsEmptyState extends StatelessWidget {
     super.key,
     required this.title,
     required this.message,
-    this.icon = Icons.insights_rounded,
+    this.icon = AppIcons.chartPie,
   });
 
   @override

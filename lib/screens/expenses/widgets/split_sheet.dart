@@ -1,3 +1,4 @@
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -243,7 +244,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                 for (final g in groups)
                   ChoicePill(
                     label: g.title,
-                    icon: Icons.groups_rounded,
+                    icon: AppIcons.usersRound,
                     selected: g.id == _groupId,
                     onTap: () => _toggleGroup(g),
                   ),
@@ -288,9 +289,9 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             onSubmitted: _addPerson,
             decoration: InputDecoration(
               hintText: 'Add a name',
-              prefixIcon: const Icon(Icons.person_add_alt_rounded, size: 18),
+              prefixIcon: const Icon(AppIcons.userPlus, size: 18),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(AppIcons.plus),
                 onPressed: () => _addPerson(_nameController.text),
               ),
             ),
@@ -311,9 +312,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
                       ),
                       child: ChoicePill(
                         label: n,
-                        icon: prefs.isPinned(n)
-                            ? Icons.push_pin_rounded
-                            : Icons.add_rounded,
+                        icon: prefs.isPinned(n) ? AppIcons.pin : AppIcons.plus,
                         selected: false,
                         onTap: () => _addPerson(n),
                       ),
@@ -462,7 +461,7 @@ class _PersonChip extends StatelessWidget {
           const SizedBox(width: 4),
           InkResponse(
             onTap: onRemove,
-            child: Icon(Icons.close_rounded, size: 14, color: cs.primary),
+            child: Icon(AppIcons.x, size: 14, color: cs.primary),
           ),
         ],
       ),

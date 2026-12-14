@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_icons.dart';
+
 /// Navigation item model
 class NavigationItem {
   final String id;
@@ -33,17 +35,15 @@ extension NavigationTabExtension on NavigationTab {
   }
 
   IconData get icon {
-    // Thin-line (outlined) set per the Midnight Terminal spec — nav is one
-    // icon family; category icons keep Material Rounded.
     switch (this) {
       case NavigationTab.dashboard:
-        return Icons.home_outlined;
+        return AppIcons.house;
       case NavigationTab.expenses:
-        return Icons.receipt_long_outlined;
+        return AppIcons.receiptText;
       case NavigationTab.insights:
-        return Icons.insights_outlined;
+        return AppIcons.chartPie;
       case NavigationTab.debts:
-        return Icons.account_balance_wallet_outlined;
+        return AppIcons.handCoins;
     }
   }
 

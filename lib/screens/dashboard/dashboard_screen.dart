@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/navigation/navigation_models.dart';
 import '../../core/navigation/navigation_provider.dart';
 import '../../models/category/category_kinds.dart';
@@ -69,7 +70,7 @@ class DashboardScreen extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.fromLTRB(
                     16,
-                    8,
+                    isWide ? 0 : 8,
                     16,
                     isWide ? 32 : 16 + kNavBottomInset,
                   ),
@@ -78,27 +79,23 @@ class DashboardScreen extends ConsumerWidget {
                     children: [
                       _Header(isWide: isWide),
                       const _SyncStatusLine(),
-                      const SizedBox(height: 12),
-                      if (isWide)
+                      SizedBox(height: isWide ? 4 : 12),
+                      // Across both columns, which then start level.
+                      if (isWide) ...[
+                        ...prompts,
+                        const _LeftToSpend(),
+                        const SizedBox(height: 16),
                         const Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              flex: 7,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  ...prompts,
-                                  _LeftToSpend(),
-                                  SizedBox(height: 16),
-                                  BillsDueCard(),
-                                  _Latest(),
-                                ],
+                                children: [BillsDueCard(), _Latest()],
                               ),
                             ),
-                            SizedBox(width: 28),
+                            SizedBox(width: AppTheme.columnGap),
                             Expanded(
-                              flex: 5,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -109,8 +106,8 @@ class DashboardScreen extends ConsumerWidget {
                               ),
                             ),
                           ],
-                        )
-                      else ...[
+                        ),
+                      ] else ...[
                         ...prompts,
                         const _LeftToSpend(),
                         const SizedBox(height: 12),
@@ -142,7 +139,7 @@ class _Header extends StatelessWidget {
     ).push(MaterialPageRoute<void>(builder: (_) => screen));
 
     return SizedBox(
-      height: 52,
+      height: isWide ? kToolbarHeight : 52,
       child: Row(
         children: [
           Expanded(
@@ -150,19 +147,19 @@ class _Header extends StatelessWidget {
             child: isWide
                 ? Text(
                     'Home',
-                    style: Theme.of(context).textTheme.headlineMedium,
+                    style: Theme.of(context).appBarTheme.titleTextStyle,
                   )
                 : const LekhaTitle(),
           ),
           IconButton(
             tooltip: 'Ask about your money',
-            icon: const Icon(Icons.forum_outlined),
+            icon: const Icon(AppIcons.messageCircleMore),
             onPressed: () => open(const AiChatScreen()),
           ),
           if (!isWide)
             IconButton(
               tooltip: 'Settings',
-              icon: const Icon(Icons.settings_outlined),
+              icon: const Icon(AppIcons.settings),
               onPressed: () => open(const SettingsScreen()),
             ),
         ],
@@ -358,7 +355,7 @@ class _DebtsRow extends ConsumerWidget {
             .read(navigationProvider.notifier)
             .navigateTo(NavigationTab.debts),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          padding: AppTheme.blockPadding,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -572,10 +569,10 @@ class _UpdatePromptState extends ConsumerState<_UpdatePrompt> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+        padding: const EdgeInsets.fromLTRB(AppTheme.blockInset, 12, 12, 12),
         child: Row(
           children: [
-            Icon(Icons.system_update_rounded, size: 18, color: cs.primary),
+            Icon(AppIcons.circleArrowUp, size: 18, color: cs.primary),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -615,7 +612,6 @@ class _CycleRollPrompt extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -753,7 +749,7 @@ class SyncStatusLine extends StatelessWidget {
               ),
             )
           else
-            Icon(Icons.error_outline_rounded, size: 14, color: cs.error),
+            Icon(AppIcons.circleAlert, size: 14, color: cs.error),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

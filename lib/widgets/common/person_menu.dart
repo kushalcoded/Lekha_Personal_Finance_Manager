@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../providers/people/people_providers.dart';
 
 /// Pin or hide a name offered by a people picker.
@@ -26,14 +27,12 @@ Future<void> showPersonMenu(
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: Icon(
-              isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
-            ),
+            leading: Icon(isPinned ? AppIcons.pinOff : AppIcons.pin),
             title: Text(isPinned ? 'Unpin $name' : 'Pin $name to the front'),
             onTap: () => Navigator.of(sheetContext).pop('pin'),
           ),
           ListTile(
-            leading: const Icon(Icons.visibility_off_rounded),
+            leading: const Icon(AppIcons.eyeOff),
             title: Text('Hide $name'),
             subtitle: const Text('Undo in Settings, People'),
             onTap: () => Navigator.of(sheetContext).pop('hide'),

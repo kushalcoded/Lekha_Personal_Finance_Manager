@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../../../widgets/common/form_bits.dart';
 import '../../../widgets/responsive/responsive_sheet.dart';
@@ -91,7 +92,7 @@ class _SpreadSheetState extends State<_SpreadSheet> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _StepButton(
-                icon: Icons.remove_rounded,
+                icon: AppIcons.minus,
                 label: 'One month fewer',
                 onPressed: _months > 1 ? () => _set(_months - 1) : null,
               ),
@@ -120,7 +121,7 @@ class _SpreadSheetState extends State<_SpreadSheet> {
               ),
               const SizedBox(width: 16),
               _StepButton(
-                icon: Icons.add_rounded,
+                icon: AppIcons.plus,
                 label: 'One month more',
                 onPressed: _months < _maxMonths
                     ? () => _set(_months + 1)

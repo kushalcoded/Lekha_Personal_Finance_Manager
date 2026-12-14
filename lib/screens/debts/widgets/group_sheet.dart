@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../providers/auth/auth_provider.dart';
 import '../../../providers/people/people_providers.dart';
 import '../../../providers/share/share_providers.dart';
@@ -145,9 +146,9 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
             onSubmitted: _add,
             decoration: InputDecoration(
               hintText: 'Add a name',
-              prefixIcon: const Icon(Icons.person_add_alt_rounded, size: 18),
+              prefixIcon: const Icon(AppIcons.userPlus, size: 18),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.add_rounded),
+                icon: const Icon(AppIcons.plus),
                 onPressed: () => _add(_name.text),
               ),
             ),
@@ -161,7 +162,7 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
                   .map(
                     (p) => ChoicePill(
                       label: p,
-                      icon: Icons.close_rounded,
+                      icon: AppIcons.x,
                       selected: true,
                       onTap: () => setState(() => _people.remove(p)),
                     ),
@@ -185,9 +186,7 @@ class _NewGroupFormState extends ConsumerState<_NewGroupForm> {
                       ),
                       child: ChoicePill(
                         label: n,
-                        icon: prefs.isPinned(n)
-                            ? Icons.push_pin_rounded
-                            : Icons.add_rounded,
+                        icon: prefs.isPinned(n) ? AppIcons.pin : AppIcons.plus,
                         selected: false,
                         onTap: () => _add(n),
                       ),
@@ -463,7 +462,7 @@ class _MemberRowState extends ConsumerState<_MemberRow> {
             ),
             IconButton(
               tooltip: 'Copy link',
-              icon: const Icon(Icons.copy_rounded, size: 18),
+              icon: const Icon(AppIcons.copy, size: 18),
               onPressed: () => _take(
                 () => Clipboard.setData(ClipboardData(text: m.link)),
                 "${m.name}'s link copied",
@@ -471,7 +470,7 @@ class _MemberRowState extends ConsumerState<_MemberRow> {
             ),
             IconButton(
               tooltip: 'Share link',
-              icon: const Icon(Icons.share_rounded, size: 18),
+              icon: const Icon(AppIcons.share2, size: 18),
               onPressed: () => _take(
                 () => SharePlus.instance.share(
                   ShareParams(
@@ -641,7 +640,7 @@ class _GroupStanding extends ConsumerWidget {
                       if (name != you) ...[
                         const SizedBox(width: 6),
                         Icon(
-                          Icons.chevron_right_rounded,
+                          AppIcons.chevronRight,
                           size: 16,
                           color: cs.outline,
                         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:personal_expanse_tracker/core/constants/app_icons.dart';
 import 'package:personal_expanse_tracker/models/expense/expense_model.dart';
 import 'package:personal_expanse_tracker/screens/dashboard/widgets/category_breakdown.dart';
 import 'package:personal_expanse_tracker/screens/expenses/widgets/add_expense_modal.dart';
@@ -86,9 +87,9 @@ void main() {
     }
     expect(amount.text, '450+89');
     expect(parseAmountExpression(amount.text), 539);
-    await t.tap(find.byIcon(Icons.backspace_outlined));
+    await t.tap(find.byIcon(AppIcons.delete));
     expect(amount.text, '450+8');
-    await t.longPress(find.byIcon(Icons.backspace_outlined));
+    await t.longPress(find.byIcon(AppIcons.delete));
     expect(amount.text, isEmpty);
   });
 

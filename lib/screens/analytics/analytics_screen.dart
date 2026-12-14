@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/navigation/navigation_models.dart';
 import '../../core/navigation/navigation_provider.dart';
 import '../../navigation/floating_glass_nav.dart';
@@ -12,6 +13,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/formatters/formatters.dart';
 import '../../widgets/common/ai_text.dart';
 import '../../widgets/common/blocks.dart';
+import '../../widgets/common/form_bits.dart';
 import '../../widgets/common/glass.dart';
 import '../../widgets/common/segmented_scope.dart';
 import '../dashboard/widgets/category_breakdown.dart';
@@ -34,13 +36,7 @@ class AnalyticsScreen extends ConsumerWidget {
     final scope = ref.watch(analyticsScopeProvider);
     final isWide = MediaQuery.sizeOf(context).width >= kWideBreakpoint;
 
-    final main = [
-      const _Headline(),
-      const SizedBox(height: 20),
-      _AiSummary(scope: scope),
-      const _Categories(),
-    ];
-    final side = [const _OtherMoney(), const _MonthByMonth(), const _HowPaid()];
+    const side = [_OtherMoney(), _MonthByMonth(), _HowPaid()];
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -48,7 +44,7 @@ class AnalyticsScreen extends ConsumerWidget {
         title: const Text('Insights'),
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.history_rounded, size: 20),
+            icon: const Icon(AppIcons.history, size: 20),
             label: const Text('Past cycles'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
@@ -97,17 +93,23 @@ class AnalyticsScreen extends ConsumerWidget {
                 shortLabel: (value) => value.shortLabel,
               ),
               const SizedBox(height: 14),
+              const _Headline(),
+              const SizedBox(height: 20),
+              _AiSummary(scope: scope),
+              // Both columns open with a heading, so they start level.
               if (isWide)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 7, child: _column(main)),
-                    const SizedBox(width: 28),
-                    Expanded(flex: 5, child: _column(side)),
+                    const Expanded(child: _Categories()),
+                    const SizedBox(width: AppTheme.columnGap),
+                    Expanded(child: _column(side)),
                   ],
                 )
-              else
-                _column([...main, ...side]),
+              else ...[
+                const _Categories(),
+                ...side,
+              ],
               const _MoreCharts(),
             ],
           ),
@@ -232,6 +234,7 @@ class _CategoriesState extends ConsumerState<_Categories> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
+                style: flushTextButton,
                 onPressed: () => setState(() => _all = !_all),
                 child: Text(_all ? 'Show fewer' : 'Show all ${stats.length}'),
               ),
@@ -283,7 +286,10 @@ class _OtherMoney extends ConsumerWidget {
         children: [
           const SectionTitle('Bills and the rest'),
           GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.blockInset,
+              vertical: 8,
+            ),
             child: Column(children: rows),
           ),
         ],
@@ -382,7 +388,10 @@ class _Chart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionTitle(title),
-        GlassCard(padding: const EdgeInsets.all(18), child: child),
+        GlassCard(
+          padding: const EdgeInsets.all(AppTheme.blockInset),
+          child: child,
+        ),
       ],
     ),
   );
@@ -405,10 +414,9 @@ class _MoreChartsState extends ConsumerState<_MoreCharts> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextButton.icon(
+          style: flushTextButton,
           onPressed: () => setState(() => _open = !_open),
-          icon: Icon(
-            _open ? Icons.expand_less_rounded : Icons.expand_more_rounded,
-          ),
+          icon: Icon(_open ? AppIcons.chevronUp : AppIcons.chevronDown),
           label: Text(_open ? 'Fewer charts' : 'More charts'),
         ),
         if (_open) ...[const SizedBox(height: 8), _charts()],
@@ -433,15 +441,6 @@ class _MoreChartsState extends ConsumerState<_MoreCharts> {
           period: scope == AnalyticsScope.months12 ? 'year' : 'month',
         ),
       ),
-      _Chart(
-        title: 'Debts in numbers',
-        child: DebtOverviewPanel(
-          summary: ref.watch(debtSummaryProvider(userId)),
-          overdueStats: ref.watch(debtOverdueStatsProvider(userId)),
-          topDebtors: ref.watch(topDebtorsBalanceProvider(userId)),
-          topCreditors: ref.watch(topCreditorsBalanceProvider(userId)),
-        ),
-      ),
       if (moving(debtTrend))
         _Chart(
           title: 'Debts over time',
@@ -454,22 +453,33 @@ class _MoreChartsState extends ConsumerState<_MoreCharts> {
         ),
     ];
 
-    if (MediaQuery.sizeOf(context).width < kWideBreakpoint) {
-      return Column(children: charts);
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final isWide = MediaQuery.sizeOf(context).width >= kWideBreakpoint;
+    final numbers = _Chart(
+      title: 'Debts in numbers',
+      child: DebtOverviewPanel(
+        isWide: isWide,
+        summary: ref.watch(debtSummaryProvider(userId)),
+        overdueStats: ref.watch(debtOverdueStatsProvider(userId)),
+        topDebtors: ref.watch(topDebtorsBalanceProvider(userId)),
+        topCreditors: ref.watch(topCreditorsBalanceProvider(userId)),
+      ),
+    );
+    if (!isWide) return Column(children: [...charts, numbers]);
+    // In pairs, all charts being equally tall; an odd one out gets the row.
+    return Column(
       children: [
-        for (var column = 0; column < 2; column++) ...[
-          if (column > 0) const SizedBox(width: 28),
-          Expanded(
-            child: Column(
-              children: [
-                for (var i = column; i < charts.length; i += 2) charts[i],
+        for (var i = 0; i < charts.length; i += 2)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: charts[i]),
+              if (i + 1 < charts.length) ...[
+                const SizedBox(width: AppTheme.columnGap),
+                Expanded(child: charts[i + 1]),
               ],
-            ),
+            ],
           ),
-        ],
+        numbers,
       ],
     );
   }

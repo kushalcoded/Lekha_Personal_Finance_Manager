@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../models/analytics_models.dart';
 import 'analytics_empty_state.dart';
@@ -18,7 +19,7 @@ class NetBalanceTrendChart extends StatelessWidget {
       return const AnalyticsEmptyState(
         title: 'No trend data',
         message: 'Your net balance trend will show here.',
-        icon: Icons.show_chart_rounded,
+        icon: AppIcons.chartLine,
       );
     }
 
@@ -37,6 +38,7 @@ class NetBalanceTrendChart extends StatelessWidget {
       height: 220,
       child: LayoutBuilder(
         builder: (context, box) {
+          final textScaler = MediaQuery.textScalerOf(context);
           final axisLabels = [
             for (final p in points) DateFormat('MMM').format(p.date),
           ];
@@ -48,10 +50,18 @@ class NetBalanceTrendChart extends StatelessWidget {
             width: box.maxWidth,
             labels: axisLabels,
             style: labelStyle,
-            textScaler: MediaQuery.textScalerOf(context),
+            textScaler: textScaler,
+          );
+          final room = axisEdgeRoom(
+            width: box.maxWidth,
+            labels: axisLabels,
+            style: labelStyle,
+            textScaler: textScaler,
           );
           return LineChart(
             LineChartData(
+              minX: -room,
+              maxX: points.length - 1 + room,
               minY: minValue - padding,
               maxY: maxValue + padding,
               gridData: FlGridData(
@@ -77,18 +87,19 @@ class NetBalanceTrendChart extends StatelessWidget {
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
+                    reservedSize: axisLabelSpace(textScaler),
                     interval: 1,
                     getTitlesWidget: (value, meta) {
-                      final index = value.toInt();
-                      if (index < 0 ||
+                      final index = value.round();
+                      // The ends of the axis lie between points.
+                      if ((value - index).abs() > 0.01 ||
+                          index < 0 ||
                           index >= points.length ||
                           !axisLabelShown(index, points.length, step)) {
                         return const SizedBox.shrink();
                       }
-                      // fitInside keeps edge labels within the card bounds.
                       return SideTitleWidget(
                         meta: meta,
-                        fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                         child: Text(axisLabels[index], style: labelStyle),
                       );
                     },
@@ -127,6 +138,8 @@ class NetBalanceTrendChart extends StatelessWidget {
                       )
                       .toList(),
                   isCurved: true,
+                  // Never dips below a value that was never reached.
+                  preventCurveOverShooting: true,
                   curveSmoothness: 0.25,
                   color: colorScheme.primary,
                   barWidth: 3,

@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../models/analytics_models.dart';
 import 'analytics_empty_state.dart';
@@ -18,7 +19,7 @@ class MonthlySpendingBarChart extends StatelessWidget {
       return const AnalyticsEmptyState(
         title: 'No monthly data',
         message: 'Your monthly totals will appear here.',
-        icon: Icons.bar_chart_rounded,
+        icon: AppIcons.chartColumn,
       );
     }
 
@@ -32,6 +33,7 @@ class MonthlySpendingBarChart extends StatelessWidget {
       height: 220,
       child: LayoutBuilder(
         builder: (context, box) {
+          final textScaler = MediaQuery.textScalerOf(context);
           final axisLabels = [
             for (final d in data) DateFormat('MMM').format(d.month),
           ];
@@ -43,12 +45,12 @@ class MonthlySpendingBarChart extends StatelessWidget {
             width: box.maxWidth,
             labels: axisLabels,
             style: labelStyle,
-            textScaler: MediaQuery.textScalerOf(context),
+            textScaler: textScaler,
             bars: true,
           );
           return BarChart(
             BarChartData(
-              alignment: BarChartAlignment.spaceBetween,
+              alignment: BarChartAlignment.spaceAround,
               maxY: maxValue <= 0 ? 1 : maxValue * 1.2,
               barTouchData: BarTouchData(
                 enabled: true,
@@ -81,16 +83,19 @@ class MonthlySpendingBarChart extends StatelessWidget {
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
+                    reservedSize: axisLabelSpace(textScaler),
                     interval: 1,
                     getTitlesWidget: (value, meta) {
-                      final index = value.toInt();
-                      if (index < 0 ||
+                      final index = value.round();
+                      // The ends of the axis lie between points.
+                      if ((value - index).abs() > 0.01 ||
+                          index < 0 ||
                           index >= data.length ||
                           !axisLabelShown(index, data.length, step)) {
                         return const SizedBox.shrink();
                       }
-                      return Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                      return SideTitleWidget(
+                        meta: meta,
                         child: Text(axisLabels[index], style: labelStyle),
                       );
                     },
@@ -152,7 +157,7 @@ class SpendingTrendLineChart extends StatelessWidget {
       return const AnalyticsEmptyState(
         title: 'No trend data',
         message: 'Your spending trend will show here.',
-        icon: Icons.show_chart_rounded,
+        icon: AppIcons.chartLine,
       );
     }
 
@@ -166,6 +171,7 @@ class SpendingTrendLineChart extends StatelessWidget {
       height: 220,
       child: LayoutBuilder(
         builder: (context, box) {
+          final textScaler = MediaQuery.textScalerOf(context);
           final axisLabels = [
             for (final p in points) _trendLabel(p.date, period),
           ];
@@ -177,10 +183,18 @@ class SpendingTrendLineChart extends StatelessWidget {
             width: box.maxWidth,
             labels: axisLabels,
             style: labelStyle,
-            textScaler: MediaQuery.textScalerOf(context),
+            textScaler: textScaler,
+          );
+          final room = axisEdgeRoom(
+            width: box.maxWidth,
+            labels: axisLabels,
+            style: labelStyle,
+            textScaler: textScaler,
           );
           return LineChart(
             LineChartData(
+              minX: -room,
+              maxX: points.length - 1 + room,
               minY: 0,
               maxY: maxValue <= 0 ? 1 : maxValue * 1.2,
               gridData: FlGridData(
@@ -206,20 +220,19 @@ class SpendingTrendLineChart extends StatelessWidget {
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
+                    reservedSize: axisLabelSpace(textScaler),
                     interval: 1,
                     getTitlesWidget: (value, meta) {
-                      final index = value.toInt();
-                      if (index < 0 ||
+                      final index = value.round();
+                      // The ends of the axis lie between points.
+                      if ((value - index).abs() > 0.01 ||
+                          index < 0 ||
                           index >= points.length ||
                           !axisLabelShown(index, points.length, step)) {
                         return const SizedBox.shrink();
                       }
-                      // fitInside keeps the first/last labels within the chart
-                      // bounds — otherwise they center on the edge points and
-                      // paint outside the card.
                       return SideTitleWidget(
                         meta: meta,
-                        fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                         child: Text(axisLabels[index], style: labelStyle),
                       );
                     },
@@ -260,6 +273,8 @@ class SpendingTrendLineChart extends StatelessWidget {
                       )
                       .toList(),
                   isCurved: true,
+                  // Never dips below a value that was never reached.
+                  preventCurveOverShooting: true,
                   curveSmoothness: 0.25,
                   color: colorScheme.primary,
                   barWidth: 3,
@@ -303,7 +318,7 @@ class PaymentMethodBreakdown extends StatelessWidget {
       return const AnalyticsEmptyState(
         title: 'Payment methods not tracked yet',
         message: 'Add payment method info to unlock this breakdown.',
-        icon: Icons.credit_card_rounded,
+        icon: AppIcons.creditCard,
       );
     }
 

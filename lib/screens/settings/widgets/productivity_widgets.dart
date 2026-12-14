@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../models/reminder/reminder_model.dart';
 import '../providers/productivity_providers.dart';
 import '../../../utils/formatters/formatters.dart';
@@ -52,15 +53,15 @@ class ReminderCard extends StatelessWidget {
   IconData _icon() {
     switch (reminder.type) {
       case ReminderType.budgetWarning:
-        return Icons.warning_amber_rounded;
+        return AppIcons.triangleAlert;
       case ReminderType.overdueReceivable:
-        return Icons.priority_high_rounded;
+        return AppIcons.circleAlert;
       case ReminderType.upcomingRecurringExpense:
-        return Icons.repeat_rounded;
+        return AppIcons.repeat;
       case ReminderType.monthlyBudgetPrompt:
-        return Icons.flag_rounded;
+        return AppIcons.target;
       case ReminderType.cardBillDue:
-        return Icons.credit_card_outlined;
+        return AppIcons.creditCard;
     }
   }
 

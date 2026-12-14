@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
+
 class ExpenseDatePicker extends StatelessWidget {
   final DateTime selectedDate;
   final ValueChanged<DateTime> onChanged;
@@ -25,7 +27,7 @@ class ExpenseDatePicker extends StatelessWidget {
             alpha: 0.35,
           ),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-          suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
+          suffixIcon: const Icon(AppIcons.calendar, size: 18),
         ),
         child: Text(_formatDate(selectedDate)),
       ),

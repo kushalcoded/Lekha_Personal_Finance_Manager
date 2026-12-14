@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/constants/category_styles.dart';
 import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
 import '../../theme/app_theme.dart';
@@ -329,7 +330,7 @@ class _BankEmail extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Icon(Icons.arrow_downward_rounded, color: muted, size: 22),
+          child: Icon(AppIcons.arrowDown, color: muted, size: 22),
         ),
         Row(
           children: [

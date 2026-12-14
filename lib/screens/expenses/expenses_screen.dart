@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../models/expense/expense_model.dart';
 import '../../navigation/floating_glass_nav.dart';
 import '../../providers/storage/storage_providers.dart';
 import '../../providers/sync/sync_providers.dart';
+import '../../theme/app_theme.dart';
 import '../../utils/formatters/formatters.dart';
 import '../../widgets/common/blocks.dart';
 import '../../widgets/common/glass.dart';
@@ -56,7 +58,12 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                   slivers: [
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          4,
+                          isWide ? AppTheme.columnGap / 2 : 16,
+                          4,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -95,7 +102,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                               runSpacing: 8,
                               children: [
                                 ActionChip(
-                                  avatar: const Icon(Icons.repeat_rounded),
+                                  avatar: const Icon(AppIcons.repeat),
                                   label: const Text('Recurring'),
                                   onPressed: () => Navigator.of(context).push(
                                     MaterialPageRoute<void>(
@@ -104,9 +111,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                                   ),
                                 ),
                                 ActionChip(
-                                  avatar: const Icon(
-                                    Icons.add_photo_alternate_outlined,
-                                  ),
+                                  avatar: const Icon(AppIcons.imagePlus),
                                   label: const Text('Add from a screenshot'),
                                   onPressed: () =>
                                       importPaymentScreenshots(ref),
@@ -166,7 +171,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                             padding: EdgeInsets.fromLTRB(
                               16,
                               index == 0 ? 6 : 18,
-                              16,
+                              isWide ? AppTheme.columnGap / 2 : 16,
                               0,
                             ),
                             child: Column(
@@ -229,7 +234,12 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
         Expanded(child: list),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.columnGap / 2,
+              4,
+              16,
+              24,
+            ),
             child: selected == null
                 ? GlassCard(
                     padding: const EdgeInsets.all(24),
@@ -340,7 +350,7 @@ class _DismissBackground extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: Alignment.centerRight,
-      child: Icon(Icons.delete_outline_rounded, color: colorScheme.error),
+      child: Icon(AppIcons.trash2, color: colorScheme.error),
     );
   }
 }

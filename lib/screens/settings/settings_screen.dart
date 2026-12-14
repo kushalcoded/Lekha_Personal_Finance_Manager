@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
 import '../../providers/payment/card_providers.dart';
 import '../../providers/ai_providers.dart';
@@ -127,13 +128,13 @@ class SettingsScreen extends ConsumerWidget {
                           label: 'Account',
                           rows: [
                             _SettingRow(
-                              icon: Icons.person_rounded,
+                              icon: AppIcons.user,
                               title: 'Signed in',
                               subtitle: ref.watch(currentUserEmailProvider),
                               trailing: const _SignOutButton(),
                             ),
                             _SettingRow(
-                              icon: Icons.badge_rounded,
+                              icon: AppIcons.idCard,
                               title: 'Display name',
                               value: settings.displayName.isEmpty
                                   ? 'Not set'
@@ -141,7 +142,7 @@ class SettingsScreen extends ConsumerWidget {
                               onTap: () => _editDisplayName(context, ref),
                             ),
                             _SettingRow(
-                              icon: Icons.cloud_sync_rounded,
+                              icon: AppIcons.refreshCw,
                               title: 'Sync',
                               subtitle: syncStatus,
                               onTap: () => _showSyncDetails(context, sync),
@@ -165,7 +166,7 @@ class SettingsScreen extends ConsumerWidget {
                           label: 'Salary cycle',
                           rows: [
                             _SettingRow(
-                              icon: Icons.flag_rounded,
+                              icon: AppIcons.target,
                               title: 'Cycle budget',
                               value: settings.currentCycleBudget > 0
                                   ? AppFormatters.formatCurrency(
@@ -175,7 +176,7 @@ class SettingsScreen extends ConsumerWidget {
                               onTap: () => showBudgetSettingsModal(context),
                             ),
                             _SettingRow(
-                              icon: Icons.account_balance_wallet_rounded,
+                              icon: AppIcons.wallet,
                               title: 'Cycle salary',
                               value: settings.currentCycleSalary > 0
                                   ? AppFormatters.formatCurrency(
@@ -185,7 +186,7 @@ class SettingsScreen extends ConsumerWidget {
                               onTap: () => showSalarySettingsModal(context),
                             ),
                             _SettingRow(
-                              icon: Icons.event_repeat_rounded,
+                              icon: AppIcons.calendarCheck,
                               title: 'Salary day',
                               subtitle: settings.salaryDay == null
                                   ? 'Get asked to start a new cycle'
@@ -198,7 +199,7 @@ class SettingsScreen extends ConsumerWidget {
                               onTap: () => pickSalaryDay(context, ref),
                             ),
                             _SettingRow(
-                              icon: Icons.restart_alt_rounded,
+                              icon: AppIcons.rotateCcw,
                               title: 'Current cycle',
                               subtitle:
                                   'Started ${_formatCycleDate(settings.currentCycleStartDate)}',
@@ -216,13 +217,13 @@ class SettingsScreen extends ConsumerWidget {
                           label: 'Preferences',
                           rows: [
                             _SettingRow(
-                              icon: Icons.payments_outlined,
+                              icon: AppIcons.banknote,
                               title: 'Currency',
                               value: settings.currency,
                               onTap: () => pickCurrency(context, ref),
                             ),
                             _SettingRow(
-                              icon: Icons.file_download_outlined,
+                              icon: AppIcons.download,
                               title: 'Default export',
                               value: settings.defaultExportFormat.toUpperCase(),
                               onTap: () => _pickOption(
@@ -236,7 +237,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.bolt_rounded,
+                              icon: AppIcons.zap,
                               title: 'Recurring quick-generate',
                               subtitle: 'One-tap generation from due templates',
                               trailing: Switch(
@@ -246,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.bug_report_outlined,
+                              icon: AppIcons.bug,
                               title: 'Send crash reports',
                               subtitle:
                                   'The error and app version — no '
@@ -258,7 +259,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.savings_outlined,
+                              icon: AppIcons.piggyBank,
                               title: 'Category budgets',
                               subtitle: _categoryBudgetsSubtitle(
                                 ref.watch(categoryBudgetsProvider),
@@ -271,7 +272,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.category_rounded,
+                              icon: AppIcons.shapes,
                               title: 'Categories',
                               subtitle: 'Add, rename, restyle, or delete',
                               onTap: () => Navigator.of(context).push(
@@ -282,7 +283,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.group_rounded,
+                              icon: AppIcons.users,
                               title: 'People',
                               subtitle: 'Pin or hide split suggestions',
                               onTap: () => Navigator.of(context).push(
@@ -292,7 +293,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.account_balance_wallet_rounded,
+                              icon: AppIcons.wallet,
                               title: 'Payment methods',
                               subtitle: _defaultMethodSubtitle(
                                 ref.watch(defaultPaymentMethodProvider),
@@ -305,7 +306,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.forum_rounded,
+                              icon: AppIcons.messageCircleMore,
                               title: 'AI Assistant',
                               subtitle: aiConfigured
                                   ? 'Ask about spending, budget, history'
@@ -323,7 +324,7 @@ class SettingsScreen extends ConsumerWidget {
                           label: 'Reminders',
                           rows: [
                             _SettingRow(
-                              icon: Icons.notifications_active_rounded,
+                              icon: AppIcons.bellRing,
                               title: 'Enable reminders',
                               subtitle: ReminderNotifications.supported
                                   ? 'On the dashboard, and once a day on your '
@@ -336,7 +337,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.warning_amber_rounded,
+                              icon: AppIcons.triangleAlert,
                               title: 'Budget warnings',
                               trailing: Switch(
                                 value: settings.budgetWarningReminderEnabled,
@@ -347,7 +348,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.schedule_rounded,
+                              icon: AppIcons.clock,
                               title: 'Debts paid late to you',
                               trailing: Switch(
                                 value:
@@ -359,7 +360,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.repeat_rounded,
+                              icon: AppIcons.repeat,
                               title: 'Recurring due',
                               trailing: Switch(
                                 value: settings.recurringDueReminderEnabled,
@@ -371,7 +372,7 @@ class SettingsScreen extends ConsumerWidget {
                             ),
                             if (ref.watch(cardsProvider).isNotEmpty)
                               _SettingRow(
-                                icon: Icons.credit_card_outlined,
+                                icon: AppIcons.creditCard,
                                 title: 'Card bill due',
                                 trailing: Switch(
                                   value: settings.cardBillReminderEnabled,
@@ -382,7 +383,7 @@ class SettingsScreen extends ConsumerWidget {
                                 ),
                               ),
                             _SettingRow(
-                              icon: Icons.calendar_month_rounded,
+                              icon: AppIcons.calendarDays,
                               title: 'Monthly budget',
                               trailing: Switch(
                                 value: settings.monthlyBudgetReminderEnabled,
@@ -402,7 +403,7 @@ class SettingsScreen extends ConsumerWidget {
                           rows: [
                             if (_readsSms) ...[
                               _SettingRow(
-                                icon: Icons.manage_search_rounded,
+                                icon: AppIcons.scanSearch,
                                 title: 'Detect payments from',
                                 subtitle: settings.smsAutoDetectEnabled
                                     ? 'Bank SMS on this phone'
@@ -411,7 +412,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                               if (settings.smsAutoDetectEnabled)
                                 _SettingRow(
-                                  icon: Icons.notifications_active_rounded,
+                                  icon: AppIcons.bellRing,
                                   title: 'Notify on detection',
                                   subtitle:
                                       'Add or ignore from the notification',
@@ -427,7 +428,7 @@ class SettingsScreen extends ConsumerWidget {
                               const _BankEmailsRow(),
                             if (_readsSms && settings.smsAutoDetectEnabled)
                               _SettingRow(
-                                icon: Icons.bug_report_rounded,
+                                icon: AppIcons.bug,
                                 title: 'Try an SMS',
                                 subtitle: 'Paste one to see what Lekha reads',
                                 onTap: () =>
@@ -439,7 +440,7 @@ class SettingsScreen extends ConsumerWidget {
                               // a stale cached PWA looked identical to a
                               // feature that never shipped.
                               _SettingRow(
-                                icon: Icons.public_rounded,
+                                icon: AppIcons.globe,
                                 title: 'App version',
                                 subtitle: 'v${appVersion ?? '…'} · web',
                                 trailing: _PillButton(
@@ -449,7 +450,7 @@ class SettingsScreen extends ConsumerWidget {
                               )
                             else
                               _SettingRow(
-                                icon: Icons.system_update_rounded,
+                                icon: AppIcons.circleArrowUp,
                                 title: 'App version',
                                 // Distinguishes "checked, you're current" from
                                 // "couldn't reach GitHub" — the old row claimed
@@ -476,7 +477,7 @@ class SettingsScreen extends ConsumerWidget {
                           label: 'Data & backup',
                           rows: [
                             _SettingRow(
-                              icon: Icons.file_upload_outlined,
+                              icon: AppIcons.upload,
                               title: 'Export center',
                               subtitle: export.lastFile != null
                                   ? 'Last: ${export.lastFile!.fileName}'
@@ -484,7 +485,7 @@ class SettingsScreen extends ConsumerWidget {
                               onTap: () => showExportModal(context),
                             ),
                             _SettingRow(
-                              icon: Icons.backup_rounded,
+                              icon: AppIcons.databaseBackup,
                               title: 'Local backups',
                               subtitle: backups.backups.isEmpty
                                   ? 'No restore points yet'
@@ -510,7 +511,7 @@ class SettingsScreen extends ConsumerWidget {
                               ),
                             ),
                             _SettingRow(
-                              icon: Icons.ios_share_rounded,
+                              icon: AppIcons.share,
                               title: 'Export / share backup',
                               subtitle: 'Save a restorable file off your phone',
                               onTap: backups.isLoading
@@ -518,7 +519,7 @@ class SettingsScreen extends ConsumerWidget {
                                   : () => backupNotifier.exportBackupFile(),
                             ),
                             _SettingRow(
-                              icon: Icons.file_open_rounded,
+                              icon: AppIcons.folderOpen,
                               title: 'Import backup file',
                               onTap: backups.isLoading
                                   ? null
@@ -685,7 +686,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     for (final item in items)
                       ListTile(
-                        leading: const Icon(Icons.history_rounded),
+                        leading: const Icon(AppIcons.history),
                         title: Text(
                           'Backup · ${AppFormatters.getRelativeTime(item.createdAt)}',
                         ),
@@ -775,7 +776,7 @@ Future<void> _pickOption(
                     ListTile(
                       title: Text(labelOf?.call(option) ?? option),
                       trailing: option == current
-                          ? Icon(Icons.check_rounded, color: cs.primary)
+                          ? Icon(AppIcons.check, color: cs.primary)
                           : null,
                       onTap: () => Navigator.of(ctx).pop(option),
                     ),
@@ -969,7 +970,7 @@ class _SettingsGroup extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
             child: Text(
               label,
               style: TextStyle(
@@ -999,7 +1000,7 @@ Future<void> _chooseDetection(BuildContext context, WidgetRef ref) async {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            leading: const Icon(Icons.sms_rounded),
+            leading: const Icon(AppIcons.messageSquareText),
             title: const Text('Bank SMS on this phone'),
             subtitle: const Text(
               'Nothing to set up. Some banks no longer send an SMS for small '
@@ -1008,7 +1009,7 @@ Future<void> _chooseDetection(BuildContext context, WidgetRef ref) async {
             onTap: () => Navigator.of(ctx).pop(true),
           ),
           ListTile(
-            leading: const Icon(Icons.mark_email_read_rounded),
+            leading: const Icon(AppIcons.mailCheck),
             title: const Text('Bank emails'),
             subtitle: const Text(
               'Works on every device. Takes 5 minutes to set up on a computer.',
@@ -1053,7 +1054,7 @@ class _BankEmailsRow extends ConsumerWidget {
         ? null
         : emailHealth(connection, DateTime.now());
     return _SettingRow(
-      icon: Icons.mark_email_read_rounded,
+      icon: AppIcons.mailCheck,
       title: 'Bank emails',
       subtitle: connection == null
           ? 'Find payments in your bank emails by themselves'
@@ -1126,7 +1127,10 @@ class _SettingRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.iconInset,
+            vertical: 12,
+          ),
           child: Row(
             children: [
               Icon(icon, size: 19, color: cs.onSurfaceVariant),
@@ -1168,7 +1172,7 @@ class _SettingRow extends StatelessWidget {
               else if (showChevron) ...[
                 const SizedBox(width: 6),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.chevronRight,
                   size: 18,
                   color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                 ),

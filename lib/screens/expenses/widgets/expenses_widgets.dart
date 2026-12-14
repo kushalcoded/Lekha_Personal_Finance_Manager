@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/category_styles.dart';
 
 /// Filter chip for categories
@@ -94,10 +95,10 @@ class _ExpenseSearchBarState extends State<ExpenseSearchBar> {
             focusNode: ExpenseSearchBar.focusNode,
             decoration: InputDecoration(
               hintText: 'Search',
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(AppIcons.search),
               suffixIcon: _controller.text.isNotEmpty
                   ? IconButton(
-                      icon: const Icon(Icons.clear),
+                      icon: const Icon(AppIcons.x),
                       onPressed: () {
                         _controller.clear();
                         widget.onSearch('');
@@ -114,8 +115,13 @@ class _ExpenseSearchBarState extends State<ExpenseSearchBar> {
         ),
         const SizedBox(width: 8),
         IconButton.filledTonal(
+          // As tall as the field, and flush with the edge.
+          style: IconButton.styleFrom(
+            fixedSize: const Size(48, 48),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
           tooltip: 'Filter',
-          icon: const Icon(Icons.tune_rounded),
+          icon: const Icon(AppIcons.slidersHorizontal),
           onPressed: widget.onFilterTapped,
         ),
       ],
@@ -154,7 +160,7 @@ class EmptyExpensesState extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(
-              Icons.receipt_long,
+              AppIcons.receiptText,
               size: 28,
               color: colorScheme.onSurfaceVariant,
             ),
@@ -176,7 +182,7 @@ class EmptyExpensesState extends StatelessWidget {
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: onPrimaryPressed,
-            icon: const Icon(Icons.add),
+            icon: const Icon(AppIcons.plus),
             label: Text(primaryLabel),
           ),
         ],

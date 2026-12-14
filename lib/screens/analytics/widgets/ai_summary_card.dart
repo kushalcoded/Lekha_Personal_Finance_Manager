@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/navigation/navigation_models.dart';
 import '../../../core/navigation/navigation_provider.dart';
 import '../../../models/ai/dashboard_insight.dart';
@@ -77,7 +78,7 @@ class AiSummaryCard extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: bottomGap),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(16, 6, 6, 10),
+        padding: const EdgeInsets.fromLTRB(AppTheme.blockInset, 8, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -95,7 +96,7 @@ class AiSummaryCard extends ConsumerWidget {
                 IconButton(
                   tooltip: 'Refresh summary',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: const Icon(AppIcons.refreshCw, size: 18),
                   onPressed: aiSummary.isLoading
                       ? null
                       : () =>
@@ -166,7 +167,7 @@ class AiSummaryCard extends ConsumerWidget {
                           child: item.target == null
                               ? null
                               : Icon(
-                                  Icons.chevron_right_rounded,
+                                  AppIcons.chevronRight,
                                   size: 18,
                                   color: cs.onSurfaceVariant,
                                 ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../models/pending/pending_transaction.dart';
 import '../../navigation/floating_glass_nav.dart' show kWideBreakpoint;
 import '../../providers/sms/sms_providers.dart';
@@ -26,7 +27,7 @@ class ReviewLink extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: LinkBlock(
-        icon: Icons.mark_email_unread_rounded,
+        icon: AppIcons.mail,
         color: CalmColors.of(context).warning,
         title:
             '${pending.length} '
@@ -91,7 +92,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
               ),
             IconButton(
               tooltip: 'Add from a screenshot',
-              icon: const Icon(Icons.add_photo_alternate_outlined),
+              icon: const Icon(AppIcons.imagePlus),
               onPressed: () => importPaymentScreenshots(ref),
             ),
           ],
@@ -116,42 +117,53 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     : (box.maxWidth / 400).floor().clamp(2, 3);
                 return SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var c = 0; c < columns; c++) ...[
-                        if (c > 0) const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (c == 0 && choosing)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: Text(
-                                    'Choose payments to add as one expense, '
-                                    'or to ignore together.',
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ),
-                              for (var i = c; i < pending.length; i += columns)
-                                Padding(
-                                  key: ValueKey(pending[i].id),
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: ReviewCard(
-                                    txn: pending[i],
-                                    chosen: choosing
-                                        ? _chosen!.contains(pending[i].id)
-                                        : null,
-                                    onChoose: () => _toggle(pending[i].id),
-                                  ),
-                                ),
-                            ],
+                      if (choosing)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            'Choose payments to add as one expense, or to '
+                            'ignore together.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
-                      ],
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var c = 0; c < columns; c++) ...[
+                            if (c > 0) const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (
+                                    var i = c;
+                                    i < pending.length;
+                                    i += columns
+                                  )
+                                    Padding(
+                                      key: ValueKey(pending[i].id),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: ReviewCard(
+                                        txn: pending[i],
+                                        chosen: choosing
+                                            ? _chosen!.contains(pending[i].id)
+                                            : null,
+                                        onChoose: () => _toggle(pending[i].id),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                 );

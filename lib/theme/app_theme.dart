@@ -71,6 +71,18 @@ class AppTheme {
   static const double blockRadius = 24;
   static const double controlRadius = 14;
 
+  /// Text inside every block starts here, so it lines up from one block to the
+  /// next. A block that starts with an icon uses [iconInset] instead.
+  static const double blockInset = 20;
+  static const double iconInset = 16;
+  static const EdgeInsets blockPadding = EdgeInsets.symmetric(
+    horizontal: blockInset,
+    vertical: 16,
+  );
+
+  /// Between two columns on a wide screen. Columns are always equally wide.
+  static const double columnGap = 24;
+
   /// The app has one theme. Screens read colours from here or the scheme, so a
   /// light one can be added without touching them.
   static ThemeData get darkTheme {
@@ -177,6 +189,8 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: accentText,
+          // The same height as a filled one: the two often sit together.
+          minimumSize: const Size(64, 46),
           side: const BorderSide(color: Color(0x809083F0)),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(controlRadius),

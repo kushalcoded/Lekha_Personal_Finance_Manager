@@ -34,7 +34,6 @@ class SharedEntryCard extends StatelessWidget {
         : (entry.note ?? 'Shared expense');
 
     return GlassCard(
-      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -112,7 +111,6 @@ class PinResetCard extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     return GlassCard(
-      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

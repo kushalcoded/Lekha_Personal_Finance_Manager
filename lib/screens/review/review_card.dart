@@ -4,6 +4,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/constants/category_styles.dart';
 import '../../models/category/expense_category.dart';
 import '../../models/expense/expense_model.dart';
@@ -117,7 +118,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
         onTap: choosing ? widget.onChoose : () => _openForm(picked),
         onLongPress: widget.onChoose,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          padding: AppTheme.blockPadding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -125,9 +126,7 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
                 children: [
                   if (choosing) ...[
                     Icon(
-                      widget.chosen!
-                          ? Icons.check_circle_rounded
-                          : Icons.circle_outlined,
+                      widget.chosen! ? AppIcons.circleCheck : AppIcons.circle,
                       size: 22,
                       color: widget.chosen! ? theme.colorScheme.primary : muted,
                     ),
@@ -157,13 +156,15 @@ class _ReviewCardState extends ConsumerState<ReviewCard> {
                   style: theme.textTheme.headlineLarge?.copyWith(height: 1.15),
                 ),
               ),
-              if (_txn.merchant != null)
-                Text(
-                  _txn.merchant!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium,
+              // Always there, so cards side by side stay equally tall.
+              Text(
+                _txn.merchant ?? 'No shop name',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: _txn.merchant == null ? muted : null,
                 ),
+              ),
               // Hidden, not removed, while choosing: removing it shrinks every
               // card, and the one under your finger slides away.
               Visibility(

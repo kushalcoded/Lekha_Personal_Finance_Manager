@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/category_styles.dart';
 import '../../../models/category/expense_category.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/common/blocks.dart';
 import '../../../widgets/common/form_bits.dart';
 import '../../../providers/ai_providers.dart';
 import '../../../providers/categories/category_providers.dart';
@@ -24,7 +27,7 @@ class ManageCategoriesScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Categories'), elevation: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context, ref),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(AppIcons.plus),
         label: const Text('Add category'),
       ),
       body: SlidableAutoCloseBehavior(
@@ -188,7 +191,6 @@ class _OrphanBanner extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: GlassCard(
-        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -262,7 +264,7 @@ class _CategoryRow extends StatelessWidget {
               onPressed: (_) => onEdit(),
               backgroundColor: cs.primary,
               foregroundColor: Colors.white,
-              icon: Icons.edit_rounded,
+              icon: AppIcons.pencil,
               label: 'Edit',
               borderRadius: BorderRadius.circular(16),
             ),
@@ -271,7 +273,7 @@ class _CategoryRow extends StatelessWidget {
                 onPressed: (_) => onDelete!(),
                 backgroundColor: cs.error,
                 foregroundColor: Colors.white,
-                icon: Icons.delete_outline_rounded,
+                icon: AppIcons.trash2,
                 label: 'Delete',
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -279,18 +281,13 @@ class _CategoryRow extends StatelessWidget {
         ),
         child: GlassCard(
           onTap: onEdit,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.iconInset,
+            vertical: 12,
+          ),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: style.color.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(style.icon, size: 20, color: style.color),
-              ),
+              RoundBadge(icon: style.icon, color: style.color),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -326,14 +323,10 @@ class _CategoryRow extends StatelessWidget {
                 ),
               ),
               if (isProtected)
-                Icon(
-                  Icons.lock_outline_rounded,
-                  size: 16,
-                  color: cs.onSurfaceVariant,
-                )
+                Icon(AppIcons.lock, size: 16, color: cs.onSurfaceVariant)
               else
                 Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.chevronRight,
                   color: cs.onSurfaceVariant.withValues(alpha: 0.7),
                 ),
             ],
@@ -488,6 +481,7 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
+                  style: flushTextButton,
                   onPressed: _suggesting ? null : _suggest,
                   icon: _suggesting
                       ? const SizedBox(
@@ -495,7 +489,7 @@ class _CategoryEditorDialogState extends ConsumerState<_CategoryEditorDialog> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.palette_outlined),
+                      : const Icon(AppIcons.palette),
                   label: const Text('Suggest icon & color with AI'),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../widgets/responsive/responsive_sheet.dart';
 import '../../expenses/providers/expenses_providers.dart';
 import '../providers/productivity_providers.dart';
@@ -73,7 +74,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(AppIcons.x),
               ),
             ],
           ),
@@ -109,7 +110,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
             ),
             trailing: IconButton(
               onPressed: _pickDateRange,
-              icon: const Icon(Icons.date_range_rounded),
+              icon: const Icon(AppIcons.calendarRange),
             ),
           ),
           const SizedBox(height: 8),
@@ -170,7 +171,7 @@ class _ExportModalContentState extends ConsumerState<ExportModalContent> {
                 FilledButton.tonalIcon(
                   onPressed: () =>
                       ref.read(exportProvider.notifier).shareLastExport(),
-                  icon: const Icon(Icons.share_rounded),
+                  icon: const Icon(AppIcons.share2),
                   label: const Text('Share'),
                 ),
               ],

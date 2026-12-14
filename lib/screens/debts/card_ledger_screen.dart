@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../core/constants/category_styles.dart';
 import '../../models/category/expense_category.dart';
 import '../../models/expense/expense_model.dart';
@@ -192,7 +193,6 @@ class _CardRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GlassCard(
-        padding: const EdgeInsets.all(12),
         child: Row(
           children: [
             Container(
@@ -205,7 +205,7 @@ class _CardRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                isPayment ? Icons.south_west_rounded : style.icon,
+                isPayment ? AppIcons.arrowDownLeft : style.icon,
                 size: 17,
                 color: isPayment ? calm.positive : style.color,
               ),

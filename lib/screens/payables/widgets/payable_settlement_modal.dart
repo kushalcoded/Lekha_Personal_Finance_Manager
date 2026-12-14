@@ -1,3 +1,4 @@
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -138,7 +139,7 @@ class _PayableSettlementFormState extends ConsumerState<PayableSettlementForm> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.x),
                   tooltip: 'Close',
                 ),
               ],

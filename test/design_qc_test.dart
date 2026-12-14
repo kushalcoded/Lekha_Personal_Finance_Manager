@@ -24,6 +24,8 @@ import 'package:personal_expanse_tracker/providers/email/email_providers.dart';
 import 'package:personal_expanse_tracker/providers/sms/sms_providers.dart';
 import 'package:personal_expanse_tracker/providers/storage/storage_providers.dart';
 import 'package:personal_expanse_tracker/screens/settings/providers/settings_providers.dart';
+import 'package:personal_expanse_tracker/screens/analytics/models/analytics_models.dart';
+import 'package:personal_expanse_tracker/screens/analytics/providers/debt_analytics_providers.dart';
 import 'package:personal_expanse_tracker/screens/analytics/analytics_screen.dart';
 import 'package:personal_expanse_tracker/screens/auth/login_screen.dart';
 import 'package:personal_expanse_tracker/screens/dashboard/dashboard_screen.dart';
@@ -89,6 +91,7 @@ Future<void> _loadFonts() async {
         'assets/fonts/AnekLatin-$weight.ttf',
     ],
     AppTheme.titleFont: ['assets/fonts/RozhaOne-Lekha.ttf'],
+    'Lucide': ['assets/fonts/Lucide.ttf'],
     'MaterialIcons': [?icons],
   };
   for (final MapEntry(key: family, value: files) in fonts.entries) {
@@ -279,6 +282,7 @@ void main() {
     // Runs against the built screen before the shot — for surfaces that only
     // appear once something is selected.
     Future<void> Function(WidgetTester)? act,
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
@@ -290,6 +294,7 @@ void main() {
     // launch, so prime them before the first frame.
     final container = ProviderContainer(
       overrides: [
+        ...overrides,
         currentUserIdProvider.overrideWithValue(_userId),
         geminiConfiguredProvider.overrideWithValue(false),
         nowProvider.overrideWithValue(() => _qcNow),
@@ -715,4 +720,41 @@ void main() {
     (t) =>
         shoot(t, 'desktop_insights', const AnalyticsScreen(), size: _desktop),
   );
+  for (final (name, size) in [
+    ('desktop_more_charts', const Size(1440, 1900)),
+    ('mobile_more_charts', const Size(390, 2800)),
+  ]) {
+    testWidgets(
+      name,
+      (t) => shoot(
+        t,
+        name,
+        const AnalyticsScreen(),
+        size: size,
+        act: (t) => t.tap(find.text('More charts')),
+        // Six months of debts, which the seeded account has no history for.
+        overrides: [
+          debtTrendProvider.overrideWith(
+            (ref, _) => [
+              for (final (i, v) in [
+                5200,
+                3100,
+                11200,
+                1900,
+                1900,
+                2000,
+              ].indexed)
+                TrendPoint(date: DateTime(2026, 7 + i), total: v.toDouble()),
+            ],
+          ),
+          monthlySettlementTotalsProvider.overrideWith(
+            (ref, _) => [
+              for (final (i, v) in [2400, 4000, 900, 0, 1500, 3100].indexed)
+                MonthlyTotal(month: DateTime(2026, 7 + i), total: v.toDouble()),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

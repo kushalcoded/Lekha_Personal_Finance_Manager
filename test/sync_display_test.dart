@@ -60,37 +60,29 @@ void main() {
     // 22:30 UTC is already the next day everywhere east of UTC+01:30.
     final instant = DateTime.utc(2026, 8, 20, 22, 30);
 
-    test(
-      'the same instant renders identically however it is expressed',
-      () {
-        // The real invariant, and the one that was broken: a UTC DateTime and its
-        // local twin are the same moment, so they must print the same thing.
-        expect(
-          AppFormatters.formatDate(instant),
-          AppFormatters.formatDate(instant.toLocal()),
-        );
-        expect(
-          AppFormatters.formatTime(instant),
-          AppFormatters.formatTime(instant.toLocal()),
-        );
-        expect(
-          AppFormatters.formatDateTime(instant),
-          AppFormatters.formatDateTime(instant.toLocal()),
-        );
-      },
-      skip: atUtc ? vacuous : null,
-    );
+    test('the same instant renders identically however it is expressed', () {
+      // The real invariant, and the one that was broken: a UTC DateTime and its
+      // local twin are the same moment, so they must print the same thing.
+      expect(
+        AppFormatters.formatDate(instant),
+        AppFormatters.formatDate(instant.toLocal()),
+      );
+      expect(
+        AppFormatters.formatTime(instant),
+        AppFormatters.formatTime(instant.toLocal()),
+      );
+      expect(
+        AppFormatters.formatDateTime(instant),
+        AppFormatters.formatDateTime(instant.toLocal()),
+      );
+    }, skip: atUtc ? vacuous : null);
 
-    test(
-      'a UTC instant renders as the local calendar day',
-      () {
-        expect(
-          AppFormatters.formatDate(instant, format: 'dd/MM/yyyy'),
-          DateFormat('dd/MM/yyyy').format(instant.toLocal()),
-        );
-      },
-      skip: atUtc ? vacuous : null,
-    );
+    test('a UTC instant renders as the local calendar day', () {
+      expect(
+        AppFormatters.formatDate(instant, format: 'dd/MM/yyyy'),
+        DateFormat('dd/MM/yyyy').format(instant.toLocal()),
+      );
+    }, skip: atUtc ? vacuous : null);
 
     test('a UTC instant renders as the local clock time', () {
       expect(

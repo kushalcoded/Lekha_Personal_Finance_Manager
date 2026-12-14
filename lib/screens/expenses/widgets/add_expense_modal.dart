@@ -1,3 +1,4 @@
+import '../../../core/constants/app_icons.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
@@ -855,12 +856,12 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
             IconButton(
               tooltip: 'Say it or type it',
               isSelected: _open == _Section.sentence,
-              icon: const Icon(Icons.mic_none_rounded),
+              icon: const Icon(AppIcons.mic),
               onPressed: () => _toggle(_Section.sentence),
             ),
           IconButton(
             tooltip: 'Close',
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.x),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
@@ -903,13 +904,13 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
                       tooltip: _listening ? 'Stop listening' : 'Speak',
                       color: _listening ? theme.colorScheme.error : null,
                       icon: Icon(
-                        _listening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                        _listening ? AppIcons.audioLines : AppIcons.mic,
                       ),
                       onPressed: _toggleListen,
                     ),
                     IconButton(
                       tooltip: 'Fill it in',
-                      icon: const Icon(Icons.arrow_forward_rounded),
+                      icon: const Icon(AppIcons.arrowRight),
                       onPressed: _parseNl,
                     ),
                   ],
@@ -1021,7 +1022,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
           runSpacing: 8,
           children: [
             _DetailPill(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: AppIcons.wallet,
               label:
                   _selectedPaymentMethod ??
                   (_incoming ? 'Received in' : 'Paid with'),
@@ -1029,13 +1030,13 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
               onTap: () => _toggle(_Section.method),
             ),
             _DetailPill(
-              icon: Icons.calendar_today_outlined,
+              icon: AppIcons.calendar,
               label: AppFormatters.formatDay(_selectedDate),
               onTap: _pickDate,
             ),
             if (!_incoming) ...[
               _DetailPill(
-                icon: Icons.people_outline_rounded,
+                icon: AppIcons.users,
                 label: _split.isActive
                     ? 'Your share '
                           '${AppFormatters.formatCurrency(_splitResult.myShare)}'
@@ -1044,7 +1045,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
               ),
               // Income is not spread: it has no months to cover.
               _DetailPill(
-                icon: Icons.date_range_outlined,
+                icon: AppIcons.calendarRange,
                 label: _spreadMonths > 1
                     ? spreadLabel(_spreadMonths)
                     : 'Spread',
@@ -1052,7 +1053,7 @@ class _AddExpenseFormState extends ConsumerState<AddExpenseForm> {
               ),
             ],
             _DetailPill(
-              icon: Icons.notes_rounded,
+              icon: AppIcons.textAlignStart,
               label: note.isEmpty ? 'Note' : note,
               open: _open == _Section.note,
               onTap: () {
@@ -1227,7 +1228,7 @@ class NumberPad extends StatelessWidget {
                 height: height,
                 child: Center(
                   child: label == '<'
-                      ? const Icon(Icons.backspace_outlined, size: 22)
+                      ? const Icon(AppIcons.delete, size: 22)
                       : Text(
                           label == '-' ? '−' : label,
                           textScaler: TextScaler.noScaling,
@@ -1278,7 +1279,7 @@ class _WarnBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, size: 20, color: warn),
+          Icon(AppIcons.triangleAlert, size: 20, color: warn),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text, style: Theme.of(context).textTheme.bodySmall),

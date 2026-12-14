@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../models/debt/due_date.dart';
 import '../../models/debt/person_balance.dart';
 import '../../providers/budget/budget_providers.dart';
@@ -126,7 +126,7 @@ final debtInsightsProvider = Provider.family<List<SmartFinancialInsight>, String
         message:
             'You owe ${AppFormatters.formatCurrency(payablesTotal)} across '
             '$peopleOwed ${AppFormatters.plural(peopleOwed, 'person', 'people')}.',
-        icon: Icons.payments_rounded,
+        icon: AppIcons.banknote,
         severity: InsightSeverity.warning,
       ),
     );
@@ -140,7 +140,7 @@ final debtInsightsProvider = Provider.family<List<SmartFinancialInsight>, String
             '${receivablesStats.overdueCount} '
             '${AppFormatters.plural(receivablesStats.overdueCount, 'receivable', 'receivables')} '
             '${AppFormatters.plural(receivablesStats.overdueCount, 'is', 'are')} overdue.',
-        icon: Icons.priority_high_rounded,
+        icon: AppIcons.circleAlert,
         severity: InsightSeverity.warning,
       ),
     );
@@ -154,7 +154,7 @@ final debtInsightsProvider = Provider.family<List<SmartFinancialInsight>, String
             '$overduePayables '
             '${AppFormatters.plural(overduePayables, 'payable', 'payables')} '
             '${AppFormatters.plural(overduePayables, 'is', 'are')} past due.',
-        icon: Icons.warning_amber_rounded,
+        icon: AppIcons.triangleAlert,
         severity: InsightSeverity.danger,
       ),
     );
@@ -165,7 +165,7 @@ final debtInsightsProvider = Provider.family<List<SmartFinancialInsight>, String
       const SmartFinancialInsight(
         title: 'Net positive balance',
         message: 'You are owed more than you owe this month.',
-        icon: Icons.trending_up_rounded,
+        icon: AppIcons.trendingUp,
         severity: InsightSeverity.healthy,
       ),
     );
@@ -174,7 +174,7 @@ final debtInsightsProvider = Provider.family<List<SmartFinancialInsight>, String
       const SmartFinancialInsight(
         title: 'Net negative balance',
         message: 'You owe more than what is owed to you.',
-        icon: Icons.trending_down_rounded,
+        icon: AppIcons.trendingDown,
         severity: InsightSeverity.warning,
       ),
     );

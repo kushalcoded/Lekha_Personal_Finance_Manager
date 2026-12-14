@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../providers/people/people_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/common/glass.dart';
 
 /// Who the split sheet offers you. The list ranks itself by how often and how
@@ -91,7 +93,7 @@ class _PersonRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+        padding: const EdgeInsets.fromLTRB(AppTheme.iconInset, 8, 8, 8),
         child: Row(
           children: [
             Expanded(
@@ -123,7 +125,7 @@ class _PersonRow extends StatelessWidget {
               onPressed: onPin,
               tooltip: isPinned ? 'Unpin' : 'Pin to the front',
               icon: Icon(
-                isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                AppIcons.pin,
                 color: isPinned ? cs.primary : cs.onSurfaceVariant,
               ),
             ),
@@ -131,9 +133,7 @@ class _PersonRow extends StatelessWidget {
               onPressed: onHide,
               tooltip: isHidden ? 'Show again' : 'Hide from suggestions',
               icon: Icon(
-                isHidden
-                    ? Icons.visibility_off_rounded
-                    : Icons.visibility_rounded,
+                isHidden ? AppIcons.eyeOff : AppIcons.eye,
                 color: isHidden ? cs.error : cs.onSurfaceVariant,
               ),
             ),

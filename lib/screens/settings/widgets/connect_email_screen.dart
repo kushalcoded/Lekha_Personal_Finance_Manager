@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../providers/email/email_providers.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatters/formatters.dart';
@@ -91,7 +92,6 @@ class ConnectEmailView extends ConsumerWidget {
           const SizedBox(height: 10),
           if (onPhone) ...[
             GlassCard(
-              padding: const EdgeInsets.all(14),
               child: Text(
                 'You need a computer for this. Sign in to lekhamoney.app there '
                 'and open Settings, then Bank emails.',
@@ -260,13 +260,12 @@ class _StatusCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final calm = CalmColors.of(context);
     final (icon, color) = switch (health) {
-      EmailHealth.working => (Icons.check_circle_rounded, calm.positive),
-      EmailHealth.quiet => (Icons.error_outline_rounded, calm.warning),
-      EmailHealth.paused => (Icons.pause_circle_rounded, muted),
-      EmailHealth.never => (Icons.mark_email_unread_rounded, muted),
+      EmailHealth.working => (AppIcons.circleCheck, calm.positive),
+      EmailHealth.quiet => (AppIcons.circleAlert, calm.warning),
+      EmailHealth.paused => (AppIcons.circlePause, muted),
+      EmailHealth.never => (AppIcons.mail, muted),
     };
     return GlassCard(
-      padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

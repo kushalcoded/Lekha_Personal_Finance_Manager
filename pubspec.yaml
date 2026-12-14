@@ -99,6 +99,10 @@ flutter:
     - family: Rozha One
       fonts:
         - asset: assets/fonts/RozhaOne-Lekha.ttf
+    # Icons, from lucide.dev. Named in lib/core/constants/app_icons.dart.
+    - family: Lucide
+      fonts:
+        - asset: assets/fonts/Lucide.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

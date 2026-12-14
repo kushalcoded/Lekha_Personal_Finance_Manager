@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../providers/ai_providers.dart';
 import '../widgets/common/ai_text.dart';
@@ -91,7 +92,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         actions: [
           IconButton(
             onPressed: () => ref.read(aiChatProvider.notifier).clear(),
-            icon: const Icon(Icons.delete_sweep_rounded),
+            icon: const Icon(AppIcons.trash2),
             tooltip: 'Clear chat',
           ),
         ],
@@ -282,10 +283,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                           onPressed: chat.isLoading || !configured
                               ? null
                               : () => _send(configured, chat.isLoading),
-                          icon: const Icon(
-                            Icons.arrow_upward_rounded,
-                            size: 20,
-                          ),
+                          icon: const Icon(AppIcons.arrowUp, size: 20),
                           tooltip: 'Send',
                         ),
                       ),

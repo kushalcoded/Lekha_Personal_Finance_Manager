@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../providers/payment/payment_method_providers.dart';
+import '../../../theme/app_theme.dart';
 import '../../../widgets/common/glass.dart';
 import '../../../widgets/common/top_notice.dart';
 
@@ -23,7 +25,7 @@ class ManagePaymentMethodsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Payment methods'), elevation: 0),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context, ref),
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(AppIcons.plus),
         label: const Text('Add method'),
       ),
       body: SlidableAutoCloseBehavior(
@@ -306,14 +308,14 @@ class _MethodRow extends StatelessWidget {
           children: [
             SlidableAction(
               onPressed: (_) => onEdit(),
-              icon: Icons.edit_rounded,
+              icon: AppIcons.pencil,
               label: 'Edit',
               backgroundColor: cs.surfaceContainerHighest,
               foregroundColor: cs.onSurface,
             ),
             SlidableAction(
               onPressed: (_) => onDelete(),
-              icon: Icons.delete_outline_rounded,
+              icon: AppIcons.trash2,
               label: 'Delete',
               backgroundColor: cs.error.withValues(alpha: 0.16),
               foregroundColor: cs.error,
@@ -321,13 +323,13 @@ class _MethodRow extends StatelessWidget {
           ],
         ),
         child: GlassCard(
-          padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+          padding: const EdgeInsets.fromLTRB(AppTheme.iconInset, 10, 8, 10),
           child: Row(
             children: [
               ReorderableDragStartListener(
                 index: index,
                 child: Icon(
-                  Icons.drag_indicator_rounded,
+                  AppIcons.gripVertical,
                   size: 18,
                   color: cs.onSurfaceVariant,
                 ),
@@ -380,7 +382,7 @@ class _MethodRow extends StatelessWidget {
                 onPressed: onSetDefault,
                 tooltip: isDefault ? 'Clear default' : 'Make default',
                 icon: Icon(
-                  isDefault ? Icons.star_rounded : Icons.star_outline_rounded,
+                  AppIcons.star,
                   color: isDefault ? cs.primary : cs.onSurfaceVariant,
                 ),
               ),

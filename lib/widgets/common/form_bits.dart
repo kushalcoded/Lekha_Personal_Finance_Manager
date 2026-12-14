@@ -15,15 +15,12 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     );
   }
@@ -190,6 +187,8 @@ class SmsActionPill extends StatelessWidget {
         ),
         child: Text(
           label,
+          // Centred when the pill is stretched to share a row.
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -200,6 +199,12 @@ class SmsActionPill extends StatelessWidget {
     );
   }
 }
+
+/// For a text button that sits under text: no inset, so the two line up.
+final ButtonStyle flushTextButton = TextButton.styleFrom(
+  padding: EdgeInsets.zero,
+  minimumSize: const Size(0, 44),
+);
 
 /// The main button of a sheet, full width.
 class GradientButton extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../theme/app_theme.dart';
 import '../../../models/payable/payable_model.dart';
 import '../../../models/receivable/receivable_model.dart';
@@ -251,10 +252,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                   onChanged: (_) => setState(_markInteracted),
                   decoration: InputDecoration(
                     hintText: 'Who is this with?',
-                    prefixIcon: const Icon(
-                      Icons.person_outline_rounded,
-                      size: 18,
-                    ),
+                    prefixIcon: const Icon(AppIcons.user, size: 18),
                     errorText: _showValidation && name.isEmpty
                         ? 'Add a name'
                         : null,
@@ -276,9 +274,7 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                             ),
                             child: ChoicePill(
                               label: n,
-                              icon: prefs.isPinned(n)
-                                  ? Icons.push_pin_rounded
-                                  : null,
+                              icon: prefs.isPinned(n) ? AppIcons.pin : null,
                               selected: n.toLowerCase() == name.toLowerCase(),
                               onTap: () => _pickName(n),
                             ),
@@ -326,11 +322,10 @@ class _AddDebtFormState extends ConsumerState<AddDebtForm> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
+                    style: flushTextButton,
                     onPressed: () => _chose(() => _showMore = !_showMore),
                     icon: Icon(
-                      _showMore
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
+                      _showMore ? AppIcons.chevronUp : AppIcons.chevronDown,
                       size: 18,
                     ),
                     label: Text(_showMore ? 'Less' : 'Note and due date'),

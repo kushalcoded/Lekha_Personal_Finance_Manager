@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../models/recurring/recurring_expense_template.dart';
 import '../../providers/auth/auth_provider.dart';
 import '../../providers/storage/storage_providers.dart';
@@ -31,7 +32,7 @@ class RecurringScreen extends ConsumerWidget {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(AppIcons.plus),
             tooltip: 'New template',
             onPressed: () => showRecurringExpenseModal(context),
           ),

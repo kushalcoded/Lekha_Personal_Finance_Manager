@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:personal_expanse_tracker/core/constants/app_icons.dart';
 import 'package:personal_expanse_tracker/core/constants/category_styles.dart';
 import 'package:personal_expanse_tracker/models/category/expense_category.dart';
 
@@ -29,8 +30,8 @@ void main() {
   });
 
   test('iconForKey falls back for unknown keys', () {
-    expect(CategoryStyles.iconForKey('restaurant'), Icons.restaurant_rounded);
-    expect(CategoryStyles.iconForKey('does_not_exist'), Icons.category_rounded);
+    expect(CategoryStyles.iconForKey('restaurant'), AppIcons.utensils);
+    expect(CategoryStyles.iconForKey('does_not_exist'), AppIcons.shapes);
   });
 
   test('applyCustom overlay wins over built-ins and unknowns fall back', () {
@@ -44,12 +45,12 @@ void main() {
 
     // Overlay overrides the built-in Food style.
     final food = CategoryStyles.of('Food');
-    expect(food.icon, Icons.local_pizza_rounded);
+    expect(food.icon, AppIcons.pizza);
     expect(food.color, const Color(0xFF123456));
 
     // A name with no overlay/built-in gets a deterministic palette fallback.
     final unknown = CategoryStyles.of('Zzz Unknown');
-    expect(unknown.icon, Icons.category_rounded);
+    expect(unknown.icon, AppIcons.shapes);
     expect(
       unknown.color,
       CategoryStyles.parseHex(CategoryStyles.fallbackHexFor('Zzz Unknown')),

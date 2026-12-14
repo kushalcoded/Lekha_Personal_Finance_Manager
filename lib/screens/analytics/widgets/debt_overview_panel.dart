@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/debt/person_balance.dart';
+import '../../../theme/app_theme.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../../../widgets/common/metric_tile.dart';
 import '../models/debt_models.dart';
@@ -11,10 +12,7 @@ class DebtOverviewPanel extends StatelessWidget {
   final List<PersonBalance> topDebtors;
   final List<PersonBalance> topCreditors;
 
-  /// Stack the debtor/creditor lists vertically (narrow panes). Decided by
-  /// the caller — a LayoutBuilder here breaks the desktop IntrinsicHeight
-  /// rows (zero intrinsic height in release builds).
-  final bool stackLists;
+  final bool isWide;
 
   const DebtOverviewPanel({
     super.key,
@@ -22,7 +20,7 @@ class DebtOverviewPanel extends StatelessWidget {
     required this.overdueStats,
     required this.topDebtors,
     required this.topCreditors,
-    this.stackLists = true,
+    this.isWide = false,
   });
 
   @override
@@ -30,115 +28,112 @@ class DebtOverviewPanel extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    final listSection = stackLists
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _BalanceList(
-                title: 'Owe you most',
-                entries: topDebtors,
-                amountSelector: (entry) => entry.receivableTotal,
+    final lists = [
+      if (topDebtors.isNotEmpty)
+        _BalanceList(
+          title: 'Owe you most',
+          entries: topDebtors,
+          amountSelector: (entry) => entry.receivableTotal,
+        ),
+      if (topCreditors.isNotEmpty)
+        _BalanceList(
+          title: 'You owe most',
+          entries: topCreditors,
+          amountSelector: (entry) => entry.payableTotal,
+        ),
+    ];
+    final tiles = [
+      MetricTile(
+        label: 'Owed to you',
+        value: AppFormatters.formatCurrency(summary.totalReceivables),
+      ),
+      MetricTile(
+        label: 'You owe',
+        value: AppFormatters.formatCurrency(summary.totalPayables),
+        valueColor: colorScheme.error,
+      ),
+      MetricTile(
+        label: 'Difference',
+        value: AppFormatters.formatCurrency(summary.netBalance),
+        valueColor: summary.netBalance >= 0
+            ? colorScheme.tertiary
+            : colorScheme.error,
+      ),
+      MetricTile(
+        label: 'Paid back',
+        value: AppFormatters.formatCurrency(summary.settledAmount),
+      ),
+      MetricTile(
+        label: 'Late to you',
+        value: overdueStats.overdueReceivablesCount == 0
+            ? 'None'
+            : AppFormatters.formatCurrency(
+                overdueStats.overdueReceivablesTotal,
               ),
-              const SizedBox(height: 12),
-              _BalanceList(
-                title: 'You owe most',
-                entries: topCreditors,
-                amountSelector: (entry) => entry.payableTotal,
-              ),
-            ],
-          )
-        : Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _BalanceList(
-                  title: 'Owe you most',
-                  entries: topDebtors,
-                  amountSelector: (entry) => entry.receivableTotal,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _BalanceList(
-                  title: 'You owe most',
-                  entries: topCreditors,
-                  amountSelector: (entry) => entry.payableTotal,
-                ),
-              ),
-            ],
-          );
+        valueColor: overdueStats.overdueReceivablesCount > 0
+            ? colorScheme.error
+            : null,
+      ),
+      MetricTile(
+        label: 'Late from you',
+        value: overdueStats.overduePayablesCount == 0
+            ? 'None'
+            : AppFormatters.formatCurrency(overdueStats.overduePayablesTotal),
+        valueColor: overdueStats.overduePayablesCount > 0
+            ? colorScheme.error
+            : null,
+      ),
+      MetricTile(
+        label: 'People who owe you',
+        value: summary.activeDebtors.toString(),
+      ),
+      MetricTile(
+        label: 'People you owe',
+        value: summary.activeCreditors.toString(),
+      ),
+    ];
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 16,
-          runSpacing: 10,
-          children: [
-            MetricTile(
-              label: 'Owed to you',
-              value: AppFormatters.formatCurrency(summary.totalReceivables),
-            ),
-            MetricTile(
-              label: 'You owe',
-              value: AppFormatters.formatCurrency(summary.totalPayables),
-              valueColor: colorScheme.error,
-            ),
-            MetricTile(
-              label: 'Difference',
-              value: AppFormatters.formatCurrency(summary.netBalance),
-              valueColor: summary.netBalance >= 0
-                  ? colorScheme.tertiary
-                  : colorScheme.error,
-            ),
-            MetricTile(
-              label: 'Paid back',
-              value: AppFormatters.formatCurrency(summary.settledAmount),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 16,
-          runSpacing: 10,
-          children: [
-            MetricTile(
-              label: 'Late to you',
-              value: overdueStats.overdueReceivablesCount == 0
-                  ? 'None'
-                  : AppFormatters.formatCurrency(
-                      overdueStats.overdueReceivablesTotal,
-                    ),
-              valueColor: overdueStats.overdueReceivablesCount > 0
-                  ? colorScheme.error
-                  : null,
-            ),
-            MetricTile(
-              label: 'Late from you',
-              value: overdueStats.overduePayablesCount == 0
-                  ? 'None'
-                  : AppFormatters.formatCurrency(
-                      overdueStats.overduePayablesTotal,
-                    ),
-              valueColor: overdueStats.overduePayablesCount > 0
-                  ? colorScheme.error
-                  : null,
-            ),
-            MetricTile(
-              label: 'People who owe you',
-              value: summary.activeDebtors.toString(),
-            ),
-            MetricTile(
-              label: 'People you owe',
-              value: summary.activeCreditors.toString(),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        if (topDebtors.isNotEmpty || topCreditors.isNotEmpty) listSection,
+        _Grid(columns: isWide ? 4 : 2, children: tiles),
+        if (lists.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _Grid(columns: isWide ? 2 : 1, children: lists),
+        ],
       ],
     );
   }
+}
+
+/// Equal columns, whatever is in them.
+class _Grid extends StatelessWidget {
+  final int columns;
+  final List<Widget> children;
+
+  const _Grid({required this.columns, required this.children});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var row = 0; row < children.length; row += columns) ...[
+        if (row > 0) const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = row; i < row + columns; i++) ...[
+              if (i > row) const SizedBox(width: AppTheme.columnGap),
+              Expanded(
+                child: i < children.length
+                    ? children[i]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ),
+      ],
+    ],
+  );
 }
 
 class _BalanceList extends StatelessWidget {
@@ -155,27 +150,6 @@ class _BalanceList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    if (entries.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: colorScheme.outline.withValues(alpha: 0.15),
-          ),
-        ),
-        child: Text(
-          'No data yet',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

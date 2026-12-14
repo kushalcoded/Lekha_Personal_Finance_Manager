@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_icons.dart';
 import '../theme/app_theme.dart';
 import '../core/constants/category_styles.dart';
 import '../providers/auth/auth_provider.dart';
@@ -94,7 +95,7 @@ class HistoryScreen extends ConsumerWidget {
                                   ],
                                 ),
                               ),
-                              const Icon(Icons.chevron_right_rounded),
+                              const Icon(AppIcons.chevronRight),
                             ],
                           ),
                           const SizedBox(height: 16),

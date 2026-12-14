@@ -1,3 +1,4 @@
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/amount_expression.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,7 +92,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                 ),
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.x),
                 ),
               ],
             ),
@@ -143,7 +144,7 @@ class _ExpenseFiltersSheetState extends ConsumerState<ExpenseFiltersSheet> {
                   setState(() => _selectedRange = range);
                 }
               },
-              icon: const Icon(Icons.date_range_rounded, size: 18),
+              icon: const Icon(AppIcons.calendarRange, size: 18),
               label: Text(
                 _selectedRange == null
                     ? 'Select range'

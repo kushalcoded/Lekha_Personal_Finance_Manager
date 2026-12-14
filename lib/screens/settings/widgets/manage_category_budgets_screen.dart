@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/category_styles.dart';
 import '../../../providers/budget/category_budget_providers.dart';
 import '../../../utils/amount_expression.dart';
@@ -178,7 +179,7 @@ class _BudgetRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Icon(Icons.chevron_right_rounded, size: 18, color: cs.outline),
+            Icon(AppIcons.chevronRight, size: 18, color: cs.outline),
           ],
         ),
       ),

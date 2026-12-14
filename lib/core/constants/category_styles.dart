@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/category/expense_category.dart';
+import 'app_icons.dart';
 
 class CategoryStyle {
   final IconData icon;
@@ -17,58 +18,58 @@ class CategoryStyles {
   /// suggestions) may only reference these keys, which keeps every icon
   /// statically referenced and therefore tree-shake safe (no APK bloat).
   static const Map<String, IconData> iconOptions = {
-    'restaurant': Icons.restaurant_rounded,
-    'fastfood': Icons.fastfood_rounded,
-    'local_pizza': Icons.local_pizza_rounded,
-    'local_cafe': Icons.local_cafe_rounded,
-    'local_bar': Icons.local_bar_rounded,
-    'local_grocery_store': Icons.local_grocery_store_rounded,
-    'local_gas_station': Icons.local_gas_station_rounded,
-    'shopping_bag': Icons.shopping_bag_rounded,
-    'shopping_cart': Icons.shopping_cart_rounded,
-    'checkroom': Icons.checkroom_rounded,
-    'people': Icons.people_alt_rounded,
-    'diamond': Icons.diamond_rounded,
-    'home': Icons.home_rounded,
-    'receipt_long': Icons.receipt_long_rounded,
-    'subscriptions': Icons.subscriptions_rounded,
-    'flight': Icons.flight_rounded,
-    'hotel': Icons.hotel_rounded,
-    'beach_access': Icons.beach_access_rounded,
-    'local_hospital': Icons.local_hospital_rounded,
-    'medical_services': Icons.medical_services_rounded,
-    'local_pharmacy': Icons.local_pharmacy_rounded,
-    'favorite': Icons.favorite_rounded,
-    'fitness_center': Icons.fitness_center_rounded,
-    'spa': Icons.spa_rounded,
-    'card_giftcard': Icons.card_giftcard_rounded,
-    'celebration': Icons.celebration_rounded,
-    'cake': Icons.cake_rounded,
-    'movie': Icons.movie_rounded,
-    'music_note': Icons.music_note_rounded,
-    'sports_esports': Icons.sports_esports_rounded,
-    'trending_up': Icons.trending_up_rounded,
-    'savings': Icons.savings_rounded,
-    'account_balance': Icons.account_balance_rounded,
-    'credit_card': Icons.credit_card_rounded,
-    'directions_car': Icons.directions_car_rounded,
-    'directions_bus': Icons.directions_bus_rounded,
-    'train': Icons.train_rounded,
-    'two_wheeler': Icons.two_wheeler_rounded,
-    'local_taxi': Icons.local_taxi_rounded,
-    'lightbulb': Icons.lightbulb_rounded,
-    'bolt': Icons.bolt_rounded,
-    'water_drop': Icons.water_drop_rounded,
-    'wifi': Icons.wifi_rounded,
-    'phone_android': Icons.phone_android_rounded,
-    'school': Icons.school_rounded,
-    'book': Icons.menu_book_rounded,
-    'pets': Icons.pets_rounded,
-    'child_care': Icons.child_care_rounded,
-    'build': Icons.build_rounded,
-    'cleaning_services': Icons.cleaning_services_rounded,
-    'park': Icons.park_rounded,
-    'category': Icons.category_rounded,
+    'restaurant': AppIcons.utensils,
+    'fastfood': AppIcons.sandwich,
+    'local_pizza': AppIcons.pizza,
+    'local_cafe': AppIcons.coffee,
+    'local_bar': AppIcons.martini,
+    'local_grocery_store': AppIcons.shoppingBasket,
+    'local_gas_station': AppIcons.fuel,
+    'shopping_bag': AppIcons.shoppingBag,
+    'shopping_cart': AppIcons.shoppingCart,
+    'checkroom': AppIcons.shirt,
+    'people': AppIcons.users,
+    'diamond': AppIcons.gem,
+    'home': AppIcons.house,
+    'receipt_long': AppIcons.receiptText,
+    'subscriptions': AppIcons.tv,
+    'flight': AppIcons.plane,
+    'hotel': AppIcons.bedDouble,
+    'beach_access': AppIcons.umbrella,
+    'local_hospital': AppIcons.heartPulse,
+    'medical_services': AppIcons.briefcaseMedical,
+    'local_pharmacy': AppIcons.pill,
+    'favorite': AppIcons.heart,
+    'fitness_center': AppIcons.dumbbell,
+    'spa': AppIcons.flower2,
+    'card_giftcard': AppIcons.gift,
+    'celebration': AppIcons.partyPopper,
+    'cake': AppIcons.cake,
+    'movie': AppIcons.clapperboard,
+    'music_note': AppIcons.music,
+    'sports_esports': AppIcons.gamepad2,
+    'trending_up': AppIcons.trendingUp,
+    'savings': AppIcons.piggyBank,
+    'account_balance': AppIcons.landmark,
+    'credit_card': AppIcons.creditCard,
+    'directions_car': AppIcons.car,
+    'directions_bus': AppIcons.bus,
+    'train': AppIcons.trainFront,
+    'two_wheeler': AppIcons.bike,
+    'local_taxi': AppIcons.carTaxiFront,
+    'lightbulb': AppIcons.lightbulb,
+    'bolt': AppIcons.zap,
+    'water_drop': AppIcons.droplet,
+    'wifi': AppIcons.wifi,
+    'phone_android': AppIcons.smartphone,
+    'school': AppIcons.graduationCap,
+    'book': AppIcons.bookOpen,
+    'pets': AppIcons.pawPrint,
+    'child_care': AppIcons.baby,
+    'build': AppIcons.wrench,
+    'cleaning_services': AppIcons.brushCleaning,
+    'park': AppIcons.trees,
+    'category': AppIcons.shapes,
   };
 
   /// Midnight Terminal category tint family (mockup: amber/teal/sky/tan/
@@ -120,75 +121,45 @@ class CategoryStyles {
   /// Built-in styles, on the Midnight Terminal tint family (Food amber,
   /// Shopping teal, Transport sky, Utilities tan — straight from the mockup).
   static const Map<String, CategoryStyle> _styles = {
-    'Food': CategoryStyle(
-      icon: Icons.restaurant_rounded,
-      color: Color(0xFFF0A13B),
-    ),
-    'Fuel': CategoryStyle(
-      icon: Icons.local_gas_station_rounded,
-      color: Color(0xFFE8906A),
-    ),
+    'Food': CategoryStyle(icon: AppIcons.utensils, color: Color(0xFFF0A13B)),
+    'Fuel': CategoryStyle(icon: AppIcons.fuel, color: Color(0xFFE8906A)),
     'Shopping': CategoryStyle(
-      icon: Icons.shopping_bag_rounded,
+      icon: AppIcons.shoppingBag,
       color: Color(0xFF5AB5A5),
     ),
-    'Friends': CategoryStyle(
-      icon: Icons.people_alt_rounded,
-      color: Color(0xFF7BC98F),
-    ),
-    'Subscriptions': CategoryStyle(
-      icon: Icons.subscriptions_rounded,
-      color: Color(0xFF8F9FE0),
-    ),
-    'Travel': CategoryStyle(
-      icon: Icons.flight_rounded,
-      color: Color(0xFF6BC0CE),
-    ),
+    'Friends': CategoryStyle(icon: AppIcons.users, color: Color(0xFF7BC98F)),
+    'Subscriptions': CategoryStyle(icon: AppIcons.tv, color: Color(0xFF8F9FE0)),
+    'Travel': CategoryStyle(icon: AppIcons.plane, color: Color(0xFF6BC0CE)),
     'Health': CategoryStyle(
-      icon: Icons.local_hospital_rounded,
+      icon: AppIcons.heartPulse,
       color: Color(0xFFE8879C),
     ),
     'Bills': CategoryStyle(
-      icon: Icons.receipt_long_rounded,
+      icon: AppIcons.receiptText,
       color: Color(0xFF8FA3BF),
     ),
     'Entertainment': CategoryStyle(
-      icon: Icons.movie_rounded,
+      icon: AppIcons.clapperboard,
       color: Color(0xFFC08AD8),
     ),
     'Investment': CategoryStyle(
-      icon: Icons.trending_up_rounded,
+      icon: AppIcons.trendingUp,
       color: Color(0xFFA3BF7B),
     ),
-    'Luxury': CategoryStyle(
-      icon: Icons.diamond_rounded,
-      color: Color(0xFFCE93C4),
-    ),
+    'Luxury': CategoryStyle(icon: AppIcons.gem, color: Color(0xFFCE93C4)),
     'Miscellaneous': CategoryStyle(
-      icon: Icons.category_rounded,
+      icon: AppIcons.shapes,
       color: Color(0xFF9AA1AD),
     ),
-    'Rent': CategoryStyle(icon: Icons.home_rounded, color: Color(0xFFD8A878)),
-    'Gifts': CategoryStyle(
-      icon: Icons.card_giftcard_rounded,
-      color: Color(0xFFD98BB0),
-    ),
-    'Transport': CategoryStyle(
-      icon: Icons.directions_car_rounded,
-      color: Color(0xFF64B5E8),
-    ),
+    'Rent': CategoryStyle(icon: AppIcons.house, color: Color(0xFFD8A878)),
+    'Gifts': CategoryStyle(icon: AppIcons.gift, color: Color(0xFFD98BB0)),
+    'Transport': CategoryStyle(icon: AppIcons.car, color: Color(0xFF64B5E8)),
     'Utilities': CategoryStyle(
-      icon: Icons.lightbulb_rounded,
+      icon: AppIcons.lightbulb,
       color: Color(0xFFC7B08A),
     ),
-    'Healthcare': CategoryStyle(
-      icon: Icons.favorite_rounded,
-      color: Color(0xFFE8879C),
-    ),
-    'Other': CategoryStyle(
-      icon: Icons.category_rounded,
-      color: Color(0xFF9AA1AD),
-    ),
+    'Healthcare': CategoryStyle(icon: AppIcons.heart, color: Color(0xFFE8879C)),
+    'Other': CategoryStyle(icon: AppIcons.shapes, color: Color(0xFF9AA1AD)),
   };
 
   /// Runtime overlay populated from the user's custom categories. Checked
@@ -216,7 +187,7 @@ class CategoryStyles {
   }
 
   static IconData iconForKey(String key) {
-    return iconOptions[key] ?? Icons.category_rounded;
+    return iconOptions[key] ?? AppIcons.shapes;
   }
 
   static Color parseHex(String hex) {
@@ -239,7 +210,7 @@ class CategoryStyles {
     final builtin = _styles[category];
     if (builtin != null) return builtin;
     return CategoryStyle(
-      icon: Icons.category_rounded,
+      icon: AppIcons.shapes,
       color: parseHex(fallbackHexFor(category)),
     );
   }

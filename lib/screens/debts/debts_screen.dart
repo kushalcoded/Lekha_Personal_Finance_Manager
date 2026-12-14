@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/app_icons.dart';
 import '../../navigation/floating_glass_nav.dart';
 import '../../providers/auth/auth_provider.dart';
 import '../../providers/share/share_providers.dart';
@@ -54,16 +55,11 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     final list = ListView(
       padding: EdgeInsets.fromLTRB(
         16,
-        12,
-        16,
+        4,
+        isWide ? AppTheme.columnGap / 2 : 16,
         isWide ? 24 : 16 + kNavBottomInset,
       ),
       children: [
-        SizedBox(
-          height: 44,
-          child: Text('Debts', style: theme.textTheme.headlineMedium),
-        ),
-        const SizedBox(height: 4),
         _Net(owed: owed, owe: owe),
         const SizedBox(height: 12),
         FilledButton(
@@ -137,7 +133,9 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('Debts')),
       body: SafeArea(
+        top: false,
         bottom: false,
         child: isWide
             ? Row(
@@ -146,7 +144,12 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
                   Expanded(child: list),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 12, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTheme.columnGap / 2,
+                        4,
+                        16,
+                        24,
+                      ),
                       child: _selectedPerson == null
                           ? GlassCard(
                               padding: const EdgeInsets.all(24),
@@ -243,12 +246,10 @@ class _DebtRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: selected ? AppTheme.surface : Colors.transparent,
-      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
+    return RowHighlight(
+      selected: selected,
+      onTap: onTap,
+      child: IgnorePointer(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
@@ -383,10 +384,7 @@ class _CardRow extends StatelessWidget {
     final settled = outstanding.abs() < 0.01;
     final inCredit = outstanding < -0.005;
     return _DebtRow(
-      badge: RoundBadge(
-        icon: Icons.credit_card_rounded,
-        color: cs.onSurfaceVariant,
-      ),
+      badge: RoundBadge(icon: AppIcons.creditCard, color: cs.onSurfaceVariant),
       title: card.method,
       subtitle: _due(context),
       trailing: _Amount(
@@ -438,13 +436,13 @@ class _GroupRow extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final people = group.members.length;
     return _DebtRow(
-      badge: RoundBadge(icon: Icons.group_rounded, color: cs.onSurfaceVariant),
+      badge: RoundBadge(icon: AppIcons.users, color: cs.onSurfaceVariant),
       title: group.title,
       subtitle: waiting > 0
           ? '$waiting waiting for you'
           : '$people ${AppFormatters.plural(people, 'person', 'people')}',
       subtitleColor: waiting > 0 ? CalmColors.of(context).warning : null,
-      trailing: Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+      trailing: Icon(AppIcons.chevronRight, color: cs.onSurfaceVariant),
       onTap: onTap,
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../core/constants/category_styles.dart';
 import '../../../models/category/expense_category.dart';
 import '../../../models/recurring/recurring_expense_template.dart';
@@ -135,7 +136,7 @@ class _BillRow extends ConsumerWidget {
       child: Row(
         children: [
           RoundBadge(
-            icon: isInvestment ? Icons.trending_up_rounded : style.icon,
+            icon: isInvestment ? AppIcons.trendingUp : style.icon,
             color: isInvestment ? calm.positive : style.color,
           ),
           const SizedBox(width: 10),
@@ -185,11 +186,7 @@ class _BillRow extends ConsumerWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: cs.primary,
-                  ),
+                  Icon(AppIcons.chevronRight, size: 16, color: cs.primary),
                 ],
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../models/recurring/recurring_expense_template.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../providers/recurring_expenses_providers.dart';
@@ -38,7 +39,7 @@ class RecurringExpensesSectionHeader extends StatelessWidget {
         ),
         FilledButton.tonalIcon(
           onPressed: onCreate,
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(AppIcons.plus),
           label: const Text('Template'),
         ),
       ],
@@ -161,15 +162,12 @@ class RecurringTemplateCard extends StatelessWidget {
               ),
               IconButton(
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_rounded),
+                icon: const Icon(AppIcons.pencil),
                 tooltip: 'Edit',
               ),
               IconButton(
                 onPressed: onDelete,
-                icon: Icon(
-                  Icons.delete_outline_rounded,
-                  color: colorScheme.error,
-                ),
+                icon: Icon(AppIcons.trash2, color: colorScheme.error),
                 tooltip: 'Delete',
               ),
             ],

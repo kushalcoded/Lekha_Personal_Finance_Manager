@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../models/category/expense_category.dart';
 import '../../../models/expense/expense_model.dart';
 import '../../../providers/categories/category_providers.dart';
@@ -70,22 +71,17 @@ class _ExpenseRowState extends ConsumerState<ExpenseRow> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: Material(
-        color: widget.selected ? AppTheme.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: widget.onEdit == null ? 0 : 8,
-              vertical: 8,
-            ),
-            child: Row(
-              children: [
-                CategoryBadge(expense.category),
-                const SizedBox(width: 12),
-                Expanded(
+      child: RowHighlight(
+        selected: widget.selected,
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              IgnorePointer(child: CategoryBadge(expense.category)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: IgnorePointer(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -107,29 +103,31 @@ class _ExpenseRowState extends ConsumerState<ExpenseRow> {
                     ],
                   ),
                 ),
-                if (_hover && widget.onEdit != null) ...[
-                  IconButton(
-                    onPressed: widget.onEdit,
-                    tooltip: 'Edit',
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                  ),
-                  IconButton(
-                    onPressed: widget.onDelete,
-                    tooltip: 'Delete',
-                    color: cs.error,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  ),
-                ],
-                const SizedBox(width: 10),
-                Text(
+              ),
+              if (_hover && widget.onEdit != null) ...[
+                IconButton(
+                  onPressed: widget.onEdit,
+                  tooltip: 'Edit',
+                  icon: const Icon(AppIcons.pencil, size: 18),
+                ),
+                IconButton(
+                  onPressed: widget.onDelete,
+                  tooltip: 'Delete',
+                  color: cs.error,
+                  icon: const Icon(AppIcons.trash2, size: 18),
+                ),
+              ],
+              const SizedBox(width: 10),
+              IgnorePointer(
+                child: Text(
                   isRefund || isIncome ? '+$money' : money,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: isRefund || isIncome ? positive : null,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

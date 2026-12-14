@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../providers/auth/auth_provider.dart';
 import '../../../providers/budget/budget_providers.dart';
 import '../../../providers/payment/payment_method_providers.dart';
 import '../../../services/storage/hive_service.dart' show kLocalPrefsBox;
+import '../../../theme/app_theme.dart';
 import '../../../widgets/common/form_bits.dart';
 import '../../../widgets/common/glass.dart';
 import '../../../widgets/common/salary_day_picker.dart';
@@ -113,7 +115,12 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: GlassCard(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        padding: const EdgeInsets.fromLTRB(
+          AppTheme.blockInset,
+          16,
+          AppTheme.blockInset,
+          8,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -136,11 +143,7 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
                 onTap: () => _open(step),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.radio_button_unchecked_rounded,
-                      size: 15,
-                      color: cs.primary,
-                    ),
+                    Icon(AppIcons.circle, size: 15, color: cs.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -162,11 +165,7 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 18,
-                      color: cs.outline,
-                    ),
+                    Icon(AppIcons.chevronRight, size: 18, color: cs.outline),
                   ],
                 ),
               ),

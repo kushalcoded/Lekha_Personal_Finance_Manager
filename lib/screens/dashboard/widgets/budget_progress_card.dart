@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../utils/formatters/formatters.dart';
 import '../../../widgets/common/metric_tile.dart';
 
@@ -78,13 +79,13 @@ class BudgetProgressCard extends StatelessWidget {
                     if (onEditSalary != null)
                       IconButton(
                         onPressed: onEditSalary,
-                        icon: const Icon(Icons.payments_rounded, size: 18),
+                        icon: const Icon(AppIcons.banknote, size: 18),
                         tooltip: 'Edit salary',
                         visualDensity: VisualDensity.compact,
                       ),
                     IconButton(
                       onPressed: onEditBudget,
-                      icon: const Icon(Icons.edit_rounded, size: 18),
+                      icon: const Icon(AppIcons.pencil, size: 18),
                       tooltip: 'Edit budget',
                       visualDensity: VisualDensity.compact,
                     ),

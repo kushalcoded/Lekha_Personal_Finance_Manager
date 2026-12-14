@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/app_icons.dart';
 import '../../../models/expense/expense_model.dart';
 import '../../../providers/spread/spread_providers.dart';
 import '../../../utils/formatters/formatters.dart';
@@ -114,7 +115,7 @@ class ExpenseDetailsContent extends ConsumerWidget {
               if (!inline)
                 IconButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.x),
                   tooltip: 'Close',
                 ),
             ],
